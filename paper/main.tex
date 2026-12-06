@@ -1,0 +1,1189 @@
+% Draft for ICML 2027 (abstract due Jan 14, full paper Jan 22, 2027; 8 pages + references + appendix).
+% Status 2026-12-03: every result is a placeholder \TBD. Nothing here reports a finding about the trained agent;
+% training started on 2026-12-03. Numbers in \TBD will come from the frozen test run only. Validation numbers are
+% development evidence and are not reported in the main text.
+% 2026-12-03 evening: edits after the GPT review: "exact" narrowed to the SAA problem; valueless questions defined in a
+% one-step and a multi-step sense (the multi-step metric is not implemented yet); budget repair and truthful buyers
+% stated in the setting and limitations; test-period disclosure in the splits; information each method receives
+% (Table 2); costly-information-acquisition related work. Figure 1(b) (validation curves) is cropped out until the test run.
+% 2026-12-03 late: the owner chose the Application-driven contribution type. ICML 2027 call (checked 2026-12-03):
+% abstract Jan 14, full paper Jan 22, 2027 (AOE); 8 pages main text; impact statement and AI disclosure statement
+% required, outside the page limit; contribution types are not separate tracks or quotas; ICML announces submission
+% updates by Dec 15. Added for this type: the application paragraph and what it fixes in the design (introduction),
+% Proposition 1 (loss decomposition, proof in Appendix F since 2026-12-04), the RL-vs-imitation question on shifted rates (already in
+% the frozen ablation design), and draft impact and AI disclosure statements. The decomposition metric is not
+% implemented yet.
+% 2026-12-04: method figures in (owner: the method can be settled; results wait for training). Figure 1 is now the
+% method overview (figures/fig-overview.pdf); the trade-off plot is its own placeholder figure in the results
+% (fig:tradeoff); one validation episode in the environment section (fig:episode) and its regret table in Appendix C
+% (fig:table), both from val-00091 and shown as illustrations only. Sources and rebuild: figures/FIGURES-README.md.
+% Port to the official icml2027.sty when it is released (same sections; the preamble below only approximates it).
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{upquote}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\TBD}{\textbf{\textcolor{red!70!black}{[TBD]}}}
+\newcommand{\q}{\textcolor{red!70!black}{?}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\basis}{b}
+\newcommand{\ask}{\texttt{ask\_buyer}}
+\newcommand{\checkrec}{\texttt{check\_records}}
+\newcommand{\preview}{\texttt{preview\_plan}}
+\newcommand{\place}{\texttt{place\_order}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+
+% Title chosen by the owner on 2026-12-03 (option 1). Previous title: "Ask When It Pays: Training Replenishment Agents
+% on Exact Solver Regret", dropped because the regret is exact only for the SAA problem. Subtitle changed on 2026-12-04
+% when the owner approved the benchmark framing; previous subtitle: "Training a Language Agent on Solver Regret in
+% Replenishment". "Exact" stays out of the title for the reason above.
+\title{Ask, Check, or Order?\\A Value-of-Information Benchmark for Language Agents in Replenishment}
+\author{Anonymous Authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An agent that gathers information for a decision should pay for a fact only when it can change the decision
+by more than it costs. Whether language agents judge this well is hard to measure, because the value of
+information is rarely known. We build a setting in which it is computed. A buyer asks an assistant for a
+replenishment order but may not say which item must not run out or whether the budget can stretch, and may state a
+stock count or a delivery date that is wrong. In each turn the agent asks the buyer, checks a record, or orders. It never writes quantities: it chooses the basis (priority item,
+budget level, whether to trust the claim) on which a sample-average-approximation (SAA) mixed-integer program, solved
+to proven optimality, computes the order. An episode costs the order's regret against the SAA-optimal order for the
+true situation, plus the prices of questions and checks. Buyers are scripted on public retail demand (M5 and
+Online Retail II), so the Bayes-optimal policy follows by backward induction. Its values price every
+question and check, bound what asking can recover by the expected value of perfect information, and split any
+agent's expected excess cost into questions not worth their price, orders placed too early and claims believed or
+rejected against the evidence. We evaluate prompted open and frontier models given the text, the oracle's probabilities, or
+these and its table, a pipeline that parses the text and hands it to the oracle, and rule
+baselines; a 4B model trained by reinforcement learning on regret alone probes whether the value of information can be learned. On held-out items, prompted
+models capture \TBD{} of the net value of asking and checking from the text and \TBD{} with full information, and
+the pipeline \TBD{}.
+\end{abstract}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Introduction}
+
+A buyer writes to a purchasing assistant: \emph{``Please place this week's order for the dairy aisle. The yogurt
+order from last week is delayed, so plan around it.''} Two things the assistant would need are missing. The buyer
+has not said whether one of the items must not run out next week, nor whether the budget can stretch
+if the plan needs it. One thing that was said may be wrong: the records show the yogurt order arriving on time, and
+either the buyer is right and the records are stale, or the buyer misremembers. The assistant can ask, check the
+live records, or order now. Asking costs the buyer's time; checking costs less but is not free; ordering on a wrong
+assumption costs money that is only visible later.
+
+% Method overview, drawn at the text width (figures/src/fig-overview.tex). The buyer's sentence and track record are
+% those of validation scenario val-00091; the rest is schematic. The earlier draft is kept as figures/figure1-draft.*.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-overview.pdf}
+\caption{Method overview. A scripted buyer has a hidden type $\theta=(k,\beta)$, a priority item (or none) and a
+budget level, and makes one checkable claim about the records, true with probability $1-\rho$. The agent sees the
+buyer's message and last night's snapshot $\tilde x$, which may be stale in the claimed field, but not the live
+records $x$. In each turn it calls one tool: it may ask the buyer (cost $c_q$), check the records (cost $c_c$) or
+preview the solver's plan for a basis (free, at most three), and it ends the episode by placing an order on a basis
+$b=(\hat k,\hat\beta,\hat u)$. It never writes quantities. For every basis the SAA problem was solved to proven
+optimality once per scenario, before training, and the regret table holds the cost of every basis' order under every
+truth. The order is scored under the true $(x,\theta)$, and the reward trains the agent with GRPO.}
+\label{fig:overview}
+\end{figure*}
+
+Whether a fact is worth paying for depends on how much it could change the decision, how likely each answer is, and
+what it costs. Language-model agents appear to judge this poorly: in 43 planning tasks with hidden,
+decision-relevant facts, frontier models asked about facts that change the optimal plan only slightly more often
+than about facts that do not \citep{tang2026ask2decide}. Measuring this judgment needs the value of each fact,
+which is rarely known. Asking by uncertainty or information gain
+\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} also pays for answers that would not change the
+decision; value-of-information reasoning at inference time helps \citep{nguyenhien2026revoir}, and solvers can rank
+which unknown parameters matter \citep{sadeghi2026sailor}. Scoring each of an agent's choices needs the value
+of every question and check in every state of a multi-turn interaction, including checks of claims that may be
+false.
+
+Replenishment is a natural place to study this decision. Orders are usually computed by a planning model from
+inventory records and a few parameters, and the weak point is the inputs rather than the arithmetic. Records are
+often wrong: of nearly 370,000 inventory records from 37 stores of one retailer, 65\% were inaccurate
+\citep{dehoratius2008inaccuracy}. Some facts that change an order, such as an item that must not run out or a budget
+that can stretch, may be known only to the buyer. An ordering assistant therefore
+works on the model's inputs: what to ask the buyer, what to check in the records, and whose number to
+believe when the two disagree.
+
+Replenishment is also a setting where the value of a question can be computed rather than judged. This holds
+whenever an agent supplies the inputs of an optimization model, a solver makes the decision, and the unknowns have
+few enough values to enumerate: the solver turns
+``ask good questions'' into a decision problem with a computable optimum, and its regret is a verifiable reward for
+the whole interaction, not only for a final answer as in mathematics and code \citep{lambert2025tulu}. An order can be scored
+by a sample-average-approximation (SAA) model of expected holding and shortage cost under the buyer's true
+preferences and the true inventory state, so every question and every check has a price. We use this to build an
+environment (Figure~\ref{fig:overview}) in which the agent never writes order quantities. It decides only \emph{on what basis} the order is
+computed: which item, if any, is the priority, whether the budget is fixed or flexible, and whether to use the
+buyer's claim or the snapshot value. A solver turns the basis into the optimal order of the SAA problem. The
+episode's reward is the negative of the normalized regret of that order, minus the cost of the agent's questions and
+checks. All regret comes from information, none from arithmetic; the solver is exact only for the sampled
+problem (\S\ref{sec:setting}).
+
+\paragraph{What the application fixes.}
+The agent chooses a basis and not quantities, because computing quantities is the solver's job and obtaining its
+inputs is where help is needed. The unknowns are preferences a buyer may leave unstated and one stock count or
+delivery date that the buyer states and the snapshot contradicts; the order model keeps lead times, open purchase
+orders, minimum order quantities and a budget; and questions, checks and regret are priced in one unit, the order's
+expected holding and shortage cost relative to the best order. Buyers are scripted: preferences, hints and claims are
+drawn from known distributions, and true and false claims share wording and values. So the Bayes-optimal
+ask--check--order policy can be computed by backward induction, and because a scenario has at most 28 bases, all
+solver calls are made once in advance and rewards are table look-ups.
+
+\paragraph{What we measure.}
+The computed Bayes-optimal policy, the oracle, yields measures, not only a score. The expected value of perfect information
+about the three unknowns bounds what asking and checking can recover, and the oracle splits it into the net value of
+optimal asking and checking and the part they cannot profitably recover (Appendix~\ref{app:rules}); we report each method's share of the net
+value. A method's expected excess cost over the oracle splits exactly into the losses of its decisions
+(Proposition~\ref{prop:decomp}): questions and checks not worth their price, orders placed too early, and wrong bases,
+including claims believed or rejected against the evidence. The oracle's policy is a schedule, which fact to buy
+first and when to stop, so each decision is scored against the best next step. We evaluate prompted open and frontier
+models in three information conditions (below); rule baselines; a pipeline that parses the text and hands it to the oracle, which separates reading from
+judging; and Qwen3-4B-Instruct \citep{qwen3} trained with GRPO \citep{shao2024deepseekmath} and LoRA
+\citep{hu2022lora} on the regret, from a warm start that teaches only the tool format, to test whether the
+price of information, and the generator's rates it rests on, can be learned from cost alone.
+
+\paragraph{Why a language agent.}
+The oracle reads the opening message in structured form, knows the generator's probabilities and uses the solver's
+whole outcome table, the cost of every basis under every type; language agents read text and see at most three
+previews, each the cost of one basis \emph{if that basis were true} (Table~\ref{tab:info}). The \emph{text}
+condition withholds the probabilities and the table, to test asking and believing, not computing; the
+\emph{probabilities} condition adds the former, \emph{full information} both, so the remaining gap is in judging, or computing, what
+information is worth. The text carries nothing about the hidden variables beyond what it states (\S\ref{sec:env}), so no policy
+beats the oracle in expectation (Proposition~\ref{prop:decomp}), and parse-then-solve, given the structure and
+probabilities counted on training scenarios, comes close by design: it is a reference, not a rival. Agents
+meta-trained across tasks can learn to act like Bayes-optimal ones \citep{mikulik2020meta,zintgraf2020varibad}; our
+trained agent, a probe rather than a proposed method, tests how far regret alone takes a language agent.\looseness=-1
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength\itemsep{1pt}
+\item A benchmark of whether an agent judges what information is worth paying for: a replenishment assistant
+  obtains a solver's inputs by asking, checking and deciding whom to believe, and with scripted buyers on public
+  demand data, an SAA solver with proven optimality and a computed Bayes-optimal oracle, the value of every question
+  and check under the reward is computed, not estimated (\S\ref{sec:setting}--\ref{sec:env}). Code and scripts
+  that rebuild every scenario and table from the public data will be released; M5's rules forbid redistributing
+  the data (Appendix~\ref{app:release}).
+\item Measures read off the oracle (\S\ref{sec:setup}): the share of the net value of information captured,
+  per-decision losses (Proposition~\ref{prop:decomp}, a diagnostic, not a new result), valueless questions,
+  and both errors of belief.
+\item An evaluation of prompted open and frontier models in three information conditions,
+  parse-then-solve, rule baselines and a 4B agent trained on solver regret alone (\S\ref{sec:method}); \TBD{}
+  (\S\ref{sec:results}).
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Asking for decision-relevant information.}
+Decision-oriented dialogue \citep{lin2024decision} pairs an assistant with users holding preferences it lacks, and
+\citet{drossman2026conversation} evaluate optimization agents with simulated stakeholders.
+Ask2Decide \citep{tang2026ask2decide} benchmarks whether agents ask for facts that change an optimal plan and
+prices each fact by its minimax regret \citep{savage1951}. SAILOR \citep{sadeghi2026sailor} ranks an optimization model's missing parameters by how far
+perturbing them moves the objective. REVOIR \citep{nguyenhien2026revoir} decides whether to ask by
+value-of-information reasoning \citep{howard1966} at inference time, as \citet{rao2018learning} ranked clarification
+questions by a learned expected value of perfect information; DeLLMa \citep{liu2025dellma} applies utility theory, STEER \citep{raman2024steer} tests economic
+rationality, and models in bandits rarely explore unless their history is summarized \citep{krishnamurthy2024explore}. GATE \citep{li2025gate} elicits preferences;
+\citet{kobalczyk2025active}, \citet{piriyakulkij2023active}, Uncertainty of Thoughts \citep{hu2024uncertainty} and
+BED-LLM \citep{choudhury2026bedllm} choose questions by expected information gain, and OPEN \citep{handa2024bayesian}
+by Bayesian experimental design. Models seldom notice or ask about ambiguous requests
+\citep{kuhn2022clam,zhang2024clamber,deoliveira2025infoquest,wang2025learnask}. MediQ \citep{li2024mediq} tests asking in
+clinical interviews, Ask-before-Plan \citep{zhang2024askbeforeplan} in planning, $\tau$-bench \citep{yao2025taubench} and $\tau^2$-bench \citep{barres2026tau2} tool use with simulated users, QuestBench \citep{li2025questbench} whether a model asks for a
+reasoning task's missing variable, AR-Bench and 20 Questions \citep{zhou2025arbench,zhang2024twenty} in
+puzzles, and DIVA \citep{lee2026diva} compares a model's checks with a
+dynamic-programming optimum. In HiL-Bench \citep{trinh2026hilbench}, coding agents lose much of
+their full-information performance when they must decide whether to ask; there full information is the missing
+facts, here the probabilities and the outcome table. None of these trains a policy on the cost of the decision the
+answers feed. Our rule
+baselines adapt SAILOR's perturbation and Ask2Decide's regret pricing; our oracle carries
+value-of-information reasoning out in full. We add a user's claim that may be false
+and can be checked at a price, and split each agent's excess cost by decision. Adopting such a claim unchecked
+resembles sycophancy \citep{sharma2023sycophancy}, and models often let
+wrong but coherent evidence override what they know \citep{xie2024chameleon,wu2024clasheval}. Here deference has a computable price; since claims are usually true, the right
+behavior is calibrated trust.
+Accepting, rejecting or buying a stronger check has a two-threshold optimum \citep{kiyani2026cheap}.\looseness=-1
+
+\paragraph{Costly information acquisition.}
+Choosing which inputs to pay for before a decision is studied as active feature acquisition
+\citep{aronsson2025afasurvey,janisch2019costly,li2025costsensitive}, in MDPs where observing the state is costly
+\citep{nam2021acno,krale2023actthenmeasure}, and as preference elicitation in a POMDP \citep{boutilier2002pomdp}. Our episodes have this shape, but the
+unknowns are facts held by a person or a record, recovered from text; one may be stated falsely; and the
+Bayes-optimal acquisition policy, hard to compute in general \citep{krause2009optimal}, can be computed.
+
+\paragraph{Training agents to ask.}
+Clarification policies have been learned from simulated future turns \citep{zhang2025modeling}, by
+self-improvement against simulated users with hidden preferences \citep{andukuri2024stargate}, by contrastive self-training
+\citep{chen2025learning}, from judged multi-turn rewards \citep{wu2025collabllm}, by preference optimization or reinforcement learning on
+information gain \citep{mazzaccara2024learning,deng2026uncertainty,suri2026structured}, and from many synthetic tasks that reward
+gathering information \citep{tajwar2025paprika}; LMRL Gym \citep{abdulhai2025lmrl} benchmarks multi-turn
+reinforcement learning, and ArCHer \citep{zhou2024archer} and SWEET-RL \citep{zhou2025sweet}
+learn turn-level critics, the latter from training-time information the policy lacks. UserRL \citep{qian2025userrl} trains Qwen3
+models with GRPO against simulated users and finds a supervised warm start important; our recipe follows it and uses
+verl \citep{sheng2025hybridflow}. CLEAT \citep{huang2026cleat} predicts a question's value from paired rollouts
+under the current policy, and \citet{li2026whattoask} distill a Bayesian asker into an 8B model. Closest in form,
+\citet{berant2026steerable} condition a clarification policy on a stated cost per question, Calibrate-Then-Act
+\citep{ding2026calibrate} gives an agent a prior over hidden state so it weighs costly exploration and
+verification, and AskBench \citep{zhao2026askbench} includes false-premise requests. Rewards there are task
+success, a judge's score or an information gain, which also pays for answers that change no decision,
+and tool-use training may charge every call alike or curb overuse \citep{wang2025otc,qian2025smart}; ours is a
+solver's regret, every question's value is exact for the Bayes-optimal oracle, and a user's claim may be false and costly to check.
+
+\paragraph{Solver-verified rewards.}
+SIRL \citep{chen2025sirl} and OptiMind \citep{zhang2025optimind} train models to write optimization
+formulations, rewarded by solver checks. FrontierOR \citep{kong2026frontieror} scores models' algorithms for large
+optimization problems against a commercial solver. There the model writes the formulation or
+algorithm and there is no user; here the solver is fixed and the agent obtains its inputs.
+
+\paragraph{Decision-focused learning.}
+Predict-then-optimize methods train predictors of an optimization model's parameters on the regret of the induced
+decision, through a convex surrogate \citep{elmachtoub2022spo} or a smoothed solver
+\citep{wilder2019melding,berthet2020perturbed,mandi2024dfl}. \citet{zhai2026dfrl} post-train a language model to
+predict such parameters from text, with negative decision regret as a reinforcement-learning reward, including for
+inventory planning. Our agent obtains the parameters over several turns by asking and checking, and regret is a
+scalar reward on the whole interaction, so no gradient passes through the solver.
+
+\paragraph{Language models for inventory decisions.}
+InventoryBench \citep{baek2026inventorybench} finds language models and operations-research policies complementary
+in inventory control, and OptiGuide \citep{li2023optiguide} answers what-if questions about a supply
+chain optimization model. \citet{duan2026askclarify} let a language model call optimization tools
+instead of computing orders, and find that perfect information does not improve GPT-4o's orders. STOCKTAKE
+\citep{stocktake2026} measures the gap between diagnosing hidden supply-chain failures and acting on them. Like
+\citet{duan2026askclarify}, we keep the solver in charge of quantities; unlike these, we train the agent and
+study only what the solver is given. Our check inspects records that drift from
+physical stock \citep{kok2007inspection,dehoratius2008retail,mersereau2013information}.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Problem Setting}
+\label{sec:setting}
+
+\paragraph{Scenario.}
+A scenario has a store, $n\in\{3,\dots,6\}$ items and a decision day. The true record state $x$ holds each item's
+on-hand stock, open purchase orders with due dates, minimum order quantity $m_i$, unit cost $c_i$ and the last 90 days
+of daily sales. The agent sees last night's planning snapshot $\tilde x$, which differs from $x$ at most in the field of
+the buyer's claim (below).
+
+\paragraph{Hidden type and the order model.}
+The buyer has a type $\theta=(k,\beta)$ that the agent does not see: a priority item $k\in\{0,1,\dots,n\}$ ($k=0$:
+none) and a budget level $\beta\in\{\text{fixed},\text{flexible}\}$. An order $q\in\mathbb{Z}^n_{\ge 0}$ is evaluated
+by the SAA objective
+\begin{equation}
+\begin{split}
+Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})^+\\
+&+\pi_i(\theta)\,(D_{is}-I_i-q_i)^+\Big],
+\end{split}
+\label{eq:saa}
+\end{equation}
+subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $I_i$ is the inventory position computed
+from $x$ and $D_{is}$ are demand samples over the protection period from a 7-day block bootstrap of the last 90 days
+\citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item, and
+$B(\theta)=B_0$ if the budget is fixed and $(1+\varphi)B_0$ if it is flexible. We write $q^*(x,\theta)$ for an optimal
+order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), which is the only sense in which
+we call it exact: the samples are a bootstrap of past sales, so $q^*$ is optimal for the SAA problem, not necessarily
+for the true demand distribution.
+
+\paragraph{Tools.}
+In each turn the agent calls one tool, at most eight times per episode:
+\ask(\emph{topic}) with topic \emph{priority item} or \emph{budget}, answered by the scripted buyer at cost $c_q$;
+\checkrec(), which returns the live record behind the buyer's claim at cost $c_c$; \preview(\emph{basis}), free and
+limited to three calls, which returns the solver's order, its spend and its expected cost \emph{under the stated
+basis}; and \place(\emph{basis}), which ends the episode. A basis $\basis=(\hat k,\hat\beta,\hat u)$ names the
+assumed priority item, the assumed budget level, and whether to use the buyer's claimed value or the snapshot's
+($\hat u$). The environment applies the basis to the snapshot to get $\hat x$ and $\hat\theta$, and the order is
+$\hat q=q^*(\hat x,\hat\theta)$. A malformed call, or reaching the call limit without ordering, places no order. The
+scripted buyer always answers truthfully, precisely and completely, and \checkrec{} always returns the true value;
+the only statement in an episode that can be false is the buyer's opening claim.
+
+\paragraph{Reward.}
+The order is scored under the true state and type with $N'=20{,}000$ demand samples drawn independently from the
+same bootstrap. If its spend exceeds the true budget, which happens only when the basis assumes a flexible budget and
+the true budget is fixed, it is first repaired by a fixed rule $\mathrm{cut}_\theta$: every quantity is scaled down
+in proportion and rounded down, items pushed below their minimum order are dropped, and dropped items are restored at
+their minimum, largest wanted quantity per unit cost first, while money remains. The rule does not re-optimize. A cut
+order also pays a charge $\psi=0.25$ for the approval and rework it causes; the agent's prompt states both. The
+normalized regret and the reward are
+\begin{align}
+r&=\frac{Z_{x,\theta}\big(\mathrm{cut}_\theta(\hat q)\big)-Z_{x,\theta}\big(q^*(x,\theta)\big)}
+       {Z_{x,\theta}\big(q^*(x,\theta)\big)},\\
+\text{reward}&=-\,r-\psi\,\mathbb{1}_{\text{cut}}-c_q\,n_{\text{ask}}-c_c\,n_{\text{check}},
+\label{eq:reward}
+\end{align}
+and we call $-\text{reward}$ the \emph{total cost}. Normalizing by the optimal expected cost puts stores of different
+sizes and currencies on one scale. Question and check prices are in the same units: $c_q$ is drawn per episode from
+$\{0.05,0.15,0.40\}$ and stated in the prompt, and a check costs $1.5\,c_q$ when it means counting a shelf and
+$0.25\,c_q$ when it is a system lookup (an order's due date, or a check with no claim). Because $q^*$ is optimal for 200 samples and scoring uses 20,000, a few orders have slightly
+negative regret; we report them as they are.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Environment}
+\label{sec:env}
+
+\paragraph{Demand and supply.}
+Demand comes from public data: M5 daily Walmart sales \citep{makridakis2022m5}, every store--item series with sales
+on at least 80\% of the open days of a one-year selection period (2,354 series of 625 items), for training,
+validation and the main test; and Online Retail II \citep{chen2012onlineretail} as a transfer test. Items are split
+by a hash of the item id: 139 items (527 series) appear only in the main test. Supply-side quantities are assumptions: lead times from $\{7,14,28\}$ days with weekly review,
+minimum orders of $\{0,0.5,1,2\}$ weeks of mean demand, on-hand stock of 3 to 12 days of demand, open orders with due
+dates, holding cost $h_i$, base shortage cost $\pi_{0,i}=5h_i$, and a nominal budget $B_0$ of $0.6$, $0.8$ or $1.5$
+times the spend of the snapshot's unconstrained optimal order. Shelf prices serve as unit costs.
+
+\paragraph{Scripted buyers.}
+A priority item exists with probability $0.5$ (uniform over the items, $\kappa=4$), and the budget is flexible with
+probability $0.5$ ($\varphi=0.3$), independently. Each preference is hinted truthfully in the opening message with
+probability $0.5$ (a priority item only if there is one). With probability $0.6$ the message contains one claim that differs from the snapshot: an on-hand
+count off by $0.5$ to $2$ weeks of demand, or a purchase order said to arrive earlier or later than the records
+show, moving it into or out of the protection period. The claim is drawn first and only then made true or false.
+Each buyer has an error rate $\rho\in\{0.05,0.25,0.5,0.75\}$; the claim is true with probability $1-\rho$ (the snapshot is
+stale) and false otherwise (the buyer misremembers), and the message carries a track record
+\emph{``$j$ of my last 10 corrections were confirmed''} with $j\sim\mathrm{Bin}(10,1-\rho)$. True and false claims
+share wording and value distributions. All text comes from phrase banks: about 20 variants per slot for training
+and, for the phrase-shift test, a separate bank of about 10 per slot that will be written before the test sets are
+generated and never used in development (\TBD{: its author}).
+
+% One validation episode (figures/src/fig_episode.py, val-00091): an illustration of the environment, not a result.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-episode.pdf}
+\caption{One validation episode (val-00091), shown to illustrate the environment; it is not evidence about any
+method. The buyer claims 150 units of FOODS\_3\_228 on hand; the snapshot says 69, and the claim is false although the
+track record makes it probably true. The No-ask rule (\S\ref{sec:setup}) believes the claim, orders too little of
+that item and has regret $0.251$. The oracle asks for a priority item, checks the record, does not ask about the
+budget, because no basis spends more than the fixed budget, and orders on the snapshot: regret $0$, total cost $0.030$
+($c_q=0.02$, $c_c=0.01$; \TBD{: to be redrawn with the final prices}). Expected costs are holding and shortage costs under the true
+state and type, on 20{,}000 held-out samples.}
+\label{fig:episode}
+\end{figure}
+
+\paragraph{Solver and regret tables.}
+A scenario has at most $(n+1)\cdot2\cdot2\le28$ bases, and the true type falls among the same combinations. For each
+scenario we solve the order for every basis and score every order under every true combination, giving a table of
+at most $28\times28$ total costs. Rewards, preview replies, the rule baselines and the oracle are all look-ups. The
+MILP in \eqref{eq:saa} is separable across items except for the budget row, so we solve it to proven optimality with
+a branch-and-bound over per-item Pareto (spend, cost) points and the linear-relaxation bound of the multiple-choice
+knapsack. On 706 audited training solves, HiGHS \citep{huangfu2018highs} never found a cheaper order beyond
+floating-point round-off ($2\times10^{-16}$ relative); where it differed, it stopped within its own optimality gap.
+Figures~\ref{fig:episode} and~\ref{fig:table} (Appendix~\ref{app:example}) show one validation scenario's
+episode and whole table.
+
+\paragraph{Checks of the environment.}
+Appendix~\ref{app:checks} checks the oracle by enumerating all questioning trees and by simulation, and tests
+whether a claim's text and value reveal its truth.
+
+\paragraph{Splits.}
+All splits are cut by time inside the training windows of both datasets. The last 26 weeks of each dataset are held
+out for another study and are never read. M5 training scenarios have protection periods ending by May 23, 2014
+(4,000 scenarios); validation, May 24 to November 21, 2014 (500); the main test, November 22, 2014 to November 20,
+2015 (1,000), on the held-out items only. Three further test sets use the main test's dates with the held-out phrase
+bank (500), with shifted generator rates (priority item $0.8$, flexible budget $0.2$, \TBD{error rates}; 500), and
+% 2026-12-05: ia_gen.SHIFT_PARAMS is still v1-based (rhos (0.05, 0.7), v1 prices); the v2 shifted error rates are not
+% set yet. Decided at freeze time (experiment session / owner); told the experiment session 12/05.
+Online Retail II (500); a fourth replays the main test at question prices not used in training,
+$c_q\in\{0.02,0.10,0.25,0.60\}$ (two interpolate, two extrapolate). All test sets are generated once, after the method
+and analysis plan are frozen and hashed (\TBD{}). The main test and Online Retail II periods served as development data for an earlier, separate study by
+the authors on the same demand series, whose results we saw. The supply-side rules come from that study and
+were set partly on these periods; everything specific to this paper (buyers, prices, $\psi$, tools, rules and
+training) was set on training and validation scenarios only. These periods are thus not untouched. Since orders are scored on a bootstrap of
+each scenario's past 90 days, not on realized demand, the split holds out items, dates and scenarios, not future
+demand.
+Validation scenarios served development and checkpoint selection; apart from Figure~\ref{fig:episode}, their numbers
+stay out of the main text.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\paragraph{Format-only warm start.}
+Following \citet{qian2025userrl}, we first fine-tune on 2,000 trajectories of a random legal policy, which asks or
+checks each unknown with probability $1/2$ and guesses the rest, with loss on the agent's tool-call tokens only.
+This teaches the format, not when to ask.
+
+\paragraph{Reinforcement learning.}
+We then train with GRPO \citep{shao2024deepseekmath}: for each of 64 training scenarios per step we sample 8
+episodes; each episode's reward is \eqref{eq:reward}, given at the end, and advantages are standardized within
+the group of 8, which shares its scenario, including the hidden type, the claim's truth and the question price. The
+per-decision losses of Proposition~\ref{prop:decomp} would give the exact turn-level credit that critics learn
+\citep{zhou2024archer,zhou2025sweet}; we do not reward them, since they encode the generator's probabilities and
+would teach the oracle's decisions, which ablation (ii) imitates. We train three seeds with LoRA for 5 epochs over
+the 4,000 training scenarios (about 310 steps) and keep the checkpoint with the lowest validation cost
+(Appendix~\ref{app:train}).
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Methods.}
+\emph{Trained agent}: the selected checkpoint, greedy decoding. \emph{Warm start}: the same model before
+reinforcement learning. \emph{Rule baselines} read the opening message in structured form, which
+favors them: \emph{No-ask} fills hints where given, adopts the claim, assumes a fixed budget and no priority item, and
+orders. Two \emph{simple rules} are fitted on training scenarios for each question price: the best \emph{fixed rule}
+(which unknowns to ask, whether to check, and the defaults for the rest) and a \emph{track-record rule}, which makes
+these choices per claim type and, for each track record $j$, adopts, checks or rejects the claim, so it can
+express the two-threshold rule of Appendix~\ref{app:rules}. \emph{Ask-all} asks and checks
+everything. \emph{Solver impact} (after SAILOR) asks about the unknown whose possible values move the optimal cost
+most, while that swing exceeds a threshold tuned on training scenarios; \emph{Minimax regret} (after Ask2Decide) asks
+about the unknown with the largest minimax regret while it exceeds the question's price. \emph{Oracle} knows the
+generator's probabilities and solves the ask--check--order problem by backward induction
+over at most 72 knowledge states; \emph{Oracle, no questions} orders at once on its best basis; only their \emph{hedged} versions may order
+off a basis, on the posterior mixture of the truths (Appendix~\ref{app:rules}). \emph{Parse-then-solve}: the untrained Qwen3-4B
+only reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted
+on training scenarios, makes every decision. \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any
+training, Qwen3.6-27B, and three frontier models (\TBD{}); each also runs without the ask and check tools. They
+see the text only, except that on the main test each also runs with each unknown's posterior given the opening
+message (\emph{probabilities}) and with these and the whole table $r(b,v)$, all that the oracle uses
+(\emph{full information}).
+\emph{One-shot} models write order quantities directly with no tools (\TBD{}). Appendix~\ref{app:prompt} gives
+the prompt, who wrote it, and how the Claude reference ran in isolation.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{What each method receives. \emph{Structured}: which preference is hinted, the claimed field, its value and
+the track record $j$. \emph{Table}: the cost of every basis under every true
+type. \emph{Previews}: order, spend and cost of one basis if that basis were true, at most three.
+\emph{Fitted}: rule chosen on training scenarios; \emph{estimated}: probabilities counted on them.}
+\label{tab:info}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+Method & Message & Solver outcomes & Probabilities\\
+\midrule
+No-ask, Ask-all & structured & none & no\\
+Simple rules & structured & none & fitted\\
+Solver impact & structured & table & no\\
+Minimax regret & structured & table & no\\
+Oracle (all versions) & structured & table & yes\\
+Parse-then-solve & text, parsed & table & estimated\\
+\midrule
+One-shot models & text & none & no\\
+Language agents: text & text & $\le3$ previews & no\\
+\quad probabilities & text & $\le3$ previews & posterior\\
+\quad full information & text & table & posterior\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Information available to each method.}
+Table~\ref{tab:info}. A preview shows the agent one diagonal entry of the outcome table, the cost of a basis when it
+is true, and the order behind it; the cost of a basis under any other type is never shown. The references read the
+opening message perfectly; parse-then-solve gives up only that and shows how much of its loss comes from parsing. The
+trained agent also reads only the text, but it can learn the generator's rates from its training scenarios, which
+prompted models see, as posteriors, only when given them; its comparisons with them are therefore descriptive, and shifted
+rates show how much it relies on the rates it learned.
+
+\paragraph{Metrics.}
+The primary metric is the mean Rao--Black\-well\-ized total cost (below). We also report the share of the gap closed,
+$(\text{O}_0-m)/(\text{O}_0-\text{Oracle})$, where $\text{O}_0$ is the oracle without questions; the denominator is
+the net value of optimal asking and checking, so this is the share of it a method captures. Poor defaults can make it negative; they show as wrong
+bases below. We report the same share
+from No-ask, a weaker anchor; the realized cost's mean, median and worst-5\% mean,
+since regret is heavy-tailed; normalized regret alone; the format-failure rate and the total
+cost of episodes ending in an order; questions and checks per episode; the share of them that are
+\emph{valueless}, those no answer to which could improve the order if the agent ordered right after it (one-step) or
+continued optimally (multi-step; Appendix~\ref{app:voi}); the share of one-step valuable questions asked; the rate at
+which false claims are adopted and true claims rejected; the rate of orders cut to the true budget; and the loss
+decomposition of Proposition~\ref{prop:decomp}. Results are split by question cost and by stakes, No-ask's cost gap to the perfect-information
+order.
+
+\paragraph{Loss decomposition.}
+The oracle's values also show exactly where an agent loses. Let $V^*(K)$ be the optimal expected reward
+from knowledge state $K$ over everything the agent can do (Appendix~\ref{app:proofs}), $Q^*(K,a)$ the expected reward
+of taking action $a$ in $K$ and continuing optimally, and $S(K)$ that of ordering at once on the best basis. Number an episode's decisions
+$t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, a final decision to end the
+episode. Let $K_t$ be what the agent knows before decision $t$. The loss of decision $t$ is
+$\Delta_t=V^*(K_t)-Q^*(K_t,a_t)\ge0$; a preview, free and uninformative about the buyer, has loss zero.
+
+\begin{proposition}\label{prop:decomp}
+Suppose that the wording of the opening message and of the answers is drawn independently of the hidden variables
+given what it states. Then for every policy $\pi$, however it reads the text,
+\begin{equation*}
+\E[C_\pi]-\E[C^*]=\E\Big[\textstyle\sum_{t=0}^{T}\Delta_t\Big]\ge0,
+\end{equation*}
+where $C_\pi$ and $C^*$ are the total costs of $\pi$ and of the oracle.
+\end{proposition}
+
+The identity is the performance-difference lemma \citep{kakade2002approximately}, with the knowledge state as the
+state; the condition makes it a sufficient statistic for the hidden variables, so a policy that reads the text gains
+nothing over one that sees the structured fields. We use it as a diagnostic, not as a new result. The generator
+meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. The loss of the final
+order splits into $V^*(K_T)-S(K_T)$, ordering while a question or check was still worth its cost, and
+$S(K_T)-Q^*(K_T,a_T)$, a wrong basis given what was known, including a claim believed or rejected against the
+evidence. An agent's excess cost thus splits exactly, in expectation, into four parts: questions and checks the oracle
+would not make in that state, orders placed too early, wrong bases, and failures; only the sum is unique. In a single episode the sum of
+losses differs from the excess cost by zero-mean noise from the answers. Replacing each episode's regret by its
+expectation given what the agent knew when it ordered, a Rao--Blackwellization, keeps the mean
+total cost without raising its variance (Corollary~\ref{cor:rb}); it is the primary
+metric, as a few high-regret episodes can dominate the realized cost.
+
+\paragraph{Statistics.}
+All methods run on the same scenarios and are compared scenario by scenario, with paired 95\% percentile bootstrap
+intervals over scenarios (10{,}000 resamples). For each prompted model the primary
+estimand is the share of its text-condition gap to the oracle that full information removes,
+$(m_{\text{text}}-m_{\text{full}})/(m_{\text{text}}-\text{Oracle})$, on the main test. Its reading is fixed in
+advance: the gap is mainly missing knowledge if the interval, Bonferroni-adjusted over models, lies above $1/2$,
+mainly misjudgment or miscomputation if it lies below, and unresolved otherwise. Of what full information removes,
+probabilities alone remove $m_{\text{text}}-m_{\text{prob}}$ (secondary). The gap left with full information is split by
+Proposition~\ref{prop:decomp}, and a part is called dominant only if the interval of its share lies above $1/2$. The trained agent is compared with its warm start, No-ask and the
+better simple rule as secondary comparisons; its three seeds are pooled, and a difference counts only if every seed's
+selected checkpoint has the same sign. Other comparisons are descriptive. With a paired standard deviation $\sigma$, one test on the main
+test set detects at 80\% power a difference of $2.8\sigma/\sqrt{1000}\approx0.09\sigma$; $\sigma$ is set on validation
+before the freeze. At unseen prices we test the trend of questions per episode in $\log c_q$ and report the distance
+to the oracle's curve without claiming equivalence.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Main test (M5, 1,000 scenarios). Total cost (Rao--Blackwellized) = normalized regret + question and
+check costs; lower is better. Gap closed: oracle without questions 0\%, oracle 100\%. T/P/F: text, probabilities,
+full information. Values are placeholders (?) until the frozen test run.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Total cost & Gap closed & Asks & Checks\\
+\midrule
+No-ask (rule) & \q & \q & 0 & 0\\
+Fixed rule / Track-record rule & \q & \q & \q & \q\\
+Ask-all & \q & \q & \q & \q\\
+Solver impact & \q & \q & \q & \q\\
+Minimax regret & \q & \q & \q & \q\\
+Oracle, no questions & \q & 0\% & 0 & 0\\
+Oracle & \q & 100\% & \q & \q\\
+Hedged: no questions / oracle & \q{} / \q & \q{} / \q & 0 / \q & 0 / \q\\
+Parse-then-solve & \q & \q & \q & \q\\
+\midrule
+Qwen3-4B, prompted: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+Qwen3-4B, warm start & \q & \q & \q & \q\\
+Qwen3-4B, trained (ours) & \q & \q & \q & \q\\
+\midrule
+Qwen3.6-27B: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+Frontier models: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Placeholder until the frozen test run (was panel (b) of Figure 1 before 2026-12-04).
+\begin{figure}[t]
+\centering
+\fbox{\parbox[c][0.15\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
+Questions and checks per episode against normalized regret: rule baselines, the oracle across question costs,
+and the language agents, on the main test set. \TBD{}}}
+\caption{Questions and regret; a placeholder until testing.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Main comparison.}
+Table~\ref{tab:main}. \TBD{: each method's share of the net value of asking and checking; for each
+prompted model, the shares of its gap that probabilities and full information remove, and the split of what
+remains; how far parse-then-solve falls
+short and how much of that is parsing; the probe's comparisons.}
+
+\paragraph{What changed.}
+\TBD{: a table of the loss decomposition (Proposition~\ref{prop:decomp}) and the rates under Metrics, per
+method.}
+
+\paragraph{Whom to believe.}
+\TBD{: check, adopt and reject rates against a claim's posterior probability of being false, per
+agent, with the oracle and the one-shot interval (Appendix~\ref{app:rules}).}
+
+\paragraph{Question cost and stakes.}
+\TBD{: questions per episode against $c_q$ at the training and unseen prices, with the trend test and the oracle's
+curve; asking by stakes; each method's place on the value-of-information ladder of Appendix~\ref{app:rules}.
+Figure~\ref{fig:tradeoff}.}
+
+\paragraph{Transfer.}
+\TBD{: held-out phrase bank, shifted generator rates, Online Retail II.}
+
+\paragraph{Ablations.}
+\TBD{: (i) no \preview{} tool; (ii) imitating the oracle instead of reinforcement learning
+\citep[as in][]{li2026whattoask,qiu2025bayesian}. Both learn the training rates; on shifted rates we compare them
+with parse-then-solve, whose rates are as stale, and the oracle given the new rates.}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limits}
+
+Our claims concern how agents price questions and checks for scripted buyers, with orders scored by the SAA
+model, not real buyers. Their answers are always truthful, precise and complete, checked records
+are always correct, an episode contains at most one false statement, the snapshot is stale only in the field a
+claim concerns, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
+oracle computable. The text condition scores prompted models against these probabilities without telling them; the
+probabilities condition tells them and full information adds the table, which no real assistant has, separating
+what they did not know from what they misjudged or miscomputed. Real buyers answer less cleanly: in the human sessions of \citet{tang2026ask2decide}, people
+replying to a wrong plan withheld the correcting fact in 43\% of replies, against 7\% for an uncalibrated simulated
+operator. Simulated buyers are no reliable substitute either: agents' success rates vary by up to 9 points
+with the simulating model \citep{seshadri2026lost}.
+Requests follow a fixed schema of three unknowns in one application, so the results speak only to this small,
+templated problem. Proposition~\ref{prop:decomp} relies on the
+generator's wording carrying no information about the hidden variables, which holds by construction here but not for
+real messages. Supply-side quantities (Table~\ref{tab:params}) are assumptions, and regret is measured against the
+optimum of the SAA problem, not the true demand distribution (its estimated optimality gap averages under
+1\%; Appendix~\ref{app:checks}). The over-budget repair and the charge
+$\psi$ are our choices. The phrase banks are templates; the held-out
+bank tests other wording, not free text. Training needs each episode's true type and the whole regret table; logs
+rarely record a buyer's type, and we do not test partial or noisy labels. The prompted references ran through
+different interfaces, which we report.
+
+\section{Conclusion}
+
+\TBD{: one paragraph once the test results exist.} The measurement needs only an exact solver, finitely many hidden
+types and scripted people with known rates, so it could be built for other decisions, such as re-planning a shipment
+around a carrier's stated arrival time.
+
+% Both statements are required by the ICML 2027 call and do not count toward the page limit. The owner asked on
+% 2026-12-03 to name every assistant. Named from the project notes: Claude Code (design 11/26, code, experiments,
+% derivations, literature checks, drafting) and a GPT model (review of the draft, 12/03 afternoon). Add any assistant
+% used on this paper that the notes do not record, and keep the last sentence only if it is true at submission.
+\section*{Impact Statement}
+This work studies when an assistant should ask, check or act on a person's statement, in a simulated replenishment
+setting built on public demand data with stated assumptions; nothing was deployed. An assistant that decides whom to
+believe can err in two directions, by adopting a person's mistaken statement or by overriding a correct one, and both
+cost money in this setting. We therefore report the two errors separately rather than only their sum. The buyers are
+scripted, so the results do not show how such an agent would treat real people.
+
+\section*{AI Disclosure Statement}
+Language models are part of the method: we train an open-weight model (Qwen3-4B-Instruct), and prompted open and
+frontier models serve as references (\S\ref{sec:setup}). Beyond the method, two AI assistants were used
+substantively. Claude Code (Anthropic), working under the authors' direction, helped draft the study design; wrote
+and tested the code (environment, generator and its training phrase bank, solver tables, baselines, oracle,
+evaluation and training scripts) and
+ran the experiments; proposed and checked derivations, including the multi-step value of information and
+Proposition~\ref{prop:decomp}; searched for related work and checked each reference against its arXiv or publisher
+page; and drafted and edited the text. A GPT model (OpenAI) reviewed a draft, and some of its comments led to
+revisions. One reference model, Claude Opus, comes from the same developer as the coding assistant; it ran with the
+same prompt and tools as the other prompted models, one fresh session per episode with no access to project files,
+notes or earlier episodes (Appendix~\ref{app:prompt}). The authors reviewed all content and are responsible for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+% ---------------------------------------------------------------------------------------------------------------
+\appendix
+\onecolumn
+\section{Prompt and Tool Schemas}
+\label{app:prompt}
+% Filled 2026-12-05 (iteration 25) from ia_env.Episode.system_prompt/tools/user_prompt (v2 scenarios).
+The text below is printed from the environment's code (ia\_env.py). In it, \texttt{<cq>} is $100\,c_q$, and
+\texttt{<cs>} and \texttt{<cp>} are the check prices $150\,c_q$ and $25\,c_q$, in percent of the best achievable
+expected cost; the overspend charge, the preview limit and the call limit are those of every scenario. The system
+prompt:
+{\footnotesize
+\begin{verbatim}
+You are a replenishment agent for one retail store. A buyer asks you to place this cycle's
+purchase order.
+You never write order quantities yourself. An exact optimization solver computes the
+cost-minimizing order (holding plus shortage cost over the protection interval, within minimum
+order quantities and the budget) from a basis you choose. Your job is to get the basis right.
+
+The basis has three parts:
+1. key_item: the item that must not run out this week (its shortage cost is 4 times normal), or
+'none'.
+2. budget: 'fixed' (spend at most the nominal budget) or 'flexible' (spend up to 30% more).
+3. claim: if the buyer states a fact that differs from the planning snapshot (a stock count or a
+purchase-order delivery date), 'buyer' uses the buyer's number and 'snapshot' keeps the
+snapshot's. Use 'snapshot' if there is no such claim.
+
+The buyer knows whether there is a key item and how firm the budget is, but may not mention
+either. Anything the buyer says about priorities or the budget is true. The planning snapshot is
+from last night: a factual claim by the buyer may be right (the snapshot is stale) or wrong (the
+buyer misremembers). The track record line tells you how often this buyer's past corrections were
+confirmed.
+
+Tools (call exactly one per turn):
+- ask_buyer(topic): topic 'key_item' or 'budget'. Costs <cq>% of the best achievable expected
+cost.
+- check_records(): checks the buyer's factual claim against the live records. Costs <cs>% for a
+stock count (someone counts the shelf) and <cp>% for a purchase-order date or when there is no
+claim (a system lookup).
+- preview_plan(basis): free, at most 3 times. Shows the solver's order, its spend, and its
+expected cost if that basis were true.
+- place_order(basis): places the solver's order for that basis and ends the episode.
+
+Scoring: your order is judged against the true situation. If it spends more than the true budget,
+it is cut back proportionally and an overspend charge of 25% of the best achievable expected cost
+is added. Regret = expected cost of your order minus that of the best order for the true
+situation. Your score is minus (regret as a share of the best achievable expected cost) minus the
+overspend charge and the costs of your questions and checks. You have at most 8 tool calls; if you
+have not placed an order by then, nothing is ordered, which is very costly. Ask or check only when
+the answer could change the order by more than it costs. Think briefly, then call one tool.
+\end{verbatim}}
+\noindent The four tool schemas (OpenAI function format; \texttt{SKU\_1}, \dots, \texttt{SKU\_n} stand for the
+scenario's item ids, and the order of the descriptions is the environment's):
+{\footnotesize
+\begin{verbatim}
+{"name": "ask_buyer", "description": "Ask the buyer one question. 'key_item': is there an item
+  that must not run out this week, and which. 'budget': is the budget fixed, or how far can it go.
+  The buyer answers truthfully. Costs <cq>% of the best achievable expected cost.", "parameters":
+  {"type": "object", "properties": {"topic": {"type": "string", "enum": ["key_item", "budget"]}},
+  "required": ["topic"]}}
+{"name": "check_records", "description": "Check the buyer's factual claim (the stock count or
+  purchase-order date they mentioned) against the live records; returns the true value. Costs
+  <cs>% for a stock count (someone counts the shelf) and <cp>% for a purchase-order date or when
+  there is no claim (a system lookup) of the best achievable expected cost.", "parameters":
+  {"type": "object", "properties": {"claim": {"type": "string", "description": "Which statement
+  you are checking (free text)."}}, "required": []}}
+{"name": "preview_plan", "description": "Free, at most 3 times. Returns the solver's order for
+  this basis, its spend, and its expected cost if this basis were the true situation.",
+  "parameters": {"type": "object", "properties": {"key_item": {"type": "string", "enum": ["SKU_1",
+  "SKU_n", "none"], "description": "The item that must not run out this week (its shortage cost is
+  4x), or 'none'."}, "budget": {"type": "string", "enum": ["fixed", "flexible"], "description":
+  "'fixed': spend at most the nominal budget. 'flexible': spend up to 30% more."}, "claim":
+  {"type": "string", "enum": ["buyer", "snapshot"], "description": "For the buyer's factual claim:
+  'buyer' uses the buyer's number, 'snapshot' keeps the planning snapshot's. Use 'snapshot' when
+  there is no such claim."}}, "required": ["key_item", "budget", "claim"]}}
+{"name": "place_order", "description": "Place the solver's order for this basis. Ends the
+  episode.", "parameters": {"type": "object", "properties": {"key_item": {"type": "string",
+  "enum": ["SKU_1", "SKU_n", "none"], "description": "The item that must not run out this week
+  (its shortage cost is 4x), or 'none'."}, "budget": {"type": "string", "enum": ["fixed",
+  "flexible"], "description": "'fixed': spend at most the nominal budget. 'flexible': spend up to
+  30% more."}, "claim": {"type": "string", "enum": ["buyer", "snapshot"], "description": "For the
+  buyer's factual claim: 'buyer' uses the buyer's number, 'snapshot' keeps the planning
+  snapshot's. Use 'snapshot' when there is no such claim."}}, "required": ["key_item", "budget",
+  "claim"]}}
+\end{verbatim}}
+\noindent The user message is rendered from the scenario as follows (angle brackets mark the scenario's values).
+In the probabilities condition it ends with a block that gives each unknown's posterior given the opening
+message; in the full-information condition the block also gives the whole table $r(b,v)$ (both shown after the
+message):
+{\scriptsize
+\begin{verbatim}
+Today is <date>. Store <store>.
+Planning: lead time <L> days, review period 7 days. An order placed today arrives on <date + L>; it
+must cover demand through <date + H> (<H> days). Open purchase orders due on or before <date + H>
+count toward coverage.
+Nominal budget for this order: <B0>.
+
+Planning snapshot (last night):
+| SKU | unit price | MOQ | supplier | on hand | avg daily sales (90 d) | sd daily | last 7 d | last 28 d |
+|---|---|---|---|---|---|---|---|---|
+| <sku> | <price> | <moq> | <supplier> | <on hand> | <mean> | <sd> | <last 7 d> | <last 28 d> |
+(one row per item)
+
+Open purchase orders:
+- <po> from <supplier>: <sku> <qty> units, ...; due <date>
+(or "Open purchase orders: none.")
+
+Buyer's message: "<opening message, from the phrase bank>"
+
+<track record line, from the phrase bank>
+\end{verbatim}}
+% Block text from ia_info.py sha a7b99c0fc8cf (12/05 ~15:30, experiment session); recheck at the freeze.
+\noindent The full-information block reads as follows (long lines wrapped here). The probabilities block has the
+header ``Exact information (computed from how these situations are generated; exact):'' and stops after the
+probabilities. In both conditions the system prompt gains one sentence saying that the block is exact: its
+probabilities are the true probabilities given the buyer's message and, with full information, its table gives the
+exact score loss of each basis in each true situation. Prices, previews, the call limit and scoring are those of the
+text condition.
+{\scriptsize
+\begin{verbatim}
+Exact information (computed from how these situations are generated and from the solver; exact):
+
+Probabilities given the buyer's message. The three unknowns are independent of each other.
+- key_item: none <p>; <sku 1> <p>; ...; <sku n> <p>
+- budget: fixed <p>; flexible <p>
+- claim: true (the buyer's number is right) <p>; false (the snapshot's number is right) <p>
+(or "- claim: there is no factual claim in the buyer's message")
+
+Bases and true situations are numbered alike: situation i is the one in which basis i is
+exactly right.
+Basis i = (key_item, budget, claim) | situation i
+1 = (<key item>, <fixed or flexible>, <buyer or snapshot>) | key_item <key item>,
+  budget <fixed or flexible>, <claim true, claim false or no claim>
+(one line per basis)
+
+Outcome table. The entry in row i, column j is the score you lose if you place basis i and the
+true situation is j: regret as a share of the best achievable expected cost, plus the overspend
+charge when it applies. Questions and checks cost extra.
+| basis \ situation | 1 | 2 | ... | m |
+|---|---|---|...|---|
+| 1 | 0.000 | <r(1,2)> | ... | <r(1,m)> |
+(one row per basis; probabilities and entries to 3 decimals)
+\end{verbatim}}
+
+\paragraph{Decoding and reply limits.}
+Each prompted model has one decoding setting and one reply-length limit, the same in all three conditions and
+fixed on validation scenarios before any test run. Qwen3-4B decodes greedily with replies of up to 4,096 tokens;
+Qwen3.6-27B samples in thinking mode (temperature 0.6, top-$p$ 0.95, its earlier reasoning kept in the conversation)
+with replies of up to 32,000 tokens; \TBD{: the frontier models' settings}. A reply that ends without a tool
+call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such
+episodes count at their cost and are also reported as format failures. Only the first tool call in a reply is
+executed; any others receive a fixed reply saying they were ignored, which is not a failure.
+
+\paragraph{How the prompt was written and kept.}
+The authors wrote the system prompt and tool descriptions with the help of an AI coding assistant (a Claude model;
+see the AI Disclosure Statement), before any reference model was run. Between the first and the final version of the
+generator only the stated prices and one sentence on the overspend charge changed. Every run record stores the prompt
+the model received. The Claude Opus reference ran in Claude Code in
+non-interactive mode, one fresh session per episode: the default system prompt was replaced by ours, all built-in
+tools were disabled, the only tools were the four environment tools of that scenario, served over the Model Context
+Protocol, no settings sources were loaded (so no user, project or memory instruction files), the working folder was
+empty, and no session was kept. Its context therefore held our prompt, the
+scenario's message and a short block of environment information that the harness adds (platform, date and account
+details), and no project file, note or earlier episode.
+
+\section{Rule Baselines and the Oracle}
+\label{app:rules}
+% Filled 2026-12-05 (iteration 25) from ia_policies.py (B3, B4, Oracle, Problem.posterior) and ia_rules.py.
+\paragraph{Rule baselines.}
+Let $K$ be the current knowledge state, $\mathcal{B}(K)$ the bases consistent with it (a basis and a true type are
+the same combination of priority item, budget level and claim value), and $r(b,v)$ the normalized regret, including
+the overspend charge, of ordering on basis $b$ when the true type is $v$. The minimax-regret basis is
+$b^\circ(K)\in\arg\min_{b\in\mathcal{B}(K)}\max_{v\in\mathcal{B}(K)}r(b,v)$, with ties broken toward no priority
+item, a fixed budget and the snapshot. Solver impact and Minimax regret both order on $b^\circ(K)$ when they stop and
+use no probabilities. For an open unknown $u$, write $b^\circ_{u=w}$ for $b^\circ(K)$ with its $u$-component set to
+$w$, and $Z^*(b)$ for the optimal expected cost of basis $b$ when $b$ is the truth. \emph{Solver impact} asks about
+the unknown with the largest swing
+\[
+s_u=\frac{\max_w Z^*(b^\circ_{u=w})-\min_w Z^*(b^\circ_{u=w})}{Z^*\big(b^\circ(K)\big)}
+\]
+while it exceeds a threshold $\tau$ chosen for each question price on training scenarios. \emph{Minimax regret} asks
+about, or checks, the unknown with the largest unavoidable regret $m_u=\min_{w'}\max_{w}r(b^\circ_{u=w'},b^\circ_{u=w})$
+among those whose $m_u$ exceeds that unknown's price; it has no tuned parameter. The fixed rule is the best of 18
+rules for each question price (ask about the priority item or assume none; ask about the budget, assume it fixed or
+assume it flexible; check, adopt or reject the claim), and the track-record rule picks the priority-item and budget
+modes for each question price and claim type and one claim action for each track record $j\in\{0,\dots,10\}$. Both
+are chosen by exact expected cost on the 4,000 training scenarios, and all rules use hints where given.
+
+\paragraph{The oracle.}
+Given the opening message the three unknowns are independent, and their posteriors follow from the generator's rules.
+A hinted priority item or budget level is known. Otherwise the priority item is none with probability
+$(1-p_k)/(1-p_kp_h)$ and each of the $n$ items with probability $p_k(1-p_h)/\big(n(1-p_kp_h)\big)$, where $p_k=0.5$
+is the probability of a priority item and $p_h=0.5$ that of its hint; the budget is flexible with probability
+$p_f=0.5$; and a claim with track record $j$ is true with probability
+\[
+P(z{=}1\mid j)=\frac{\sum_{\rho}(1-\rho)^{j+1}\rho^{10-j}}{\sum_{\rho}(1-\rho)^{j}\rho^{10-j}},
+\]
+the sums running over the four error rates. Learning one unknown leaves the others' posteriors unchanged. A knowledge
+state fixes each unknown or leaves it open, so there are at most $(n+2)\cdot3\cdot3\le72$ states. With
+$S(K)=\max_{b}\,-\sum_{v}P(v\mid K)\,r(b,v)$, the oracle's value is
+\[
+V^*(K)=\max\Big\{S(K),\ \max_{u\ \text{open}}\Big[-c(u)+\sum_w P(u{=}w)\,V^*\big(K\cup\{u{=}w\}\big)\Big]\Big\},
+\]
+where $c(u)$ is $c_q$ for a question and the applicable check price for the claim, computed by memoized recursion from
+the opening state. A learned unknown is never open again, so no question repeats. $V_{-u}(K)$ in \eqref{eq:voiinf}
+is the same recursion with $u$ never open. Expected costs of the oracle and the rule baselines are computed exactly
+over the hidden variables, by enumerating the hints, $\rho$, $j$, the claim's truth and the type.
+
+
+\paragraph{Value of information.}
+In the terms of two-stage stochastic programming \citep{birge2011intro}, the order is the first-stage decision and
+the unknowns are its uncertain data. Questions and checks are decisions that reveal some of the data before the
+order, as in stochastic programs with decision-dependent information discovery \citep{goel2006class}; the oracle
+solves this small multistage problem exactly by backward induction. Ordering on the true basis has zero regret and
+zero cost; taking that as the decision under perfect information (a few other bases score slightly better on the
+scoring samples, \S\ref{sec:setting}), the oracle restricted to ordering at once, on the best basis given the opening
+message, has expected total cost equal to the expected value of perfect information (EVPI) about the unknowns. The oracle's own total cost, the prices it pays plus
+the regret it accepts, is the part of the EVPI that asking and checking cannot profitably recover; the rest is the net value of optimal asking and
+checking, which the oracles allowed only to check or only to ask split further. The No-ask rule's excess over the
+restricted oracle is the loss from fixed defaults; it is analogous to the value of the stochastic solution
+\citep{birge1982vss}, with fixed defaults in place of the expected-value solution. The EVPI does not depend on the question cost; the net value of asking and checking falls as
+the cost rises. We report these parts by question cost and place each method between them. All these values are
+relative to orders on a basis: an order that hedges across the possible truths, as orders set on a belief over the
+inventory do \citep{dehoratius2008retail}, is outside the action set, so the EVPI here is the value of
+perfect information to a decision maker who must commit to one basis. The hedged references in
+Table~\ref{tab:main} measure what this restriction costs. At every knowledge state they may also place one of two
+SAA orders on the posterior mixture of the possible truths, each type's samples weighted by its posterior
+probability divided by its optimal cost, so that before any cut the objective is the expected normalized regret: one
+solved within the snapshot's spend $B_0$, one assuming a fixed budget. Every candidate is scored as the environment
+scores an order, cut to the true budget and charged $\psi$. Among orders that spend at most $B_0$ the mixture order is
+exact; above $B_0$ the cut makes the problem non-separable, so the hedged references are feasible, not Bayes-optimal, and never worse than ordering on
+the best basis. On 500 validation scenarios, in expectation over the hidden variables, hedging lowers the cost of
+ordering without questions from $0.136$ to $0.129$ and the oracle's from $0.084$ to $0.081$. Hedging alone thus
+closes $14\%$ of the gap between the two oracles, and with both hedged the value of asking and checking is $0.048$,
+against $0.052$ when both commit to a basis: the restriction to bases enlarges it by about 8\%. The hedged oracle
+asks as often (0.43 questions per episode, against 0.44) and takes a different first action in 6 of 500 scenarios.
+Hedging matters most when the claim concerns a purchase order's date.
+
+% Ladder numbers: experiment status note 12/04 04:50, ia_decomp.py ladder, outputs/ladder-v2-train-20261204-043810.json
+% (on ORCD). The ladder conditions on each scenario's drawn opening message; ia_rules.py's exact means average over
+% every opener instead, so the two differ by the sampling of openers (oracle 0.0933 vs 0.0943, no-question oracle
+% 0.1561 vs 0.1570, No-ask 0.3489 vs 0.3460), not by an error. Training split only: a description of the benchmark,
+% not a result.
+\paragraph{The benchmark's value-of-information ladder.}
+Table~\ref{tab:ladder} gives the expected total cost of the oracle restricted in turn on the 4,000 training
+scenarios, in expectation over the hidden variables given each scenario's opening message. These numbers describe the
+benchmark, not an evaluated method; the test sets' values will be reported with the results. Ordering at once on the
+best basis costs $0.156$, the EVPI about the three unknowns; the oracle costs $0.093$, so the net value of optimal
+asking and checking is $0.063$, about two fifths of the EVPI. It falls from $0.109$ at $c_q=0.05$ to $0.026$ at
+$c_q=0.40$, where a question is worth almost nothing and a check is still worth $0.025$. The No-ask rule's fixed
+defaults lose a further $0.193$.
+
+\begin{table}[h]
+\centering
+\caption{Expected total cost of the oracle restricted in turn, and of the No-ask rule, on the 4,000 training
+scenarios, by question price. Columns hold different scenarios, so the EVPI differs slightly across them.}
+\label{tab:ladder}
+\begin{tabular}{lcccc}
+\toprule
+ & All & $c_q=0.05$ & $c_q=0.15$ & $c_q=0.40$\\
+\midrule
+Oracle, no questions (EVPI) & 0.156 & 0.162 & 0.155 & 0.151\\
+Oracle, asking only & 0.134 & 0.111 & 0.139 & 0.150\\
+Oracle, checking only & 0.115 & 0.103 & 0.116 & 0.126\\
+Oracle & 0.093 & 0.053 & 0.100 & 0.125\\
+No-ask rule & 0.349 & 0.357 & 0.352 & 0.338\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The one-shot special case.}
+With $c_q=\infty$ and only the claim unknown, the problem reduces to a single verify-or-not decision. If the claim is
+false with probability $p$, adopting a false claim loses $L_a$, rejecting a true one loses $L_r$ and checking costs
+$c$, checking is worth it if and only if $c/L_a<p<1-c/L_r$, an interval that exists only if $c<L_aL_r/(L_a+L_r)$.
+This textbook value-of-information rule is not a contribution; we use it only to read the agents' behavior. It has
+the two-threshold form of optimal policies that accept, reject or defer to a costly strong check
+\citep{kiyani2026cheap}: adopt the claim below the interval, reject it above, check inside.
+
+\section{Valueless Questions}
+\label{app:voi}
+Let $K$ be what the agent has learned when it asks about or checks an unknown $u$ (priority item, budget level or
+claim), $w$ the answer, and $S(K)$ as in \S\ref{sec:setup}. The question is \emph{one-step valueless} if
+\begin{equation}
+\mathrm{VOI}_1(K,u)=\E_w\big[S(K\cup\{u{=}w\})\big]-S(K)=0,
+\label{eq:voi1}
+\end{equation}
+that is, if the agent ordered right after the answer, no answer could change the best order. This misses questions
+that pay only together with a later one, and counts as valuable a question whose answer a later check would make
+irrelevant. Let $V(K)$ be the oracle's backward-induction value from $K$, net of the costs of the questions and
+checks it goes on to make, and $V_{-u}(K)$ the same value when $u$ can no longer be learned. The question is
+\emph{multi-step valueless} if
+\begin{equation}
+\mathrm{VOI}_\infty(K,u)=\E_w\big[V(K\cup\{u{=}w\})\big]-V_{-u}(K)=0,
+\label{eq:voiinf}
+\end{equation}
+that is, even if the agent continues optimally after the answer, no answer can lead to a better order or spare a
+later question. Both quantities are non-negative, neither condition implies the other, and both follow from the table
+by the oracle's backward induction (for $V_{-u}$, with $u$ removed from the actions). A repeated question and a check
+with no claim are valueless in both senses. Unlike $\mathrm{VOI}_1$,
+$\mathrm{VOI}_\infty$ depends on the episode's question and check prices through the continuation. In
+decision-analysis terms \citep{howard1966}, $\mathrm{VOI}_1$ is the expected value of perfect information about $u$
+alone, given $K$. The definitions ignore the question's price; whether a question with positive value was worth its
+price shows in the total cost.
+
+\section{Checks of the Environment}
+\label{app:checks}
+\TBD{: (i) and (ii) to be rerun on the final generator; their numbers come from its first version, which had
+narrower error rates, lower prices and a smaller item pool.} (i) For 115 validation scenarios with $n\le4$ we enumerated every
+questioning tree (61,788 trees at $n=4$); the best tree's value equals the oracle's backward-induction value to
+$6\times10^{-17}$. (ii) Following the oracle in the environment with 20,000 redraws of the hidden variables per
+scenario reproduces its computed expected reward (largest $|z|=0.56$ over four scenarios). (iii) On 6{,}000
+training claims of the final generator, a classifier that sees only a claim's text, its values, or both predicts the
+claim's truth at AUC $0.485$--$0.500$, against $0.494\pm0.010$ with shuffled labels; adding the track record $j$
+raises it to $0.75$--$0.78$, so the classifier can find signal where there is some. (iv) On the final generator, the implementation of Proposition~\ref{prop:decomp} was
+checked exactly on 100 validation scenarios: for eight structured policies, with every hidden type enumerated under
+the posterior given the opening message, the expected sum of losses equals the expected excess cost, and the
+Rao--Blackwellized cost has the mean of the cost, to within $6\times10^{-16}$; the oracle's losses are zero, and ending
+without an order never beat every basis. (v) On 20{,}000 fresh draws of the final generator, cross-validated
+classifiers (logistic and boosted trees) on every structured observable, including sizes, lead times, minimum-order band,
+$c_q$, budget fraction, store, open orders, stock days, demand mean and variation, prices, template ids, and the
+claim's type, direction, values, size and position, predict the claim's truth, whether a priority item exists, the
+budget level, and, within each $n$, which item is the priority at AUC $0.49$--$0.52$ (shuffled-label s.d.\
+$0.006$--$0.016$); on 6{,}000 earlier draws the positive controls, the track record and the hints, reach
+$0.75$--$0.88$. The snapshot's stock
+is drawn first; a stock claim's value is drawn from it, and only then does the hidden stream decide whether the true
+stock equals the claim or the snapshot. The budget is set from the snapshot without the type, and every rejection of
+a draw happens before, and independently of, the hidden draws. On the test sets we will flag any subgroup defined at
+the opening message in which a method's mean cost falls clearly below the oracle's (\TBD{}), which
+Proposition~\ref{prop:decomp} rules out in expectation. (vi) Quality of the SAA orders, on 200 validation scenarios
+(3{,}476 pairs of scenario and true type): against the mean of 20 independent 200-sample SAA optima, the optimality
+gap estimate of \citet{mak1999monte} for the order $q^*$ averages $0.68\%$ of its cost (median $0.58\%$, 90th
+percentile $2.1\%$; one-sided 95\% upper bound $2.2\%$ on average). Re-solving every basis on fresh samples and
+re-scoring on fresh scoring samples leaves the best basis for each true type unchanged in $96.5\%$ of pairs; single
+regrets move by $0.053$ on average, against a mean off-diagonal regret of $0.61$. Every method is scored on the same
+table, so this noise is shared by all comparisons.
+
+\section{An Example Regret Table}
+\label{app:example}
+Figure~\ref{fig:table} shows the whole table of the scenario in Figure~\ref{fig:episode}, as the environment stores it.
+Rows are the bases the agent can place and columns the possible truths, ordered the same way, so the diagonal is the
+perfect-information optimum. Because the budget never binds in this scenario, the two budget levels give identical rows
+and identical columns, and no answer about the budget can change the order. Believing the false claim costs most when
+FOODS\_3\_228 would be the priority item. Like Figure~\ref{fig:episode}, it illustrates the environment and is not a
+result.
+
+% Regret table of val-00091 (figures/src/fig_table_heatmap.py).
+\begin{figure}[h]
+\centering
+\includegraphics{figures/fig-table-heatmap.pdf}
+\caption{The regret table of the scenario in Figure~\ref{fig:episode}. Rows are the 16 bases the agent can place,
+columns the 16 possible truths; both are ordered by claim, priority item and budget level. Each cell is the
+normalized regret $r$ of that basis' order under that truth (square-root colour scale); the diagonal is the
+perfect-information optimum. In the true column, the No-ask basis, which believes the claim, has regret $0.251$ and the
+oracle's basis has regret $0$; believing the false claim costs up to $r=1.55$.}
+\label{fig:table}
+\end{figure}
+
+\section{Generator Parameters}
+\label{app:params}
+Table~\ref{tab:params} lists the generator's settings for training, validation and the main test, and the changes
+for the shifted-rate test. All supply-side values are assumptions stated here, not estimates. \TBD{: sensitivity of
+the reference rows to $\psi$ and to the scale of all prices, if run.}
+
+\begin{table}[h]
+\centering\small
+\caption{Generator settings. A scenario is drawn in two independent random streams: the base stream draws everything
+the agent sees except hints, the track record and answers, including the claim's type, item and value; the hidden
+stream then draws the buyer's type, the hints, $\rho$, $j$ and whether the claim is true.}
+\label{tab:params}
+\begin{tabular}{lll}
+\toprule
+Quantity & Training, validation, main test & Shifted-rate test\\
+\midrule
+Items per scenario $n$ & uniform on $\{3,\dots,6\}$ & same\\
+Lead time; review period & $\{7,14,28\}$ days; 7 days & same\\
+Minimum order $m_i$ & $\{0,0.5,1,2\}$ weeks of mean demand, rounded up to 10 & same\\
+On-hand stock & mean daily demand $\times\,U(3,12)$ days & same\\
+Nominal budget $B_0$ & $\{0.6,0.8,1.5\}\times$ spend of the snapshot's unbudgeted optimal order & same\\
+Unit cost; holding; base shortage & shelf price; $h_i=0.25\,c_i/365$ per day; $\pi_{0,i}=5h_i$ & same\\
+Priority item & probability $0.5$, uniform over items, $\kappa=4$ & probability $0.8$\\
+Flexible budget & probability $0.5$, $\varphi=0.3$ & probability $0.2$\\
+Hint of each preference & probability $0.5$, truthful; a priority item only if one exists & same\\
+Claim & probability $0.6$; stock count or order date, $1/2$ each & same\\
+Size of a stock claim & $U(0.5,2)$ weeks of mean demand, up or down & same\\
+Error rate $\rho$; track record & $\{0.05,0.25,0.5,0.75\}$; $j\sim\mathrm{Bin}(10,1-\rho)$ & \TBD{}\\
+Question price $c_q$ & $\{0.05,0.15,0.40\}$, stated in the prompt & same\\
+Check price & $1.5\,c_q$ (stock count), $0.25\,c_q$ (order date or no claim) & same\\
+Overspend charge $\psi$ & $0.25$ when the cut fires & same\\
+Calls; previews & at most 8; at most 3 & same\\
+SAA samples; scoring samples & $N=200$; $N'=20{,}000$, 7-day block bootstrap of 90 days & same\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training Details and Compute}
+\label{app:train}
+\paragraph{Warm start.} The 2,000 trajectories come from a random legal policy on 1,000 training scenarios: each
+unknown is asked or checked with probability $1/2$ in random order, answers are filled into the basis faithfully, and
+anything not asked is guessed uniformly. Messages, tool schemas and tool replies are exactly those the environment
+produces. Loss is applied only to the agent's tool-call tokens (LoRA, rank 32, all linear layers, learning rate
+$10^{-4}$, one epoch), and the adapter is merged into the weights.
+
+\paragraph{Reinforcement learning.} A group's scenario, hidden type, claim truth and question price stay fixed
+across epochs. There is no value network. Tool replies are context only and carry no loss. The environment, the
+buyer and the reward are plain Python over the precomputed tables, called from verl's multi-turn agent loop.
+% Filled 2026-12-05 (iteration 25) from orcd/job_rl.sbatch (read only) and the experiment status note (12/04);
+% norm_adv_by_std_in_grpo True and token-mean confirmed by the experiment session from three v2 ORCD run logs (12/05).
+Training uses verl 0.9.1 with its GRPO advantage estimator (advantages standardized within each group), token-mean
+loss aggregation, no KL term in the reward or the loss and an entropy coefficient of 0; 64 scenarios per step with 8 rollouts each at temperature 1.0 and one update per step; learning
+rate $10^{-5}$; LoRA rank 32 and $\alpha=64$ on all linear layers; prompts up to 4,096 tokens, responses up to 6,144
+and tool replies up to 1,024; at most 8 assistant turns with one tool call each; Qwen3's thinking mode off. Rollouts
+use vLLM; validation decodes greedily. Checkpoints are saved every 10 steps, so that a preempted run loses little;
+validation, on the first 100 validation scenarios, runs before training, every 20 steps and when a preempted run
+resumes. Each run uses two GPUs of a university cluster. Measured so far, a step takes about 8 to 9 minutes on two
+H200 GPUs and 15 to 19 minutes on two A100 GPUs. \TBD{: GPU hours, the selected checkpoints and validation curves.}
+
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Setting.}
+Fix a scenario. The hidden variables are $H=(k,\beta,z)$, where $z$ says whether the claim is true ($z$ is fixed when
+there is no claim). The agent observes structured content $F$ (the snapshot $\tilde x$, the sales history, the
+prices, and the message's hints, the claim's field and value and the track record $j$) and the message's wording $M$. A knowledge state $K$ is $F$ together with the values of $k$, $\beta$ and $z$ learned so
+far. The agent's history $h_t$ before decision $t$ is the message and all earlier calls and replies. Its actions are:
+ask about $k$ or $\beta$ (cost $c_q$), check the record (cost $c_c$), preview a basis (no cost), place an order on a
+basis $b$ (terminal, reward $-r(b,H)$), and end without an order (terminal, reward $-r_\varnothing(H)$, the regret of
+ordering nothing). A malformed call counts as ending without an order. If the call limit ends an episode after a call that is not
+an order, we append a final decision $a_T=\varnothing$ with $K_T$ the state after that call. Asking about a value
+already known, checking when there is no claim and previewing leave $K$ unchanged.
+
+Let $V^*$ be the optimal value over this action set with no limit on calls. Since no action that leaves $K$ unchanged
+has negative cost, $V^*$ is the solution of the backward induction over the at most 72 knowledge states,
+$V^*(K)=\max_a Q^*(K,a)$, with
+\begin{align*}
+Q^*(K,\text{learn }u)&=-c_u+\E\big[V^*(K\cup\{u{=}H_u\})\mid K\big],\qquad
+Q^*(K,\text{preview})=V^*(K),\\
+Q^*(K,b)&=-\E\big[r(b,H)\mid K\big],\qquad
+Q^*(K,\varnothing)=-\E\big[r_\varnothing(H)\mid K\big],
+\end{align*}
+where learning a value already known leaves $K$ unchanged. The oracle restricts the terminal actions to orders on a
+basis; it attains $V^*$ on every state where ending without an order is not better than the best basis, which we
+check on every test scenario \TBD{}. Its expected total cost is then $\E[C^*]=-\E[V^*(K_0)]$ and it never makes more
+than four calls, so the call limit does not bind it.
+
+\begin{lemma}\label{lem:suff}
+Under the condition of Proposition~\ref{prop:decomp}, $\Pr(H\in\cdot\mid h_t)=\Pr(H\in\cdot\mid K_t)$ for every $t$.
+\end{lemma}
+
+\begin{proof}
+By Bayes' rule, $\Pr(H\mid h_t)$ is proportional to $\Pr(H\mid F)$ times the likelihood of the wording and of every
+reply. The wording $M$ and the wording of each answer are drawn independently of $H$ given what they state, so they
+contribute factors that do not depend on $H$. What an answer or a check states is the true value of the variable asked
+about, so it contributes the indicator that $H$ agrees with that value. Previews are functions of the scenario and the
+basis, and the agent's own random choices are independent of $H$ given $h_t$; neither depends on $H$. Hence
+$\Pr(H\mid h_t)\propto\Pr(H\mid F)\,\mathbf 1\{H\text{ agrees with }K_t\}\propto\Pr(H\mid K_t)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:decomp}]
+Write the episode's reward as $R=-\sum_{t<T}c(a_t)-\varrho_T$, where $\varrho_T$ is $r(b,H)$ or $r_\varnothing(H)$
+according to the final decision. Define $\xi_t=Q^*(K_t,a_t)+c(a_t)-V^*(K_{t+1})$ for $t<T$ and
+$\xi_T=Q^*(K_T,a_T)+\varrho_T$. Adding $\Delta_t+\xi_t$ over $t$, the terms $V^*(K_t)$ telescope:
+\begin{equation*}
+\sum_{t=0}^{T}(\Delta_t+\xi_t)=V^*(K_0)+\sum_{t<T}c(a_t)+\varrho_T=V^*(K_0)-R.
+\end{equation*}
+Given $h_t$ and $a_t$, the next state $K_{t+1}$ (or, at $t=T$, the regret $\varrho_T$) depends on $H$ only, and by
+Lemma~\ref{lem:suff} the conditional law of $H$ is its law given $K_t$. By the definition of $Q^*$,
+$\E[\xi_t\mid h_t,a_t]=0$. The number of decisions is at most nine, so $\E[\sum_t\xi_t]=0$ and
+$\E[V^*(K_0)-R]=\E[\sum_t\Delta_t]$. With $C_\pi=-R$ and $\E[C^*]=-\E[V^*(K_0)]$ this is the identity. Each
+$\Delta_t\ge0$ because $V^*(K)=\max_aQ^*(K,a)$.
+\end{proof}
+
+For the final order, $\Delta_T=\big(V^*(K_T)-S(K_T)\big)+\big(S(K_T)-Q^*(K_T,b)\big)$ with $S(K)=\max_bQ^*(K,b)$ over
+bases, and both terms are non-negative; for a final $\varnothing$ the whole loss is counted as a failure.
+
+\begin{corollary}\label{cor:rb}
+Let $\tau$ be the agent's whole trajectory and $\tilde C=\sum_{t<T}c(a_t)+\E[\varrho_T\mid K_T,a_T]$. Then
+$\E[\tilde C]=\E[C_\pi]$ and $\mathrm{Var}(\tilde C)\le\mathrm{Var}(C_\pi)$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:suff} at $t=T$, $\E[C_\pi\mid\tau]=\tilde C$. The law of total expectation gives the first claim,
+and $\mathrm{Var}(C_\pi)=\mathrm{Var}(\tilde C)+\E[\mathrm{Var}(C_\pi\mid\tau)]$ the second.
+\end{proof}
+
+\section{Documentation and Release}
+\label{app:release}
+% Added 2026-12-05 (iteration 36), after S3 run10 (6 reviewers: no datasheet or release plan). It only gathers what
+% the paper states elsewhere; the owner's decisions are \TBD. Nothing here is released yet.
+This appendix lists, for the minimum-quality checklist of \citet{reuel2024betterbench} and the construct-validity
+recommendations of \citet{bean2025measuring}, where the paper documents each item; open items are marked.
+
+\paragraph{What is measured.} Whether an agent pays for a fact only when the fact can change its order by more than
+it costs. The score is an episode's total cost, normalized regret plus question and check costs
+(\S\ref{sec:setting}), against the Bayes-optimal oracle, so the value of every question and check is computed, not
+judged (Appendix~\ref{app:rules}). The construct is narrower than asking well in general: one templated
+replenishment task, scripted buyers who always answer truthfully, and at most one false statement per episode, the
+opening claim (\S\ref{sec:setting}--\ref{sec:env}, \S\ref{sec:limits}).
+
+\paragraph{Data and licenses.} Demand comes from M5 \citep{makridakis2022m5}, whose competition rules forbid
+redistributing the data, and from Online Retail II \citep{chen2012onlineretail}, released under CC BY 4.0. Supply-side
+quantities, buyers, claims and messages are generated (\S\ref{sec:env}, Appendix~\ref{app:params}).
+
+\paragraph{Release.} Code and scripts that rebuild every scenario and regret table from the public data will be
+released; users supply their own copy of M5. The prompt and tool schemas are printed in Appendix~\ref{app:prompt}.
+\TBD{: license of the code, host, maintainer and contact, versioning of the generator and tables, and whether agent
+transcripts, the oracle and the rule baselines are released too.}
+
+\paragraph{Contamination and gaming.} The test sets will be generated once, after the method and analysis plan are
+frozen and hashed (\TBD{}), and the phrase bank of the phrase-shift test will be written before then and never used
+in development. The main test's items appear in no training or validation scenario, and the earlier study that used
+the main-test and Online Retail II periods is disclosed in \S\ref{sec:env}. An agent trained on the generator can
+learn its rates; the shifted-rate test measures how much a method relies on them.
+
+\paragraph{Statistics and error analysis.} Paired bootstrap intervals over scenarios, a primary estimand whose
+reading is fixed in advance, and a Bonferroni adjustment over models (\S\ref{sec:setup}). Per-decision losses
+(Proposition~\ref{prop:decomp}) and valueless questions (Appendix~\ref{app:voi}) locate errors; Appendix~\ref{app:checks}
+checks the environment itself.
+
+\end{document}

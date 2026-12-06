@@ -1,0 +1,22 @@
+% Contact sheet of the icons used in the figures (check only; not a paper figure).
+\documentclass[10pt,tikz,border=2pt]{standalone}
+\input{figstyle}
+\input{figicons}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \n [count=\i from 0] in {user,lock,eye,database,table,filespreadsheet,robot,messagequestion,zoomcheck,shoppingcart,mathfunction,cpu,scale,messagedots,target,refresh} {
+  \pgfmathsetmacro{\x}{mod(\i,8)*1.6}
+  \pgfmathsetmacro{\y}{-floor(\i/8)*1.6}
+  \draw[rule, very thin] (\x-0.4,\y-0.4) rectangle (\x+0.4,\y+0.4);
+  \icon[agtS]{\n}{\x,\y}{0.8}
+  \node[below] at (\x,\y-0.42) {\n};
+}
+\foreach \n [count=\i from 0] in {user,lock,eye,database,message,message2,zoomcheck,shoppingcart,calculator,settings,table,target,trophy,help,file,server,layoutgrid} {
+  \pgfmathsetmacro{\x}{mod(\i,8)*1.6}
+  \pgfmathsetmacro{\y}{-3.4-floor(\i/8)*1.6}
+  \draw[rule, very thin] (\x-0.4,\y-0.4) rectangle (\x+0.4,\y+0.4);
+  \iconf[ink]{\n}{\x,\y}{0.8}
+  \node[below] at (\x,\y-0.42) {\n};
+}
+\end{tikzpicture}
+\end{document}

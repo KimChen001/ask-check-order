@@ -1,0 +1,53 @@
+% Shared look for the method figures (fig-overview, fig-episode, fig-table-heatmap).
+% Times text and Computer Modern math, as in the paper (\usepackage{times}); 10pt base, so \scriptsize = 7pt and
+% \footnotesize = 8pt at print size. Fills are the soft pastels common in ML papers (the draw.io set): blue, yellow,
+% green and purple, which stay distinct under the common colour-vision deficiencies; red is never set against green.
+% Meaning is always carried by a label as well, never by colour alone. Boxes have dark outlines, arrows are black.
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.callouts}
+
+\definecolor{ink}{HTML}{1F1F1F}
+\definecolor{muted}{HTML}{5F5F5F}
+\definecolor{rule}{HTML}{A3A3A3}
+% buyer and records (yellow)
+\definecolor{envS}{HTML}{D6B656}
+\definecolor{envF}{HTML}{FFF2CC}
+% language agent (blue)
+\definecolor{agtS}{HTML}{6C8EBF}
+\definecolor{agtF}{HTML}{DAE8FC}
+\definecolor{agtD}{HTML}{2E5C99}
+% solver and table (green)
+\definecolor{solS}{HTML}{82B366}
+\definecolor{solF}{HTML}{D5E8D4}
+\definecolor{solD}{HTML}{3E7A3A}
+% scoring and training (purple)
+\definecolor{scoS}{HTML}{9673A6}
+\definecolor{scoF}{HTML}{E1D5E7}
+\definecolor{scoD}{HTML}{6A3F7F}
+% the one field / cell that matters (Okabe-Ito vermillion on light orange)
+\definecolor{hil}{HTML}{D55E00}
+\definecolor{hilF}{HTML}{FFE0C7}
+
+\newcommand{\sixpt}{\fontsize{6}{7}\selectfont}
+\newcommand{\sixhalf}{\fontsize{6.5}{7.6}\selectfont}
+\hyphenpenalty=10000\exhyphenpenalty=10000   % no hyphenation inside figures
+\newcommand{\tool}[1]{{\ttfamily #1}}
+
+\tikzset{
+  % dashed container with a light tint of its colour
+  panel/.style={draw=#1S, fill=#1F!40!white, line width=0.7pt, dash pattern=on 3pt off 2pt, rounded corners=4pt},
+  grp/.style={draw=rule, line width=0.5pt, dash pattern=on 2.2pt off 1.6pt, rounded corners=3pt},
+  grptitle/.style={font=\footnotesize\bfseries, text=ink, anchor=north west, inner sep=0pt},
+  % module box: pastel fill, dark outline
+  box/.style={draw=ink, fill=#1F, line width=0.6pt, rounded corners=2.5pt},
+  chip/.style={draw=ink, fill=white, line width=0.5pt, rounded corners=2pt},
+  arr/.style={-{Stealth[length=4.2pt,width=3.6pt]}, line width=0.75pt, draw=ink},
+  darr/.style={arr, dash pattern=on 2.6pt off 1.6pt},
+  lab/.style={font=\sixhalf, text=ink, inner sep=1.2pt},
+  tag/.style={font=\sixpt\itshape, text=muted, inner sep=0pt},
+  cell/.style={draw=white, line width=0.35pt},
+}

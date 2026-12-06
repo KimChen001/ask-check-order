@@ -1,0 +1,27 @@
+# Allow-list: only code, the paper and the design notes are tracked.
+# Data, scenarios, runs, tables and caches stay on this machine: the M5 data may not be
+# redistributed, and the test scenarios stay locked until the frozen test run.
+/*
+!/.gitignore
+!/README.md
+!/ia_*.py
+!/orcd/
+!/paper/
+!/design-zh.md
+!/progress-2026-12-02.md
+!/abstract-draft.md
+!/discussion-en.md
+
+__pycache__/
+*.pyc
+
+# LaTeX build files
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc

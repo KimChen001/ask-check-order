@@ -1,0 +1,2 @@
+- name: ia_agent
+  _target_: ia_verl.IAAgentLoop

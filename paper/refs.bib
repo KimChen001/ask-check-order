@@ -1,0 +1,1154 @@
+% References for the ICML 2027 draft.
+% 2026-12-03: every arXiv entry below was checked on its arXiv abstract page (title, full author list, versions,
+% Comments / Journal-ref). Publisher pages checked: PMLR v258 li25h (Li & Oliva), NeurIPS 2021 proceedings page
+% (Nam et al.), Crossref record for Janisch et al. (AAAI 33). Krale et al.: venue from the arXiv Comments field only
+% ("Accecpted at ICAPS 2023"); the ICAPS and DBLP pages refused automated access, so no pages are given.
+% Check again before submission for new versions and venues (design section 10 asks for a fresh search too).
+% Added 2026-12-03 late: DeHoratius & Raman from its Crossref record (title, authors, volume, pages, DOI and the
+% abstract with the 370,000 records / 37 stores / 65% figures); Sharma et al. from its arXiv page (19 authors, v4
+% 2025-05-10; the page gives no venue, so it is cited as a preprint).
+% Added 2026-12-04 (decision-focused learning paragraph), by web search of the publisher and index records:
+% Elmachtoub & Grigas from RePEc and NSF PAR (Management Science 68(1):9-26, DOI 10.1287/mnsc.2020.3922);
+% Wilder et al. from the AAAI OJS page and DBLP (AAAI 33(01):1658-1665); Berthet et al. from the NeurIPS 2020
+% proceedings page and arXiv 2002.08676 (six authors; the NeurIPS page misspells "Pertubed"; pages left out because
+% only a search summary gave them); Mandi et al. from the arXiv Journal-ref (JAIR 81 (2024) 1623-1701, DOI 10.1613/jair.1.15320).
+% The NSF PAR copy of Mandi et al. shows "80 (2024) 1-15" in its header; the arXiv record and DOI agree on 81.
+% Added 2026-12-04 (value-of-information paragraph): Birge 1982 from the Springer DOI record, Deep Blue and Scilit
+% (Mathematical Programming 24(1):314-325, DOI 10.1007/BF01585113); Birge & Louveaux, 2nd ed., from Springer's book
+% page (Springer Series in Operations Research and Financial Engineering, 2011, DOI 10.1007/978-1-4614-0237-4).
+% Cited for EVPI and VSS in general, without section numbers (the 1st-edition contents were seen, not the 2nd).
+% Added 2026-12-04 (training interactive agents): CLEAT and Li, Chang & Garcia, both read on their arXiv abstract
+% pages and v1 HTML (only v1 listed, no Comments field, no venue). CLEAT: submitted 2026-10-08; the claims used
+% (Qwen3-4B, GRPO-based update, residual query value from paired rollouts under the current policy, simulated users)
+% are from the abstract and Sections 2.1-3.4. Li et al.: submitted 2026-10-31; the claims used (variational Bayesian
+% teacher choosing questions by expected information gain, supervised distillation into Llama-3.1-8B-Instruct, three
+% Multi-Turn Puzzles tasks with a deterministic scripted respondent, belief = posterior over a hidden state) are from
+% Sections 1-5. Appendices of both were seen only in summary; nothing from them is cited.
+
+@article{dehoratius2008inaccuracy,
+  author = {DeHoratius, Nicole and Raman, Ananth},
+  title = {Inventory Record Inaccuracy: An Empirical Analysis},
+  journal = {Management Science},
+  volume = {54},
+  number = {4},
+  pages = {627--641},
+  year = {2008},
+  doi = {10.1287/mnsc.1070.0789}
+}
+
+@misc{sharma2023sycophancy,
+  author = {Sharma, Mrinank and Tong, Meg and Korbak, Tomasz and Duvenaud, David and Askell, Amanda and
+            Bowman, Samuel R. and Cheng, Newton and Durmus, Esin and Hatfield-Dodds, Zac and Johnston, Scott R. and
+            Kravec, Shauna and Maxwell, Timothy and McCandlish, Sam and Ndousse, Kamal and Rausch, Oliver and
+            Schiefer, Nicholas and Yan, Da and Zhang, Miranda and Perez, Ethan},
+  title = {Towards Understanding Sycophancy in Language Models},
+  year = {2023},
+  eprint = {2310.13548},
+  howpublished = {arXiv:2310.13548},
+  archivePrefix = {arXiv}
+}
+
+@misc{tang2026ask2decide,
+  author = {Tang, Yuhan and Fan, Ke and Zou, Xinkai and Mo, Baichuan and Cui, Kangxin and Qu, Ao and Zheng, Ou and
+            Yu, Jiangbo and Jiang, Xuan and Koutsopoulos, Haris N. and Zhao, Jinhua and Zhou, Yuan},
+  title = {From Questions to Decisions: Benchmarking How {LLM} Agents Acquire Decision-Relevant Information from Human Beings},
+  year = {2026},
+  eprint = {2611.13015},
+  howpublished = {arXiv:2611.13015},
+  archivePrefix = {arXiv}
+}
+
+@misc{nguyenhien2026revoir,
+  author = {Nguyen-Hien, T. Duy and Teh, Yee Whye and Lee, Wee Sun and Zhi-Xuan, Tan},
+  title = {Rational Clarification by Assistive Agents via Value-of-Information Reasoning},
+  year = {2026},
+  eprint = {2609.37588},
+  howpublished = {arXiv:2609.37588},
+  archivePrefix = {arXiv}
+}
+
+@misc{sadeghi2026sailor,
+  author = {Sadeghi, Shaghayegh and Smith, Stephen L. and Del Rey Fern{\'a}ndez, David C.},
+  title = {{SAILOR}: Solver-Assisted Interactive {LLM}-Based Optimization Recovery},
+  year = {2026},
+  eprint = {2609.13945},
+  howpublished = {arXiv:2609.13945},
+  archivePrefix = {arXiv}
+}
+
+@misc{drossman2026conversation,
+  author = {Drossman, Joshua and Jacquillat, Alexandre and Martin, S{\'e}bastien},
+  title = {Let's Have a Conversation: Designing and Evaluating {LLM} Agents for Interactive Optimization},
+  year = {2026},
+  eprint = {2604.02666},
+  howpublished = {arXiv:2604.02666},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{wu2025collabllm,
+  author = {Wu, Shirley and Galley, Michel and Peng, Baolin and Cheng, Hao and Li, Gavin and Dou, Yao and Cai, Weixin and
+            Zou, James and Leskovec, Jure and Gao, Jianfeng},
+  title = {{CollabLLM}: From Passive Responders to Active Collaborators},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  year = {2025},
+  note = {arXiv:2502.00640}
+}
+
+@misc{qian2025userrl,
+  author = {Qian, Cheng and Liu, Zuxin and Prabhakar, Akshara and Qiu, Jielin and Liu, Zhiwei and Chen, Haolin and
+            Kokane, Shirley and Ji, Heng and Yao, Weiran and Heinecke, Shelby and Savarese, Silvio and Xiong, Caiming and
+            Wang, Huan},
+  title = {{UserRL}: Training Interactive User-Centric Agent via Reinforcement Learning},
+  year = {2025},
+  eprint = {2509.19736},
+  howpublished = {arXiv:2509.19736},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{chen2025sirl,
+  author = {Chen, Yitian and Xia, Jingfan and Shao, Siyu and Ge, Dongdong and Ye, Yinyu},
+  title = {Solver-Informed {RL}: Grounding Large Language Models for Authentic Optimization Modeling},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2025},
+  note = {arXiv:2505.11792}
+}
+
+@misc{zhang2025optimind,
+  author = {Zhang, Xinzhi and Chen, Zeyi and Zope, Humishka and Barbalho, Hugo and Mellou, Konstantina and
+            Molinaro, Marco and Kulkarni, Janardhan and Menache, Ishai and Li, Sirui},
+  title = {{OptiMind}: Improving Small Language Models for Optimization Modeling through Formulation Guidance and Multi-Turn Learning},
+  year = {2025},
+  eprint = {2509.22979},
+  howpublished = {arXiv:2509.22979},
+  archivePrefix = {arXiv}
+}
+
+% Venue from the arXiv Comments field ("Accepted as a poster at NeurIPS 2026 (Evaluations and Datasets Track)"),
+% checked 2026-12-03 together with the Hugging Face card (frontieror/FrontierOR, CC BY 4.0, links arXiv 2605.25246).
+@inproceedings{kong2026frontieror,
+  author = {Kong, Minwei and Jiang, Chonghe and Qu, Ao and Ouyang, Wenbin and Zeng, Zhaoming and Guo, Xiaotong and
+            Li, Zhekai and Li, Junyi and Fan, Yi and Zheng, Xinshou and Jing, Xi and Zhang, Yikai and Liang, Zhiwei and
+            Kim, Seonghoo and Yang, Runqing and Zhou, Zijian and Li, Sirui and Zheng, Han and Ying, Wangyang and
+            Zheng, Ou and Wang, Chonghuan and Zhao, Jinglong and Qin, Hanzhang and Wu, Cathy and Liang, Paul Pu and
+            Zhao, Jinhua and Wang, Hai},
+  title = {{FrontierOR}: Benchmarking {LLMs}' Capacity for Efficient Algorithm Design in Large-Scale Optimization},
+  booktitle = {Advances in Neural Information Processing Systems, Evaluations and Datasets Track},
+  year = {2026},
+  note = {arXiv:2605.25246}
+}
+
+@misc{baek2026inventorybench,
+  author = {Baek, Jackie and Fu, Yaopeng and Ma, Will and Peng, Tianyi},
+  title = {{AI} Agents for Inventory Control: Human-{LLM}-{OR} Complementarity},
+  year = {2026},
+  eprint = {2602.12631},
+  howpublished = {arXiv:2602.12631},
+  archivePrefix = {arXiv}
+}
+
+@misc{duan2026askclarify,
+  author = {Duan, Yaqi and Hu, Yichun and Jiang, Jiashuo},
+  title = {Ask, Clarify, Optimize: Human-{LLM} Agent Collaboration for Smarter Inventory Control},
+  year = {2025},
+  eprint = {2601.00121},
+  howpublished = {arXiv:2601.00121},
+  archivePrefix = {arXiv}
+}
+
+@misc{stocktake2026,
+  author = {Deb, Sagar and Krishnan, Ashwanth},
+  title = {{STOCKTAKE}: Measuring the Gap Between Perception and Action in {LLM} Agents with a Fair Oracle},
+  year = {2026},
+  eprint = {2607.13618},
+  howpublished = {arXiv:2607.13618},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{li2025costsensitive,
+  author = {Li, Yang and Oliva, Junier},
+  title = {Towards Cost Sensitive Decision Making},
+  booktitle = {Proceedings of the 28th International Conference on Artificial Intelligence and Statistics},
+  series = {Proceedings of Machine Learning Research},
+  volume = {258},
+  pages = {3601--3609},
+  publisher = {PMLR},
+  year = {2025}
+}
+
+@inproceedings{janisch2019costly,
+  author = {Janisch, Jarom{\'i}r and Pevn{\'y}, Tom{\'a}{\v s} and Lis{\'y}, Viliam},
+  title = {Classification with Costly Features Using Deep Reinforcement Learning},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume = {33},
+  pages = {3959--3966},
+  year = {2019},
+  doi = {10.1609/aaai.v33i01.33013959}
+}
+
+@misc{aronsson2025afasurvey,
+  author = {Aronsson, Linus and Rahbar, Arman and Chehreghani, Morteza Haghir},
+  title = {A Survey on Active Feature Acquisition Strategies},
+  year = {2025},
+  eprint = {2502.11067},
+  howpublished = {arXiv:2502.11067},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{nam2021acno,
+  author = {Nam, HyunJi Alex and Fleming, Scott and Brunskill, Emma},
+  title = {Reinforcement Learning with State Observation Costs in Action-Contingent Noiselessly Observable {M}arkov Decision Processes},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {34},
+  year = {2021}
+}
+
+@inproceedings{krale2023actthenmeasure,
+  author = {Krale, Merlijn and Sim{\~a}o, Thiago D. and Jansen, Nils},
+  title = {Act-Then-Measure: Reinforcement Learning for Partially Observable Environments with Active Measuring},
+  booktitle = {Proceedings of the International Conference on Automated Planning and Scheduling (ICAPS)},
+  year = {2023},
+  note = {arXiv:2303.08271}
+}
+
+@article{makridakis2022m5,
+  author = {Makridakis, S. and Spiliotis, E. and Assimakopoulos, V.},
+  title = {{M5} Accuracy Competition: Results, Findings, and Conclusions},
+  journal = {International Journal of Forecasting},
+  volume = {38},
+  number = {4},
+  pages = {1346--1364},
+  year = {2022},
+  doi = {10.1016/j.ijforecast.2021.11.013}
+}
+
+@misc{chen2012onlineretail,
+  author = {Chen, D.},
+  title = {Online Retail {II}},
+  howpublished = {UCI Machine Learning Repository},
+  year = {2012},
+  doi = {10.24432/C5CG6D}
+}
+
+@article{savage1951,
+  author = {Savage, L. J.},
+  title = {The Theory of Statistical Decision},
+  journal = {Journal of the American Statistical Association},
+  volume = {46},
+  number = {253},
+  pages = {55--67},
+  year = {1951}
+}
+
+@article{howard1966,
+  author = {Howard, R. A.},
+  title = {Information Value Theory},
+  journal = {IEEE Transactions on Systems Science and Cybernetics},
+  volume = {2},
+  number = {1},
+  pages = {22--26},
+  year = {1966}
+}
+
+@article{kleywegt2002saa,
+  author = {Kleywegt, A. J. and Shapiro, A. and {Homem-de-Mello}, T.},
+  title = {The Sample Average Approximation Method for Stochastic Discrete Optimization},
+  journal = {SIAM Journal on Optimization},
+  volume = {12},
+  number = {2},
+  pages = {479--502},
+  year = {2002}
+}
+
+@article{huangfu2018highs,
+  author = {Huangfu, Q. and Hall, J. A. J.},
+  title = {Parallelizing the Dual Revised Simplex Method},
+  journal = {Mathematical Programming Computation},
+  volume = {10},
+  number = {1},
+  pages = {119--142},
+  year = {2018}
+}
+
+@misc{shao2024deepseekmath,
+  author = {Shao, Z. and Wang, P. and Zhu, Q. and Xu, R. and Song, J. and others},
+  title = {{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open Language Models},
+  year = {2024},
+  eprint = {2402.03300},
+  howpublished = {arXiv:2402.03300},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{hu2022lora,
+  author = {Hu, E. J. and Shen, Y. and Wallis, P. and Allen-Zhu, Z. and Li, Y. and Wang, S. and Wang, L. and Chen, W.},
+  title = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {International Conference on Learning Representations},
+  year = {2022}
+}
+
+@inproceedings{sheng2025hybridflow,
+  author = {Sheng, G. and Zhang, C. and Ye, Z. and Wu, X. and Zhang, W. and Zhang, R. and Peng, Y. and Lin, H. and Wu, C.},
+  title = {{HybridFlow}: A Flexible and Efficient {RLHF} Framework},
+  booktitle = {Proceedings of the Twentieth European Conference on Computer Systems (EuroSys)},
+  year = {2025},
+  note = {arXiv:2409.19256}
+}
+
+@misc{qwen3,
+  author = {{Qwen Team}},
+  title = {{Qwen3} Technical Report},
+  year = {2025},
+  eprint = {2505.09388},
+  howpublished = {arXiv:2505.09388},
+  archivePrefix = {arXiv}
+}
+
+@article{elmachtoub2022spo,
+  author = {Elmachtoub, Adam N. and Grigas, Paul},
+  title = {Smart ``Predict, then Optimize''},
+  journal = {Management Science},
+  volume = {68},
+  number = {1},
+  pages = {9--26},
+  year = {2022},
+  doi = {10.1287/mnsc.2020.3922}
+}
+
+@inproceedings{wilder2019melding,
+  author = {Wilder, Bryan and Dilkina, Bistra and Tambe, Milind},
+  title = {Melding the Data-Decisions Pipeline: Decision-Focused Learning for Combinatorial Optimization},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume = {33},
+  number = {01},
+  pages = {1658--1665},
+  year = {2019},
+  doi = {10.1609/aaai.v33i01.33011658}
+}
+
+@inproceedings{berthet2020perturbed,
+  author = {Berthet, Quentin and Blondel, Mathieu and Teboul, Olivier and Cuturi, Marco and Vert, Jean-Philippe and
+            Bach, Francis},
+  title = {Learning with Differentiable Perturbed Optimizers},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {33},
+  year = {2020},
+  note = {arXiv:2002.08676}
+}
+
+@article{mandi2024dfl,
+  author = {Mandi, Jayanta and Kotary, James and Berden, Senne and Mulamba, Maxime and Bucarey, Victor and
+            Guns, Tias and Fioretto, Ferdinando},
+  title = {Decision-Focused Learning: Foundations, State of the Art, Benchmark and Future Opportunities},
+  journal = {Journal of Artificial Intelligence Research},
+  volume = {81},
+  pages = {1623--1701},
+  year = {2024},
+  doi = {10.1613/jair.1.15320}
+}
+
+@article{birge1982vss,
+  author = {Birge, John R.},
+  title = {The Value of the Stochastic Solution in Stochastic Linear Programs with Fixed Recourse},
+  journal = {Mathematical Programming},
+  volume = {24},
+  number = {1},
+  pages = {314--325},
+  year = {1982},
+  doi = {10.1007/BF01585113}
+}
+
+@misc{huang2026cleat,
+  author = {Huang, Jiatan and Zhang, Zheyuan and Li, Ziming and Ma, Tianyi and Li, Mingchen and Ye, Yanfang and
+            Zhang, Chuxu},
+  title = {{CLEAT}: Learning Value-Guided Clarification for Interactive Agents},
+  year = {2026},
+  eprint = {2610.12655},
+  howpublished = {arXiv:2610.12655},
+  archivePrefix = {arXiv}
+}
+
+@misc{li2026whattoask,
+  author = {Li, Baichuan and Chang, Yanling and Garcia, Alfredo},
+  title = {Learning What to Ask and What to Believe: Distilling a Variational {Bayesian} Agent into Language Models},
+  year = {2026},
+  eprint = {2611.01245},
+  howpublished = {arXiv:2611.01245},
+  archivePrefix = {arXiv}
+}
+
+@book{birge2011intro,
+  author = {Birge, John R. and Louveaux, Fran{\c{c}}ois},
+  title = {Introduction to Stochastic Programming},
+  edition = {Second},
+  series = {Springer Series in Operations Research and Financial Engineering},
+  publisher = {Springer},
+  address = {New York},
+  year = {2011},
+  doi = {10.1007/978-1-4614-0237-4}
+}
+
+% Added 2026-12-04 night, after two simulated review panels. A verification subagent opened each record's arXiv,
+% DOI/Crossref, ACL Anthology, PMLR, NeurIPS/ICLR proceedings or OpenReview page; the writing session re-read the
+% arXiv abstracts of Zhai & Liu (2611.25597) and Calibrate-Then-Act (2602.16699). Venues: Zhang/Knox/Choi and ACT
+% ICLR 2025 (iclr.cc / OpenReview); STaR-GATE COLM 2024 (OpenReview); Berant et al. COLM 2026 (OpenReview);
+% Deng et al. ICML 2026 (PMLR 306); Suri et al. and AskBench Findings of ACL 2026 (Anthology); Tulu 3 COLM 2025
+% (OpenReview). Zhai & Liu and Calibrate-Then-Act have no venue (CTA is an anonymous ICLR 2027 submission).
+
+@inproceedings{kakade2002approximately,
+  author = {Kakade, Sham M. and Langford, John},
+  title = {Approximately Optimal Approximate Reinforcement Learning},
+  booktitle = {Proceedings of the Nineteenth International Conference on Machine Learning},
+  pages = {267--274},
+  year = {2002}
+}
+
+@inproceedings{lambert2025tulu,
+  author = {Lambert, Nathan and Morrison, Jacob and Pyatkin, Valentina and Huang, Shengyi and Ivison, Hamish and
+            Brahman, Faeze and Miranda, Lester James V. and Liu, Alisa and Dziri, Nouha and Lyu, Shane and Gu, Yuling
+            and Malik, Saumya and Graf, Victoria and Hwang, Jena D. and Yang, Jiangjiang and Le Bras, Ronan and
+            Tafjord, Oyvind and Wilhelm, Chris and Soldaini, Luca and Smith, Noah A. and Wang, Yizhong and Dasigi,
+            Pradeep and Hajishirzi, Hannaneh},
+  title = {Tulu 3: Pushing Frontiers in Open Language Model Post-Training},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year = {2025},
+  note = {arXiv:2411.15124}
+}
+
+@misc{zhai2026dfrl,
+  author = {Zhai, Haotian and Liu, Leqi},
+  title = {Decision-Focused Reinforcement Learning for {LLM} Post-Training},
+  year = {2026},
+  eprint = {2611.25597},
+  howpublished = {arXiv:2611.25597},
+  archivePrefix = {arXiv}
+}
+
+@misc{ding2026calibrate,
+  author = {Ding, Wenxuan and Tomlin, Nicholas and Durrett, Greg},
+  title = {Calibrate-Then-Act: Cost-Aware Exploration in {LLM} Agents},
+  year = {2026},
+  eprint = {2602.16699},
+  howpublished = {arXiv:2602.16699},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{berant2026steerable,
+  author = {Berant, Jonathan and Chen, Maximillian and Fisch, Adam and Aghajani, Reza and Huot, Fantine and Lapata,
+            Mirella and Eisenstein, Jacob},
+  title = {Learning Steerable Clarification Policies with Collaborative Self-play},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year = {2026},
+  note = {arXiv:2512.04068}
+}
+
+@inproceedings{deng2026uncertainty,
+  author = {Deng, Mengyi and Li, Zhiwei and Li, Xin and Zhu, Tingyu and Zhao, Ying and Guo, Zhijiang and Wang, Wei},
+  title = {Uncertainty-Aware Clarification in {LLM} Agents with Information Gain},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {306},
+  pages = {24083--24102},
+  year = {2026}
+}
+
+@inproceedings{suri2026structured,
+  author = {Suri, Manan and Mathur, Puneet and Lipka, Nedim and Dernoncourt, Franck and Rossi, Ryan A. and Manocha,
+            Dinesh},
+  title = {Structured Uncertainty guided Clarification for {LLM} Agents},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  pages = {40811--40838},
+  year = {2026},
+  doi = {10.18653/v1/2026.findings-acl.2028}
+}
+
+@inproceedings{zhao2026askbench,
+  author = {Zhao, Jiale and Fang, Ke and Cheng, Lu},
+  title = {When and What to Ask: {AskBench} and Rubric-Guided {RLVR} for {LLM} Clarification},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  pages = {17120--17140},
+  year = {2026},
+  doi = {10.18653/v1/2026.findings-acl.845}
+}
+
+@inproceedings{andukuri2024stargate,
+  author = {Andukuri, Chinmaya and Fr{\"a}nken, Jan-Philipp and Gerstenberg, Tobias and Goodman, Noah D.},
+  title = {{STaR-GATE}: Teaching Language Models to Ask Clarifying Questions},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year = {2024},
+  note = {arXiv:2403.19154}
+}
+
+@inproceedings{zhang2025modeling,
+  author = {Zhang, Michael J. Q. and Knox, W. Bradley and Choi, Eunsol},
+  title = {Modeling Future Conversation Turns to Teach {LLMs} to Ask Clarifying Questions},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  note = {arXiv:2410.13788}
+}
+
+@inproceedings{chen2025learning,
+  author = {Chen, Maximillian and Sun, Ruoxi and Pfister, Tomas and Ar{\i}k, Sercan {\"O}.},
+  title = {Learning to Clarify: Multi-turn Conversations with Action-Based Contrastive Self-Training},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  note = {arXiv:2406.00222}
+}
+
+@article{kok2007inspection,
+  author = {K{\"o}k, A. G{\"u}rhan and Shang, Kevin H.},
+  title = {Inspection and Replenishment Policies for Systems with Inventory Record Inaccuracy},
+  journal = {Manufacturing \& Service Operations Management},
+  volume = {9},
+  number = {2},
+  pages = {185--205},
+  year = {2007},
+  doi = {10.1287/msom.1060.0136}
+}
+
+@article{goel2006class,
+  author = {Goel, Vikas and Grossmann, Ignacio E.},
+  title = {A class of stochastic programs with decision dependent uncertainty},
+  journal = {Mathematical Programming},
+  volume = {108},
+  number = {2--3},
+  pages = {355--394},
+  year = {2006},
+  doi = {10.1007/s10107-006-0715-7}
+}
+
+% Added 2026-12-04 night by the writing session from the INFORMS DOI page (DeHoratius, Mersereau & Schrage; cite-as
+% line 10(2):257-277) and the ICLR 2025 proceedings page and arXiv 2502.04485 (Kobalczyk et al.).
+@article{dehoratius2008retail,
+  author = {DeHoratius, Nicole and Mersereau, Adam J. and Schrage, Linus},
+  title = {Retail Inventory Management When Records Are Inaccurate},
+  journal = {Manufacturing \& Service Operations Management},
+  volume = {10},
+  number = {2},
+  pages = {257--277},
+  year = {2008},
+  doi = {10.1287/msom.1070.0203}
+}
+
+@inproceedings{kobalczyk2025active,
+  author = {Kobalczyk, Katarzyna and Astorga, Nicol{\'a}s and Liu, Tennison and van der Schaar, Mihaela},
+  title = {Active Task Disambiguation with {LLMs}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  note = {arXiv:2502.04485}
+}
+
+@misc{lee2026diva,
+  author = {Lee, Seunghan and Seo, Jun and Kang, Junhyeok and Lee, Jaehoon and Han, Sangjun and Yoo, Sungdong and Kim,
+            Minjae and Lim, Tae Yoon and Kang, Dongwan and Choi, Hwanil and Lee, Soonyoung and Ahn, Wonbin},
+  title = {Not All Information Is Worth Asking For: Decision-Informed Information Seeking with {LLMs}},
+  year = {2026},
+  eprint = {2610.32181},
+  howpublished = {arXiv:2610.32181},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 3), each read on its page: Rao & Daume III on the ACL Anthology page
+% P18-1255 (ACL 2018, Volume 1, pp. 2737-2746, DOI 10.18653/v1/P18-1255). Tajwar et al. on arXiv 2502.17543 (seven
+% authors, v4 2025-10-31; the Comments field says ICML 2025, but the PMLR entry was not reached, so it is cited as a
+% preprint). Liu et al. (Dr. GRPO) on arXiv 2503.20783 and its v2 HTML (eight authors; Sections 3.1-3.2 remove the
+% division of the centered reward by the group's standard deviation; no venue on the page, cited as a preprint).
+
+@inproceedings{rao2018learning,
+  author = {Rao, Sudha and Daum{\'e} III, Hal},
+  title = {Learning to Ask Good Questions: Ranking Clarification Questions using Neural Expected Value of Perfect
+           Information},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+               Papers)},
+  pages = {2737--2746},
+  year = {2018},
+  doi = {10.18653/v1/P18-1255}
+}
+
+@misc{tajwar2025paprika,
+  author = {Tajwar, Fahim and Jiang, Yiding and Thankaraj, Abitha and Rahman, Sumaita Sadia and Kolter, J. Zico and
+            Schneider, Jeff and Salakhutdinov, Ruslan},
+  title = {Training a Generally Curious Agent},
+  year = {2025},
+  eprint = {2502.17543},
+  howpublished = {arXiv:2502.17543},
+  archivePrefix = {arXiv}
+}
+
+@misc{liu2025drgrpo,
+  author = {Liu, Zichen and Chen, Changyu and Li, Wenjun and Qi, Penghui and Pang, Tianyu and Du, Chao and Lee, Wee Sun
+            and Lin, Min},
+  title = {Understanding {R1-Zero}-Like Training: A Critical Perspective},
+  year = {2025},
+  eprint = {2503.20783},
+  howpublished = {arXiv:2503.20783},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 4): MediQ from the NeurIPS 2024 proceedings abstract page (Advances in
+% Neural Information Processing Systems 37, Main Conference Track, DOI 10.52202/079017-0908; no page range shown) and
+% arXiv 2406.00922 (same seven authors). OptiGuide from arXiv 2307.03875 (five authors, v2 2023-07-13; no Comments or
+% Journal-ref, so cited as a preprint).
+
+@inproceedings{li2024mediq,
+  author = {Li, Shuyue Stella and Balachandran, Vidhisha and Feng, Shangbin and Ilgen, Jonathan S. and Pierson, Emma and
+            Koh, Pang Wei and Tsvetkov, Yulia},
+  title = {{MediQ}: Question-Asking {LLMs} and a Benchmark for Reliable Interactive Clinical Reasoning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {37},
+  year = {2024},
+  doi = {10.52202/079017-0908}
+}
+
+@misc{li2023optiguide,
+  author = {Li, Beibin and Mellou, Konstantina and Zhang, Bo and Pathuri, Jeevan and Menache, Ishai},
+  title = {Large Language Models for Supply Chain Optimization},
+  year = {2023},
+  eprint = {2307.03875},
+  howpublished = {arXiv:2307.03875},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 5), both read on their arXiv abstract pages (no Comments or Journal-ref,
+% so cited as preprints): Seshadri et al. 2601.17087 (five authors, v2 2026-01-28; user study in four countries on
+% tau-bench retail tasks; success rates vary by up to 9 points across user LLMs; simulated users miscalibrate
+% performance). Handa et al. 2403.05534 (seven authors, v1 only; OPEN uses Bayesian optimal experimental design to
+% choose questions and a language model to phrase them).
+
+@misc{seshadri2026lost,
+  author = {Seshadri, Preethi and Cahyawijaya, Samuel and Odumakinde, Ayomide and Singh, Sameer and
+            Goldfarb-Tarrant, Seraphina},
+  title = {Lost in Simulation: {LLM}-Simulated Users are Unreliable Proxies for Human Users in Agentic Evaluations},
+  year = {2026},
+  eprint = {2601.17087},
+  howpublished = {arXiv:2601.17087},
+  archivePrefix = {arXiv}
+}
+
+@misc{handa2024bayesian,
+  author = {Handa, Kunal and Gal, Yarin and Pavlick, Ellie and Goodman, Noah and Andreas, Jacob and Tamkin, Alex and
+            Li, Belinda Z.},
+  title = {Bayesian Preference Elicitation with Language Models},
+  year = {2024},
+  eprint = {2403.05534},
+  howpublished = {arXiv:2403.05534},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 6): Hu et al. from arXiv 2402.03271 (nine authors, v3 2024-11-13, Comments
+% "NeurIPS 2024") and the NeurIPS 2024 proceedings abstract page (Advances in Neural Information Processing Systems 37,
+% Main Conference Track, DOI 10.52202/079017-0762; the proceedings title ends "in LLMs"). Li, Kim & Wang from arXiv
+% 2503.22674 (v2 2025-10-24; Journal-ref "39th Conference on Neural Information Processing Systems (NeurIPS 2025)
+% Track on Datasets and Benchmarks"; no proceedings page opened, no pages given).
+
+@inproceedings{hu2024uncertainty,
+  author = {Hu, Zhiyuan and Liu, Chumin and Feng, Xidong and Zhao, Yilun and Ng, See-Kiong and Luu, Anh Tuan and
+            He, Junxian and Koh, Pang Wei and Hooi, Bryan},
+  title = {Uncertainty of Thoughts: Uncertainty-Aware Planning Enhances Information Seeking in {LLMs}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {37},
+  year = {2024},
+  doi = {10.52202/079017-0762}
+}
+
+@inproceedings{li2025questbench,
+  author = {Li, Belinda Z. and Kim, Been and Wang, Zi},
+  title = {{QuestBench}: Can {LLMs} Ask the Right Question to Acquire Information in Reasoning Tasks?},
+  booktitle = {Advances in Neural Information Processing Systems, Datasets and Benchmarks Track},
+  year = {2025},
+  note = {arXiv:2503.22674}
+}
+
+% Added 2026-12-04 (night loop, iteration 7): Lin et al. from arXiv 2305.20076 (v3 2024-05-05, Comments "TACL 2024,
+% pre-MIT Press publication version") and the ACL Anthology page 2024.tacl-1.50 (TACL volume 12, pp. 892-911, DOI
+% 10.1162/tacl_a_00679). Kiyani et al. from arXiv 2602.17633 (four authors, v1 only, no Comments or Journal-ref; the
+% abstract states that optimal accept/reject/defer policies have a two-threshold structure); cited as a preprint.
+
+@article{lin2024decision,
+  author = {Lin, Jessy and Tomlin, Nicholas and Andreas, Jacob and Eisner, Jason},
+  title = {Decision-Oriented Dialogue for Human-{AI} Collaboration},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {12},
+  pages = {892--911},
+  year = {2024},
+  doi = {10.1162/tacl_a_00679}
+}
+
+@misc{kiyani2026cheap,
+  author = {Kiyani, Shayan and Noorani, Sima and Pappas, George and Hassani, Hamed},
+  title = {When to Trust the Cheap Check: Weak and Strong Verification for Reasoning},
+  year = {2026},
+  eprint = {2602.17633},
+  howpublished = {arXiv:2602.17633},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 8): Abdulhai et al. from arXiv 2311.18232 (eight authors, v1 only) and the
+% PMLR page v267/abdulhai25a ("Proceedings of the 42nd International Conference on Machine Learning, PMLR
+% 267:126-153, 2025"; the PMLR author list spells "Charlie Victor Snell").
+
+@inproceedings{abdulhai2025lmrl,
+  author = {Abdulhai, Marwa and White, Isadora and Snell, Charlie Victor and Sun, Charles and Hong, Joey and Zhai,
+            Yuexiang and Xu, Kelvin and Levine, Sergey},
+  title = {{LMRL} Gym: Benchmarks for Multi-Turn Reinforcement Learning with Language Models},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {267},
+  pages = {126--153},
+  year = {2025}
+}
+
+% Added 2026-12-04 (night loop, iteration 9): Mak, Morton & Wood from the Crossref record of DOI
+% 10.1016/S0167-6377(98)00054-6 (Operations Research Letters 24(1-2):47-56, 1999); the Elsevier page only redirected.
+
+@article{mak1999monte,
+  author = {Mak, Wai-Kei and Morton, David P. and Wood, R. Kevin},
+  title = {Monte Carlo Bounding Techniques for Determining Solution Quality in Stochastic Programs},
+  journal = {Operations Research Letters},
+  volume = {24},
+  number = {1--2},
+  pages = {47--56},
+  year = {1999},
+  doi = {10.1016/S0167-6377(98)00054-6}
+}
+
+% Added 2026-12-04 (night loop, iteration 11): Zhou et al. from the PMLR page v235/zhou24t ("Proceedings of the 41st
+% International Conference on Machine Learning, PMLR 235:62178-62209, 2024"); Zhou et al. (SWEET-RL) from arXiv
+% 2503.15478 (seven authors, v1 of 19 Mar 2025 only, no journal reference). Its abstract: the critic is trained "with
+% access to additional training-time information"; the HTML version names the reference solution and simulates the
+% human collaborator with an LLM.
+
+@inproceedings{zhou2024archer,
+  author = {Zhou, Yifei and Zanette, Andrea and Pan, Jiayi and Levine, Sergey and Kumar, Aviral},
+  title = {{ArCHer}: Training Language Model Agents via Hierarchical Multi-Turn {RL}},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {235},
+  pages = {62178--62209},
+  year = {2024}
+}
+
+@misc{zhou2025sweet,
+  author = {Zhou, Yifei and Jiang, Song and Tian, Yuandong and Weston, Jason and Levine, Sergey and Sukhbaatar,
+            Sainbayar and Li, Xian},
+  title = {{SWEET-RL}: Training Multi-Turn {LLM} Agents on Collaborative Reasoning Tasks},
+  year = {2025},
+  howpublished = {arXiv:2503.15478},
+  archivePrefix = {arXiv}
+}
+
+% Added 2026-12-04 (night loop, iteration 12). Boutilier: abstract page cs.toronto.edu/~cebly/Papers/pefa-abs.html
+% ("To appear, AAAI-02"; "We formulate this problem as a partially-observable Markov decision process (POMDP)");
+% pages not taken because no primary page showing them was read. Li et al. (GATE): ICLR 2025 proceedings abstract
+% page (four authors; "free-form, language-based interaction with users"). Yao et al. (tau-bench): Princeton research
+% portal record (ICLR 2025, Singapore, pages 74824-74876; "user (simulated by language models)").
+
+@inproceedings{boutilier2002pomdp,
+  author = {Boutilier, Craig},
+  title = {A {POMDP} Formulation of Preference Elicitation Problems},
+  booktitle = {Proceedings of the Eighteenth National Conference on Artificial Intelligence (AAAI-02)},
+  year = {2002}
+}
+
+@inproceedings{li2025gate,
+  author = {Li, Belinda and Tamkin, Alex and Goodman, Noah and Andreas, Jacob},
+  title = {Eliciting Human Preferences with Language Models},
+  booktitle = {International Conference on Learning Representations},
+  year = {2025}
+}
+
+@inproceedings{yao2025taubench,
+  author = {Yao, Shunyu and Shinn, Noah and Razavi, Pedram and Narasimhan, Karthik},
+  title = {$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+  booktitle = {International Conference on Learning Representations},
+  pages = {74824--74876},
+  year = {2025}
+}
+
+% Added 2026-12-04 (night loop, iteration 13): Mikulik et al. from the NeurIPS 2020 proceedings abstract page
+% (proceedings.neurips.cc/paper/2020/hash/d902c3ce47124c66ce615d5ad9ba304f; seven authors, Advances in Neural
+% Information Processing Systems 33, no pages shown). The abstract calls memory-based meta-learning "a general
+% technique for numerically approximating Bayes-optimal agents".
+
+@inproceedings{mikulik2020meta,
+  author = {Mikulik, Vladimir and Del{\'e}tang, Gr{\'e}goire and McGrath, Tom and Genewein, Tim and Martic, Miljan and
+            Legg, Shane and Ortega, Pedro},
+  title = {Meta-trained Agents Implement {Bayes}-optimal Agents},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {33},
+  year = {2020}
+}
+
+% Added 2026-12-04 (night loop, iteration 15). Zintgraf et al. (VariBAD) from the Oxford CS publication page 13840
+% (seven authors; "ICLR 2020: Proceedings of the Eighth International Conference on Learning Representations"; the
+% abstract: "meta-learn to perform approximate inference in an unknown environment"). Qiu et al. from arXiv 2503.17523
+% (six authors; v1 21 Mar 2025, v3 15 Jan 2026; Comments "Nature Communications", related DOI
+% 10.1038/s41467-025-67998-6 not opened, so cited as the arXiv preprint; abstract: "teaching LLMs to mimic the
+% predictions of the normative Bayesian model").
+
+@inproceedings{zintgraf2020varibad,
+  author = {Zintgraf, Luisa and Shiarlis, Kyriacos and Igl, Maximilian and Schulze, Sebastian and Gal, Yarin and
+            Hofmann, Katja and Whiteson, Shimon},
+  title = {{VariBAD}: A Very Good Method for {Bayes}-Adaptive Deep {RL} via Meta-Learning},
+  booktitle = {International Conference on Learning Representations},
+  year = {2020}
+}
+
+@misc{qiu2025bayesian,
+  author = {Qiu, Linlu and Sha, Fei and Allen, Kelsey and Kim, Yoon and Linzen, Tal and van Steenkiste, Sjoerd},
+  title = {{Bayesian} Teaching Enables Probabilistic Reasoning in Large Language Models},
+  year = {2025},
+  howpublished = {arXiv:2503.17523},
+  archivePrefix = {arXiv}
+}
+
+% Verified 12/04 on ScienceDirect (doi 10.1006/jmla.1993.1002; JML 32(1), Feb 1993, pp. 25-38) and the authors' PDF
+% at web.stanford.edu/~clark. Weaker feeling of knowing: more rising intonation and hedges such as "I guess".
+% Not cited in main.tex yet; reserved for the reliability-cue test (v2c) if it is adopted.
+@article{smith1993answering,
+  author = {Smith, Vicki L. and Clark, Herbert H.},
+  title = {On the Course of Answering Questions},
+  journal = {Journal of Memory and Language},
+  volume = {32},
+  number = {1},
+  pages = {25--38},
+  year = {1993},
+  doi = {10.1006/jmla.1993.1002}
+}
+
+% Verified 12/04 on ScienceDirect (doi 10.1006/jmla.1995.1017; JML 34(3), Jun 1995, pp. 383-398) and the first
+% author's PDF. Listeners read speakers' metacognitive states from prosody and filled pauses.
+% Not cited in main.tex yet; reserved for v2c.
+@article{brennan1995feeling,
+  author = {Brennan, Susan E. and Williams, Maurice},
+  title = {The Feeling of Another's Knowing: Prosody and Filled Pauses as Cues to Listeners about the Metacognitive States of Speakers},
+  journal = {Journal of Memory and Language},
+  volume = {34},
+  number = {3},
+  pages = {383--398},
+  year = {1995},
+  doi = {10.1006/jmla.1995.1017}
+}
+
+% Verified 12/04 on the ACL Anthology (2024.findings-emnlp.291; Findings of EMNLP 2024, pp. 5064-5074) and arXiv
+% 2406.17453v3. DPO on pairs of low- and high-EIG questions in 20 Questions (Llama 2-Chat 7B).
+@inproceedings{mazzaccara2024learning,
+  author = {Mazzaccara, Davide and Testoni, Alberto and Bernardi, Raffaella},
+  title = {Learning to Ask Informative Questions: Enhancing {LLM}s with Preference Optimization and Expected Information Gain},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages = {5064--5074},
+  year = {2024},
+  doi = {10.18653/v1/2024.findings-emnlp.291}
+}
+
+% Verified 12/04 on proceedings.iclr.cc (ICLR 2026) and arXiv 2508.21184v3. Sequential Bayesian experimental design:
+% questions chosen by EIG estimated from the LLM's predictive distribution; 20 Questions and preference elicitation.
+@inproceedings{choudhury2026bedllm,
+  author = {Choudhury, Deepro and Williamson, Sinead and Goli{\'n}ski, Adam and Miao, Ning and Bickford Smith, Freddie and Kirchhof, Michael and Zhang, Yizhe and Rainforth, Tom},
+  title = {{BED-LLM}: Intelligent Information Gathering with {LLM}s and {B}ayesian Experimental Design},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2026}
+}
+
+% Verified 12/04 on Wiley / SAGE (POM 22(4), 2013, pp. 792-810; doi 10.1111/j.1937-5956.2011.01305.x) and the
+% author's Google Scholar page. Bayesian belief over physical inventory under record inaccuracy; forward-looking
+% replenishment.
+@article{mersereau2013information,
+  author = {Mersereau, Adam J.},
+  title = {Information-Sensitive Replenishment when Inventory Records Are Inaccurate},
+  journal = {Production and Operations Management},
+  volume = {22},
+  number = {4},
+  pages = {792--810},
+  year = {2013},
+  doi = {10.1111/j.1937-5956.2011.01305.x}
+}
+
+% Verified 12/04 on the ACL Anthology (2025.findings-naacl.306; Findings of NAACL 2025, pp. 5541-5558) and arXiv
+% 2311.09469. When to clarify, by entropy over user intents (IntentSim). Cited in the introduction since the
+% benchmark reframe (12/04), as an example of asking by uncertainty rather than decision value.
+@inproceedings{zhang2025clarify,
+  author = {Zhang, Michael J. Q. and Choi, Eunsol},
+  title = {Clarify When Necessary: Resolving Ambiguity Through Interaction with {LM}s},
+  booktitle = {Findings of the Association for Computational Linguistics: NAACL 2025},
+  pages = {5541--5558},
+  year = {2025},
+  doi = {10.18653/v1/2025.findings-naacl.306}
+}
+
+% Verified 12/04 on arXiv 2504.14870 (v2, 31 May 2025) and the NeurIPS 2025 virtual site (poster at the LAW 2025
+% workshop); an ICLR 2026 submission exists on OpenReview with unknown outcome, so cited as a preprint. Reward joins
+% answer correctness with a penalty on the number of tool calls (OTC-PO, PPO and GRPO variants).
+@misc{wang2025otc,
+  author = {Wang, Hongru and Qian, Cheng and Zhong, Wanjun and Chen, Xiusi and Qiu, Jiahao and Huang, Shijue and
+            Jin, Bowen and Wang, Mengdi and Wong, Kam-Fai and Ji, Heng},
+  title = {Acting Less is Reasoning More! {T}eaching Model to Act Efficiently},
+  year = {2025},
+  eprint = {2504.14870},
+  howpublished = {arXiv:2504.14870},
+  archivePrefix = {arXiv}
+}
+
+% Verified 12/04 on arXiv 2312.12009 (v2, 26 Jun 2024) and OpenReview (Foundation Models for Decision Making
+% workshop, NeurIPS 2023). Inference-time question selection by expected entropy and expected model change, with
+% an LLM defining the conditionals; simplified web shopping.
+@misc{piriyakulkij2023active,
+  author = {Piriyakulkij, Wasu Top and Kuleshov, Volodymyr and Ellis, Kevin},
+  title = {Active Preference Inference using Language Models and Probabilistic Reasoning},
+  year = {2023},
+  eprint = {2312.12009},
+  howpublished = {arXiv:2312.12009; NeurIPS 2023 Workshop on Foundation Models for Decision Making},
+  archivePrefix = {arXiv}
+}
+
+% Verified 12/04 on PMLR (v267, zhou25e, pp. 78714-78758), the ICML 2025 virtual site and arXiv 2506.08295.
+% AR-Bench: detective cases, situation puzzles, guessing numbers; models must ask to acquire missing evidence.
+% Named by 5 of 12 S3 reviewers. Not cited yet: waiting for the owner's plan decision (12/04 evening).
+@inproceedings{zhou2025arbench,
+  author = {Zhou, Zhanke and Feng, Xiao and Zhu, Zhaocheng and Yao, Jiangchao and Koyejo, Sanmi and Han, Bo},
+  title = {From Passive to Active Reasoning: Can Large Language Models Ask the Right Questions under Incomplete
+           Information?},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {267},
+  pages = {78714--78758},
+  year = {2025}
+}
+
+% Verified 12/04 on the ICLR 2025 proceedings page and arXiv 2402.02392 (v3). DeLLMa: inference-time decision
+% making under uncertainty with an LLM, a multi-step procedure drawing on decision and utility theory; up to 40%
+% higher accuracy than competing methods per the abstract. Spotlight per the project page.
+% Named by 3 of 12 S3 run1 and 6 of 12 S3 run2 reviewers. Cited from 12/05 (iteration 27).
+@inproceedings{liu2025dellma,
+  author = {Liu, Ollie and Fu, Deqing and Yogatama, Dani and Neiswanger, Willie},
+  title = {{DeLLMa}: Decision Making Under Uncertainty with Large Language Models},
+  booktitle = {International Conference on Learning Representations},
+  year = {2025}
+}
+
+% Verified 12/05 on JAIR (vol. 35, pp. 557-591, doi 10.1613/jair.2737) and arXiv 1401.3474. Proves that optimizing
+% value of information is NP^PP-hard even for polytree graphical models, and that computing decision-theoretic VOI
+% is #P-complete even for naive Bayes models. Named (with the IJCAI 2005 version) by 2 of 12 S3 reviewers.
+@article{krause2009optimal,
+  author = {Krause, Andreas and Guestrin, Carlos},
+  title = {Optimal Value of Information in Graphical Models},
+  journal = {Journal of Artificial Intelligence Research},
+  volume = {35},
+  pages = {557--591},
+  year = {2009},
+  doi = {10.1613/jair.2737}
+}
+
+% Verified 12/05 on the NeurIPS 2024 proceedings (Datasets and Benchmarks Track, doi 10.52202/079017-1053) and arXiv
+% 2404.10198 (v3). Over 1,200 questions with perturbed retrieved documents; six LLMs adopt incorrect retrieved content,
+% overriding their own correct prior answer, over 60% of the time. Named by 2 of 12 S3 reviewers.
+@inproceedings{wu2024clasheval,
+  author = {Wu, Kevin and Wu, Eric and Zou, James},
+  title = {{ClashEval}: Quantifying the Tug-of-War between an {LLM}'s Internal Prior and External Evidence},
+  booktitle = {Advances in Neural Information Processing Systems 37 (Datasets and Benchmarks Track)},
+  year = {2024},
+  doi = {10.52202/079017-1053}
+}
+
+% Verified 12/05 on the NeurIPS 2024 proceedings page (Main Conference Track, Advances in Neural Information
+% Processing Systems 37, DOI 10.52202/079017-3818) and arXiv 2403.15371. GPT-3.5, GPT-4 and Llama 2 as agents in
+% multi-armed bandits with the history in the prompt mostly fail to explore robustly; only GPT-4 with chain of thought
+% and an externally summarized history did. Named by 3 of 12 S3 run2 reviewers.
+@inproceedings{krishnamurthy2024explore,
+  author = {Krishnamurthy, Akshay and Harris, Keegan and Foster, Dylan J. and Zhang, Cyril and Slivkins, Aleksandrs},
+  title = {Can Large Language Models Explore In-Context?},
+  booktitle = {Advances in Neural Information Processing Systems 37},
+  year = {2024},
+  doi = {10.52202/079017-3818}
+}
+
+% Verified 12/05 on arXiv 2212.07769 (v1 15 Dec 2022, v2 20 Feb 2023; no venue in the arXiv comments). Current
+% language models rarely ask users to clarify ambiguous questions and give incorrect answers instead; CLAM prompts them
+% to detect ambiguity, ask a clarifying question and answer after the reply, with a simulated user given privileged
+% information. Named by 2 of 12 S3 run4 reviewers.
+@misc{kuhn2022clam,
+  author = {Kuhn, Lorenz and Gal, Yarin and Farquhar, Sebastian},
+  title = {{CLAM}: Selective Clarification for Ambiguous Questions with Generative Language Models},
+  howpublished = {arXiv:2212.07769},
+  year = {2022}
+}
+
+% Verified 12/05 on the ACL Anthology (2024.acl-long.578, pages 10746--10766) and arXiv 2405.12063. About 12K queries
+% under a taxonomy of ambiguity; off-the-shelf LLMs have limited ability to identify and clarify ambiguous queries, and
+% chain-of-thought and few-shot prompting give only marginal gains and may cause overconfidence. Named by 2 of 12 S3
+% run4 reviewers.
+@inproceedings{zhang2024clamber,
+  author = {Zhang, Tong and Qin, Peixin and Deng, Yang and Huang, Chen and Lei, Wenqiang and Liu, Junhong and Jin,
+            Dingnan and Liang, Hongru and Chua, Tat-Seng},
+  title = {{CLAMBER}: A Benchmark of Identifying and Clarifying Ambiguous Information Needs in Large Language Models},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+               Papers)},
+  pages = {10746--10766},
+  year = {2024},
+  doi = {10.18653/v1/2024.acl-long.578}
+}
+
+% Verified 12/05 on arXiv 2604.09408 (v1 10 Apr 2026, v4 4 May 2026; no venue given). Tasks in software engineering and
+% text-to-SQL carry human-validated blockers (missing, ambiguous or contradictory information) found only by exploring;
+% metric Ask-F1 (question precision and blocker recall). No frontier model recovers more than a fraction of its
+% full-information performance when it must decide whether to ask; RL on a shaped Ask-F1 reward improves a 32B model.
+% Named by S3 run5 reviewers as the closest design (full information vs must-ask, plus RL).
+@misc{trinh2026hilbench,
+  author = {Trinh, Tu and Elfeki, Mohamed and Luo, Guangze and Luu, Kelvin and Hunt, Nathan and Hernandez, Ernesto and
+            Marwaha, Nandan and He, Yannis Yiming and Wang, Charles and Carabedo, Fernando and Castillo, Alessa and Liu,
+            Bing},
+  title = {{HiL-Bench} (Human-in-Loop Benchmark): Do Agents Know When to Ask for Help?},
+  year = {2026},
+  eprint = {2604.09408},
+  howpublished = {arXiv:2604.09408},
+  archivePrefix = {arXiv}
+}
+
+% Verified 12/05 on proceedings.mlr.press/v306/barres26a.html (ICML 2026, PMLR 306:6736--6782; oral) and arXiv
+% 2506.07982. A dual-control telecom domain (Dec-POMDP) where agent and simulated user both act through tools; large drops
+% from no-user to dual-control. Named by 3 of 12 S3 run5 reviewers.
+@inproceedings{barres2026tau2,
+  author = {Barres, Victor and Dong, Honghua and Ray, Soham and Si, Xujie and Narasimhan, Karthik R.},
+  title = {$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {306},
+  pages = {6736--6782},
+  year = {2026}
+}
+
+% Verified 12/05 on arXiv 2305.13300 (v4 27 Feb 2024; comments: ICLR 2024 (Spotlight)). LLMs can be highly receptive to
+% external evidence that conflicts with their parametric memory when it is coherent and convincing, yet show
+% confirmation bias when the evidence also contains information consistent with their memory. Named by 2 of 12 S3 run6
+% reviewers.
+@inproceedings{xie2024chameleon,
+  author = {Xie, Jian and Zhang, Kai and Chen, Jiangjie and Lou, Renze and Su, Yu},
+  title = {Adaptive Chameleon or Stubborn Sloth: Revealing the Behavior of Large Language Models in Knowledge Conflicts},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  note = {arXiv:2305.13300}
+}
+
+% Verified 12/05 on the ACL Anthology (2024.findings-emnlp.636, pages 10836--10863) and arXiv 2406.12639. Proactive
+% Agent Planning: agents predict clarification needs from the conversation and the environment, call tools to collect
+% information and then plan; the CEP multi-agent framework addresses LLMs' deficiency at it. Named by 2 reviewers in S3
+% run6 and run7.
+@inproceedings{zhang2024askbeforeplan,
+  author = {Zhang, Xuan and Deng, Yang and Ren, Zifeng and Ng, See-Kiong and Chua, Tat-Seng},
+  title = {Ask-before-Plan: Proactive Language Agents for Real-World Planning},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages = {10836--10863},
+  year = {2024},
+  doi = {10.18653/v1/2024.findings-emnlp.636}
+}
+
+% Verified 12/05 on arXiv 2510.20886 (v2 6 Mar 2026; comments: ICLR 2026). Collaborative Battleship: a Captain trades
+% questions against shots and a Spotter answers. Many LM agents ask uninformative questions and miss high-utility actions
+% compared with 42 humans; Monte Carlo inference inspired by Bayesian experimental design raises expected information
+% gain and win rates; replicated on Guess Who?. Named in S3 run5 and run7. Not cited yet: citing it in Related Work
+% cost ~100pt through a column-break cascade (iteration 33).
+@inproceedings{grand2026shoot,
+  author = {Grand, Gabriel and Pepe, Valerio and Andreas, Jacob and Tenenbaum, Joshua B.},
+  title = {Shoot First, Ask Questions Later? {B}uilding Rational Agents that Explore and Act Like People},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2026},
+  note = {arXiv:2510.20886}
+}
+
+% Verified 12/05 on PMLR (proceedings.mlr.press/v235/raman24b.html: ICML 2024, PMLR 235:42026--42047) and arXiv
+% 2402.09552. Surveys the economics literature on rational decision making, taxonomizes fine-grained "elements" of
+% economic rationality and scores 14 LLMs on them with a benchmark distribution. Named in S3 runs 2, 3, 5, 6 and 7.
+@inproceedings{raman2024steer,
+  author = {Raman, Narun Krishnamurthi and Lundy, Taylor and Amouyal, Samuel Joseph and Levine, Yoav and
+            Leyton-Brown, Kevin and Tennenholtz, Moshe},
+  title = {{STEER}: Assessing the Economic Rationality of Large Language Models},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {235},
+  pages = {42026--42047},
+  year = {2024}
+}
+
+% Verified 12/05 on the ACL Anthology (2025.findings-acl.239, pages 4604--4621) and arXiv 2502.11435. Tool overuse:
+% models call tools when their own knowledge would do; SMARTAgent, trained on SMART-ER, cuts tool use by 24% while
+% improving performance by over 37%. Named in S3 runs 1, 4, 6 and 7.
+@inproceedings{qian2025smart,
+  author = {Qian, Cheng and Acikgoz, Emre Can and Wang, Hongru and Chen, Xiusi and Sil, Avirup and
+            Hakkani-T{\"u}r, Dilek and Tur, Gokhan and Ji, Heng},
+  title = {{SMART}: Self-Aware Agent for Tool Overuse Mitigation},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
+  pages = {4604--4621},
+  year = {2025},
+  doi = {10.18653/v1/2025.findings-acl.239}
+}
+
+% Verified 12/05 on the ACL Anthology (2024.acl-long.82, pages 1495--1516) and arXiv 2310.01468. Entity-deducing game
+% (20 Questions) as a probe of multi-turn questioning and planning; GPT-4 beats human players; behavior cloning and PPO
+% improve Vicuna models. Named by 3 reviewers in S3 run9.
+@inproceedings{zhang2024twenty,
+  author = {Zhang, Yizhe and Lu, Jiarui and Jaitly, Navdeep},
+  title = {Probing the Multi-turn Planning Capabilities of {LLM}s via 20 Question Games},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+               Papers)},
+  pages = {1495--1516},
+  year = {2024},
+  doi = {10.18653/v1/2024.acl-long.82}
+}
+
+% Verified 12/05 on the NeurIPS proceedings page (NeurIPS 2024 Datasets and Benchmarks Track, DOI
+% 10.52202/079017-0685; pages 21763--21813 on the DOI page) and arXiv 2411.12990. Assessment framework of best
+% practices across a benchmark's life cycle, applied to widely used benchmarks; most do not report statistical
+% significance or allow easy replication; gives a minimum-quality checklist. Named by 2 reviewers in S3 run10.
+@inproceedings{reuel2024betterbench,
+  author = {Reuel, Anka and Hardy, Amelia and Smith, Chandler and Lamparth, Max and Hardy, Malcolm and
+            Kochenderfer, Mykel J.},
+  title = {{BetterBench}: Assessing {AI} Benchmarks, Uncovering Issues, and Establishing Best Practices},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks Track},
+  pages = {21763--21813},
+  year = {2024},
+  doi = {10.52202/079017-0685}
+}
+
+% Verified 12/05 on the NeurIPS proceedings page (NeurIPS 2025 Datasets and Benchmarks Track), the NeurIPS poster page
+% and arXiv 2511.04703; author names as in the paper's PDF. Systematic review of 445 LLM benchmarks for construct
+% validity, with eight recommendations and a checklist. Named by 2 reviewers in S3 run10.
+@inproceedings{bean2025measuring,
+  author = {Bean, Andrew M. and Kearns, Ryan Othniel and Romanou, Angelika and Hafner, Franziska Sofia and
+            Mayne, Harry and Batzner, Jan and Foroutan, Negar and Schmitz, Chris and Korgul, Karolina and
+            Batra, Hunar and Deb, Oishi and Beharry, Emma and Emde, Cornelius and Foster, Thomas and Gausen, Anna and
+            Grandury, Mar{\'\i}a and Han, Simeng and Hofmann, Valentin and Ibrahim, Lujain and Kim, Hazel and
+            Kirk, Hannah Rose and Lin, Fangru and Liu, Gabrielle Kaili-May and Luettgau, Lennart and
+            Magomere, Jabez and Rystr{\o}m, Jonathan and Sotnikova, Anna and Yang, Yushi and Zhao, Yilun and
+            Bibi, Adel and Bosselut, Antoine and Clark, Ronald and Cohan, Arman and Foerster, Jakob and Gal, Yarin and
+            Hale, Scott A. and Raji, Inioluwa Deborah and Summerfield, Christopher and Torr, Philip H. S. and
+            Ududec, Cozmin and Rocher, Luc and Mahdi, Adam},
+  title = {Measuring what Matters: Construct Validity in Large Language Model Benchmarks},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS 2025), Datasets and Benchmarks Track},
+  year = {2025},
+  note = {arXiv:2511.04703}
+}
+
+% Verified 12/05 on arXiv 2502.12257 (v2, 25 Apr 2025, "Presented at the Workshop on Scaling Self-Improving Foundation
+% Models at ICLR 2025") and the ICLR 2025 virtual site (SSI-FM workshop poster). Multi-turn chat benchmark of
+% deliberately ambiguous requests from simulated personas with hidden context; open and closed models struggle to
+% gather the critical information, need many turns and often give generic answers without asking. Named by 3 S3
+% reviewers.
+@inproceedings{deoliveira2025infoquest,
+  author = {de Oliveira, Bryan L. M. and Martins, Luana G. B. and Brand{\~a}o, Bruno and Melo, Luckeciano C.},
+  title = {{InfoQuest}: Evaluating Multi-Turn Dialogue Agents for Open-Ended Conversations with Hidden Context},
+  booktitle = {ICLR 2025 Workshop on Scaling Self-Improving Foundation Models},
+  year = {2025},
+  note = {arXiv:2502.12257}
+}
+
+% Verified 12/05 on the ACL Anthology (2025.emnlp-main.1104, pages 21773--21784, DOI 10.18653/v1/2025.emnlp-main.1104;
+% author list as the Anthology gives it) and arXiv 2409.00557. Noisy ToolBench: tool-use tasks with unclear user
+% instructions; LLMs tend to make up the missing argument instead of asking; Ask-when-Needed prompting asks the user
+% and does better. Named by 3 S3 reviewers.
+@inproceedings{wang2025learnask,
+  author = {Wang, Wenxuan and Juluan, Shi and Ling, Zixuan and Chan, Yuk-Kit and Wang, Chaozheng and Lee, Cheryl and
+            Yuan, Youliang and Huang, Jen-tse and Jiao, Wenxiang and Lyu, Michael R.},
+  title = {Learning to Ask: When {LLM} Agents Meet Unclear Instruction},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages = {21773--21784},
+  year = {2025},
+  doi = {10.18653/v1/2025.emnlp-main.1104}
+}
