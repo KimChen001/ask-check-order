@@ -797,7 +797,9 @@ with replies of up to 32,000 tokens; \TBD{: the frontier models' settings}. A re
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
 403 or 404; a Claude Code session that fails or exceeds 900 s) or by our spending limit is not scored and is run
-again. Except in the Claude Code runs (below), only
+again. A scenario with no record after three such reruns (reruns stopped by a usage or spending limit do not
+count) is left out for that model only, in all its conditions, so its conditions and the oracle stay paired; the
+number left out is reported for each model and condition. Format failures are never left out. Except in the Claude Code runs (below), only
 the first tool call in a reply is executed; any others receive a fixed reply saying they were ignored, which is not a
 failure.
 
@@ -1179,9 +1181,11 @@ learn its rates; the shifted-rate test measures how much a method relies on them
 paired parts of each prompted model's text-condition gap to the oracle (probability, consequence and use) and one
 contrast, tested by paired $z$-tests with Holm's procedure \citep{holm1979simple} over models and quantities;
 reading rules fixed before testing; the primary estimand was changed after development runs on 100 validation
-scenarios, before any test set was generated (\S\ref{sec:setup}). As a sensitivity analysis, the primary
-intervals and tests are recomputed with a two-way cluster bootstrap over items and weeks, since test scenarios
-share both. Per-decision losses
+scenarios, before any test set was generated (\S\ref{sec:setup}). As a sensitivity analysis, the 20 primary
+tests and their intervals are recomputed with the pigeonhole bootstrap \citep{owen2007pigeonhole}, which
+resamples items and decision weeks independently because test scenarios share both (each scenario weighted by
+its week's multiplicity times the mean multiplicity of its items), with Holm's procedure applied to them
+separately; the claims rest on the primary tests, and any disagreement is reported. Per-decision losses
 (Proposition~\ref{prop:decomp}) and valueless questions (Appendix~\ref{app:voi}) locate errors; Appendix~\ref{app:checks}
 checks the environment itself.
 
