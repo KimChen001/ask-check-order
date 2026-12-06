@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
 !/ia_*.py
 !/orcd/
 !/paper/
@@ -11,6 +12,7 @@
 !/progress-2026-12-02.md
 !/abstract-draft.md
 !/discussion-en.md
+!/release-plan.md
 
 __pycache__/
 *.pyc

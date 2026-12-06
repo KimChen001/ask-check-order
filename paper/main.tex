@@ -1170,10 +1170,15 @@ opening claim (\S\ref{sec:setting}--\ref{sec:env}, \S\ref{sec:limits}).
 redistributing the data, and from Online Retail II \citep{chen2012onlineretail}, released under CC BY 4.0. Supply-side
 quantities, buyers, claims and messages are generated (\S\ref{sec:env}, Appendix~\ref{app:params}).
 
-\paragraph{Release.} Code and scripts that rebuild every scenario and regret table from the public data will be
-released; users supply their own copy of M5. The prompt and tool schemas are printed in Appendix~\ref{app:prompt}.
-\TBD{: license of the code, host, maintainer and contact, versioning of the generator and tables, and whether agent
-transcripts, the oracle and the rule baselines are released too.}
+\paragraph{Release.} % Owner 2026-12-05: MIT license; release list in release-plan.md.
+Code and scripts that rebuild every scenario and regret table from the public data will be
+released under the MIT license, together with the oracle, the rule baselines, the agent transcripts of the test runs
+and a hash of every test scenario, so that a rebuilt scenario can be checked against ours; users supply their own copy
+of M5, whose data we may not redistribute. Online Retail II scenarios and tables will be released as files. The
+generator and the tables carry one version number, fixed at the freeze. During review the material is provided as
+anonymous supplementary material; afterwards it will be kept in a public repository with an archival DOI and
+maintained by the authors. The prompt and tool schemas are printed in Appendix~\ref{app:prompt}. \TBD{: whether the
+trained 4B weights are released.}
 
 \paragraph{Contamination and gaming.} The test sets will be generated once, after the method and analysis plan are
 frozen and hashed (\TBD{}), and the phrase bank of the phrase-shift test will be written before then and never used

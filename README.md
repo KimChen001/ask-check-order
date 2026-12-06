@@ -18,6 +18,11 @@ Status: the test run has not been done. Every result in the paper is a placehold
 Data, generated scenarios, runs, tables and caches are not in this repository. The M5 data may not be
 redistributed, and the test scenarios stay unread until the frozen test run.
 
+## License
+
+The code is released under the MIT license (`LICENSE`). The data keep their sources' terms: the M5 competition rules
+do not allow redistribution, and Online Retail II is under CC BY 4.0.
+
 ## Building the paper
 
 ```
