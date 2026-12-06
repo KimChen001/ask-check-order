@@ -46,7 +46,7 @@ from the 100 validation scenarios that have tables because it shows every part o
 - three items and a stock claim, so the table is 16 x 16 and has all three unknowns (priority item, budget, claim);
 - nothing is hinted, so every unknown is open;
 - the claim is false although the track record (7 of the last 10 confirmed; the oracle's posterior that it is true is
-  0.67) says it is probably true, so believing it has a price: the No-ask rule's regret is 0.251;
+  0.67) says it is probably true, so adopting it has a price: the No-ask rule's regret is 0.251;
 - the budget never binds (no basis spends over $2,845 of $4,120), so the budget answer cannot change the order and the
   oracle does not ask it; in the heatmap this shows as pairs of identical rows and columns;
 - regrets lie in [0, 1.55], so one square-root colour scale shows the whole table;
@@ -78,7 +78,7 @@ truth. The order is scored under the true $(x,\theta)$, and the reward trains th
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-episode.pdf}
 \caption{One validation episode (val-00091). The buyer claims 150 units of FOODS\_3\_228 on hand; the snapshot says
-69, and the claim is false although the track record makes it probably true. The No-ask rule believes the claim,
+69, and the claim is false although the track record makes it probably true. The No-ask rule adopts the claim,
 orders too little of that item and has regret $0.251$. The oracle asks for a priority item, checks the record, does
 not ask about the budget, because no basis spends more than the fixed budget, and orders on the snapshot: regret $0$,
 total cost $0.030$ ($c_q=0.02$, $c_c=0.01$). Expected costs are holding and shortage costs under the true state and
@@ -93,7 +93,7 @@ type, on 20{,}000 held-out demand samples.}
 columns the 16 possible truths; both are ordered by claim, priority item and budget level. Each cell is the
 normalized regret $r$ of that basis' order under that truth (square-root colour scale); the diagonal is the
 full-information optimum. Identical pairs of rows and columns show that the budget never binds here. In the true
-column, the No-ask basis, which believes the claim, has regret $0.251$ and the oracle's basis has regret $0$; believing
+column, the No-ask basis, which adopts the claim, has regret $0.251$ and the oracle's basis has regret $0$; adopting
 a false claim costs most when FOODS\_3\_228 is the priority item ($r$ up to $1.55$).}
 \label{fig:table}
 \end{figure}
@@ -115,10 +115,9 @@ environment and are not results:
 
 ## Open points for the paper text
 
-- **v1 or v2.** The figures follow the paper as written: v1 data, and the reward
-  $-r-c_q n_{\text{ask}}-c_c n_{\text{check}}$ with over-budget orders cut back inside $r$, and $c_c=c_q/2$. The v2
-  training line (S12) adds an overspend charge ($\psi=0.25$) and prices checks by claim type. If the paper moves to
-  v2, the overview's reward line needs the extra term and the check cost, and the episode and heatmap numbers must be
-  rebuilt from the v2 tables (val-00091 may then show different numbers, or need another scenario).
+- **v1 or v2.** Since 2026-12-06 the overview's reward line is the paper's eq. (3),
+  $-r-\psi\,\mathbf{1}_{\text{cut}}-c_q n_{\text{ask}}-c_c n_{\text{check}}$, with the overspend charge $\psi$ of the v2
+  generator ($c_c$ stands for the check price, which v2 sets by claim type). The episode and heatmap figures still use
+  v1 data; if they are rebuilt from the v2 tables, val-00091 may show different numbers or need another scenario.
 - The overview names Qwen3-4B with LoRA, as the paper does. If the trained model changes, edit the agent box in
   `src/fig-overview.tex`.

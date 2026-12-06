@@ -8,7 +8,7 @@ test split. Validation data are development data; the figures use them only to i
 
 Why val-00091 (chosen from the 100 validation scenarios with tables): three items and a stock claim, so the table is
 16 x 16 with all three unknowns; nothing is hinted; the claim is false although the track record (7 of 10) says it is
-probably true, so believing it has a price (No-ask regret 0.25); the budget never binds (every basis spends at most
+probably true, so adopting it has a price (No-ask regret 0.25); the budget never binds (every basis spends at most
 $2,845 of $4,120), so the budget question cannot change the order and the oracle skips it; regrets lie in [0, 1.55],
 so one square-root colour scale shows the whole table; and the table check (outputs/check-table-val-*.json)
 reports no problem for it.

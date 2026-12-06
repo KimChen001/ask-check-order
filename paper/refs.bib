@@ -204,7 +204,7 @@
 
 @inproceedings{krale2023actthenmeasure,
   author = {Krale, Merlijn and Sim{\~a}o, Thiago D. and Jansen, Nils},
-  title = {Act-Then-Measure: Reinforcement Learning for Partially Observable Environments with Active Measuring},
+  title = {{Act-Then-Measure}: Reinforcement Learning for Partially Observable Environments with Active Measuring},
   booktitle = {Proceedings of the International Conference on Automated Planning and Scheduling (ICAPS)},
   year = {2023},
   note = {arXiv:2303.08271}
@@ -304,7 +304,7 @@
 
 @article{elmachtoub2022spo,
   author = {Elmachtoub, Adam N. and Grigas, Paul},
-  title = {Smart ``Predict, then Optimize''},
+  title = {Smart ``{Predict, then Optimize}''},
   journal = {Management Science},
   volume = {68},
   number = {1},
@@ -424,7 +424,7 @@
 
 @misc{ding2026calibrate,
   author = {Ding, Wenxuan and Tomlin, Nicholas and Durrett, Greg},
-  title = {Calibrate-Then-Act: Cost-Aware Exploration in {LLM} Agents},
+  title = {{Calibrate-Then-Act}: Cost-Aware Exploration in {LLM} Agents},
   year = {2026},
   eprint = {2602.16699},
   howpublished = {arXiv:2602.16699},
@@ -573,14 +573,15 @@
   archivePrefix = {arXiv}
 }
 
-@misc{liu2025drgrpo,
+% Verified 12/06 on OpenReview (forum 5PAF7PAY2Y, venue "COLM 2025") and arXiv 2503.20783. Sec. 3.1: dividing by the
+% group's reward standard deviation gives a question-level difficulty bias (low-spread questions weigh more).
+@inproceedings{liu2025drgrpo,
   author = {Liu, Zichen and Chen, Changyu and Li, Wenjun and Qi, Penghui and Pang, Tianyu and Du, Chao and Lee, Wee Sun
             and Lin, Min},
   title = {Understanding {R1-Zero}-Like Training: A Critical Perspective},
+  booktitle = {Conference on Language Modeling (COLM)},
   year = {2025},
-  eprint = {2503.20783},
-  howpublished = {arXiv:2503.20783},
-  archivePrefix = {arXiv}
+  note = {arXiv:2503.20783}
 }
 
 % Added 2026-12-04 (night loop, iteration 4): MediQ from the NeurIPS 2024 proceedings abstract page (Advances in
@@ -672,13 +673,16 @@
   doi = {10.1162/tacl_a_00679}
 }
 
-@misc{kiyani2026cheap,
-  author = {Kiyani, Shayan and Noorani, Sima and Pappas, George and Hassani, Hamed},
+% Verified 12/06 on PMLR (proceedings.mlr.press/v306/kiyani26a.html: ICML 2026, PMLR 306:59388--59414). Optimal
+% weak-strong verification policies have a two-threshold form: accept, reject, or use the strong check.
+@inproceedings{kiyani2026cheap,
+  author = {Kiyani, Shayan and Noorani, Sima and Pappas, George J. and Hassani, Hamed},
   title = {When to Trust the Cheap Check: Weak and Strong Verification for Reasoning},
-  year = {2026},
-  eprint = {2602.17633},
-  howpublished = {arXiv:2602.17633},
-  archivePrefix = {arXiv}
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {306},
+  pages = {59388--59414},
+  year = {2026}
 }
 
 % Added 2026-12-04 (night loop, iteration 8): Abdulhai et al. from arXiv 2311.18232 (eight authors, v1 only) and the
@@ -688,7 +692,7 @@
 @inproceedings{abdulhai2025lmrl,
   author = {Abdulhai, Marwa and White, Isadora and Snell, Charlie Victor and Sun, Charles and Hong, Joey and Zhai,
             Yuexiang and Xu, Kelvin and Levine, Sergey},
-  title = {{LMRL} Gym: Benchmarks for Multi-Turn Reinforcement Learning with Language Models},
+  title = {{LMRL Gym}: Benchmarks for Multi-Turn Reinforcement Learning with Language Models},
   booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
   series = {Proceedings of Machine Learning Research},
   volume = {267},
@@ -701,7 +705,7 @@
 
 @article{mak1999monte,
   author = {Mak, Wai-Kei and Morton, David P. and Wood, R. Kevin},
-  title = {Monte Carlo Bounding Techniques for Determining Solution Quality in Stochastic Programs},
+  title = {{Monte Carlo} Bounding Techniques for Determining Solution Quality in Stochastic Programs},
   journal = {Operations Research Letters},
   volume = {24},
   number = {1--2},
@@ -792,12 +796,16 @@
   year = {2020}
 }
 
-@misc{qiu2025bayesian,
+% Verified 12/06 on Crossref (doi below): Nature Communications 17, article 1238, first online 7 Jan 2026; same title
+% and authors as arXiv 2503.17523.
+@article{qiu2025bayesian,
   author = {Qiu, Linlu and Sha, Fei and Allen, Kelsey and Kim, Yoon and Linzen, Tal and van Steenkiste, Sjoerd},
   title = {{Bayesian} Teaching Enables Probabilistic Reasoning in Large Language Models},
-  year = {2025},
-  howpublished = {arXiv:2503.17523},
-  archivePrefix = {arXiv}
+  journal = {Nature Communications},
+  volume = {17},
+  pages = {1238},
+  year = {2026},
+  doi = {10.1038/s41467-025-67998-6}
 }
 
 % Verified 12/04 on ScienceDirect (doi 10.1006/jmla.1993.1002; JML 32(1), Feb 1993, pp. 25-38) and the authors' PDF
@@ -1033,20 +1041,21 @@
 % run6 and run7.
 @inproceedings{zhang2024askbeforeplan,
   author = {Zhang, Xuan and Deng, Yang and Ren, Zifeng and Ng, See-Kiong and Chua, Tat-Seng},
-  title = {Ask-before-Plan: Proactive Language Agents for Real-World Planning},
+  title = {{Ask-before-Plan}: Proactive Language Agents for Real-World Planning},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
   pages = {10836--10863},
   year = {2024},
   doi = {10.18653/v1/2024.findings-emnlp.636}
 }
 
-% Verified 12/05 on arXiv 2510.20886 (v2 6 Mar 2026; comments: ICLR 2026). Collaborative Battleship: a Captain trades
-% questions against shots and a Spotter answers. Many LM agents ask uninformative questions and miss high-utility actions
-% compared with 42 humans; Monte Carlo inference inspired by Bayesian experimental design raises expected information
-% gain and win rates; replicated on Guess Who?. Named in S3 run5 and run7. Not cited yet: citing it in Related Work
-% cost ~100pt through a column-break cascade (iteration 33).
+% Verified 12/05 on arXiv 2510.20886 (v2 6 Mar 2026; comments: ICLR 2026) and 12/06 on OpenReview (forum EQhUvWH78U,
+% venue "ICLR 2026 Oral"). The OpenReview record and the paper's own byline (arXiv HTML of v1 and v2, checked 12/06) list
+% Tenenbaum before Andreas; only the arXiv abstract-page metadata puts Andreas third. The order below follows the
+% paper. Collaborative
+% Battleship: many LM agents ask uninformative questions compared with 42 humans; Monte Carlo inference inspired by
+% Bayesian experimental design raises expected information gain and win rates. Cited in the last appendix since 12/06.
 @inproceedings{grand2026shoot,
-  author = {Grand, Gabriel and Pepe, Valerio and Andreas, Jacob and Tenenbaum, Joshua B.},
+  author = {Grand, Gabriel and Pepe, Valerio and Tenenbaum, Joshua B. and Andreas, Jacob},
   title = {Shoot First, Ask Questions Later? {B}uilding Rational Agents that Explore and Act Like People},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year = {2026},
@@ -1151,4 +1160,109 @@
   pages = {21773--21784},
   year = {2025},
   doi = {10.18653/v1/2025.emnlp-main.1104}
+}
+
+% Added 2026-12-06 (estimand change and related-work pass). Each entry was checked on 12/06 on its arXiv abstract page,
+% the ACL Anthology, Crossref and Europe PMC, or zbMATH Open; the facts used in the text are noted per entry.
+% arXiv 2610.34107 (v1): 324 scenarios; rely on, verify at a price, or assist an imperfect partner whose state is
+% latent and inferred from feedback; prompts state the rules and costs; an exact-posterior condition on 24 scenarios.
+@misc{chu2026reliance,
+  author = {Chu, Mengdi and Huang, Jintao},
+  title = {Can {LLMs} Trust Appropriately? {E}valuating Calibrated Reliance on Imperfect Partners},
+  year = {2026},
+  eprint = {2610.34107},
+  howpublished = {arXiv:2610.34107},
+  archivePrefix = {arXiv}
+}
+
+% arXiv 2605.13909 (v2), Sec. 2.3, Eq. (4): the gap to a Bayes-optimal dynamic-programming reference is the sum of
+% inference, uncertainty and control terms, from base, oracle-posterior and revealed-type conditions.
+@misc{zhang2026terms,
+  author = {Zhang, Erica and Zhang, Fangzhao and Pappu, Aneesh and El, Batu and Blanchet, Jose and Athey, Susan and
+            Liu, Jiashuo and Zou, James},
+  title = {{TERMS-Bench}: Diagnosing {LLM} Negotiation Agents Beyond Deal Rate},
+  year = {2026},
+  eprint = {2605.13909},
+  howpublished = {arXiv:2605.13909},
+  archivePrefix = {arXiv}
+}
+
+% arXiv 2609.38005 (v4), Sec. 3: R_total = R_belief + R_opt; all evidence is given up front (Sec. 4.1).
+@misc{sun2026diagnosing,
+  author = {Sun, Huaman and Wang, Dingcheng and Hartline, Jason and Hullman, Jessica},
+  title = {Diagnosing and Improving Probabilistic Reasoning in Large Language Models},
+  year = {2026},
+  eprint = {2609.38005},
+  howpublished = {arXiv:2609.38005},
+  archivePrefix = {arXiv}
+}
+
+% ACL Anthology 2026.aacl-long.174 (fields from the Anthology's BibTeX): an ex-post oracle labels each question by
+% the normalized reduction in recommendation regret.
+@inproceedings{joshi2026elicitbench,
+  author = {Joshi, Kandarp and Mittal, Tushar and Soni, Chirag and Zhou, Lillian and Aleksic, Petar},
+  title = {What's Worth Asking? {E}valuating Preference Elicitation in Transactional Agents},
+  booktitle = {Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th
+               Conference of the {A}sia-Pacific Chapter of the {A}ssociation for {C}omputational {L}inguistics
+               (Volume 1: Long Papers)},
+  pages = {3888--3914},
+  year = {2026},
+  doi = {10.18653/2026.aacl-long.174}
+}
+
+% arXiv 2609.05258 (v2): OR-Clarify is the benchmark (slot recovery, stopping behavior, silent assumptions,
+% interaction cost); InterOPT is the method.
+@misc{ge2026orclarify,
+  author = {Ge, Sihan and Lin, Yichen and Zhou, Chenyu and Lin, Jianghao and Yao, Tao and Ge, Dongdong},
+  title = {Ask Before You Optimize: Dynamic Pre-Formulation Clarification for Interactive Optimization},
+  year = {2026},
+  eprint = {2609.05258},
+  howpublished = {arXiv:2609.05258},
+  archivePrefix = {arXiv}
+}
+
+% arXiv 2609.32255 (v1): routing uncertainty among ACT, CLARIFY and VERIFY (PROUR). Only the abstract was read; it
+% gives no cost model, so the text says nothing about their prices.
+@misc{li2026clarifyverify,
+  author = {Li, Zhaofeng and Zhang, Xuan and Xiao, Xiaokui and Deng, Yang},
+  title = {Clarify the User or Verify the World? {U}ncertainty Routing for Proactive Agents},
+  year = {2026},
+  eprint = {2609.32255},
+  howpublished = {arXiv:2609.32255},
+  archivePrefix = {arXiv}
+}
+
+% arXiv 2610.36453 (v1, under review; abstract read): how much more readily agents concede to valid corrections than
+% to other pushback, across seven models.
+@misc{basta2026correction,
+  author = {Basta, Nardine and Haghighi, Venus and Kaafar, Dali and Beheshti, Amin},
+  title = {Correction or Manipulation? {M}easuring Epistemic Vigilance in {LLM} Agents Under User Pressure},
+  year = {2026},
+  eprint = {2610.36453},
+  howpublished = {arXiv:2610.36453},
+  archivePrefix = {arXiv}
+}
+
+% Crossref (doi below) and Europe PMC (PMID 7366635; abstract read): a testing and a test-treatment threshold; test
+% only between them.
+@article{pauker1980threshold,
+  author = {Pauker, Stephen G. and Kassirer, Jerome P.},
+  title = {The Threshold Approach to Clinical Decision Making},
+  journal = {New England Journal of Medicine},
+  volume = {302},
+  number = {20},
+  pages = {1109--1117},
+  year = {1980},
+  doi = {10.1056/NEJM198005153022003}
+}
+
+% zbMATH Open (Zbl 0402.62058): Scand. J. Stat. 6, 65-70 (1979). The JSTOR page is behind a bot check and was not
+% read; the issue number is left out because no checked source gives it.
+@article{holm1979simple,
+  author = {Holm, Sture},
+  title = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume = {6},
+  pages = {65--70},
+  year = {1979}
 }

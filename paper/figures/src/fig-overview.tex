@@ -130,7 +130,7 @@
 \draw[box=sco] (5.55,0.00) rectangle (17.00,0.95);
 \iconf[ink]{target}{5.97,0.475}{0.50}
 \node[anchor=west, inner sep=0pt] at (6.38,0.67)
-  {\footnotesize\textbf{Reward}\enspace $=-\,r-c_q\,n_{\text{ask}}-c_c\,n_{\text{check}}$};
+  {\footnotesize\textbf{Reward}\enspace $=-\,r-\psi\,\mathbf{1}_{\text{cut}}-c_q\,n_{\text{ask}}-c_c\,n_{\text{check}}$};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (6.38,0.27)
   {$r$: normalized regret of the order, scored under the true $(x,\theta)$ on 20{,}000 held-out demand samples};
 \draw[arr] (13.725,1.55) -- (13.725,0.95);
