@@ -1268,9 +1268,11 @@ report the share of the gap between $a$ and $b$ that choosing by value recovers,
 zero, and the spend per episode (U.S. dollars for API models, tokens for open models). A claim that the value of
 information tells which model to use rests on these tests; a test that does not reject is not evidence of no
 effect. The choice here sees the exact value, which a deployed system would have to estimate. We added this family
-after a check on the 100 validation scenarios and before generating any test set: sending the top quarter from a
-smaller frontier model to a larger one recovered about 0.6 of the gap between them in the probabilities
-condition, against 0.25 expected at random, and about the random share in the text condition (development
-evidence, not held-out evidence).
+after a check on the 100 validation scenarios and before generating any test set. That check measured value
+against the rule that takes the opening message at face value, not against the oracle without questions; on
+that measure, sending the top quarter from a smaller frontier model to a larger one recovered about 0.6 of the gap
+between them in the probabilities condition, against 0.25 expected at random. With the definition above, choosing
+by value did not beat random choice on validation. We keep the definition above, fixed before the check was
+redone, and report the test whatever its outcome (development evidence, not held-out evidence).
 
 \end{document}
