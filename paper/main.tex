@@ -72,7 +72,7 @@ part and a use part, the gap left with everything the oracle uses. The oracle al
 excess cost into needless or mistimed questions and checks, orders placed too early, and wrong bases, such as
 claims adopted or rejected against the evidence. A 4B model trained by reinforcement learning on cost alone
 probes whether the value of information can be learned; rule baselines and a parse-then-solve pipeline are
-references. Held-out results: \TBD{}.
+references. We also test whether a scenario's value of information tells when a cheaper model suffices. Held-out results: \TBD{}.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -171,7 +171,7 @@ than a proposed method, tests how far cost alone takes a language agent.\loosene
   Code that rebuilds every scenario and table from the public data will be released (M5's rules forbid
   redistributing the data; Appendix~\ref{app:release}).
 \item Measures (\S\ref{sec:setup}): each prompted model's probability, consequence and use parts; each method's share of the net value; per-decision losses (Proposition~\ref{prop:decomp}, a diagnostic, not a new result);
-  valueless questions; and adopting false claims and rejecting true ones.
+  valueless questions; adopting false claims and rejecting true ones; and whether a scenario's value of information tells which model to use.
 \item An evaluation of prompted open and frontier models in three information conditions,
   parse-then-solve, rule baselines and a 4B agent trained on total cost alone (\S\ref{sec:method}--\ref{sec:setup}); \TBD{}
   (\S\ref{sec:results}).
@@ -516,6 +516,9 @@ that share was above one half for every model, so its planned test against one h
 better simple rule (secondary; seeds pooled; a difference counts only if all three seeds' selected checkpoints agree
 in sign); other comparisons are descriptive. At unseen prices we test the trend of questions per episode in
 $\log c_q$ and report the distance to the oracle's curve without claiming equivalence.
+\emph{Model choice} (a second family, fixed after a validation check and before any test set): sending the
+quarter of scenarios where information is worth most to a strong model and the rest to a cheaper one is
+tested against sending the same share at random, for three pairs in two conditions (Appendix~\ref{app:choice}).
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Results}
@@ -582,6 +585,9 @@ one-shot interval (Appendix~\ref{app:rules}).}
 curve; asking by stakes; each method's place on the value-of-information ladder of Appendix~\ref{app:rules}.
 Figure~\ref{fig:tradeoff}.}
 
+\paragraph{Model choice.}
+\TBD{: by value against at random.}
+
 \paragraph{Transfer.}
 \TBD{: held-out phrase bank, shifted generator rates, Online Retail II.}
 
@@ -614,7 +620,7 @@ rarely record a buyer's type, and we do not test partial or noisy labels. The pr
 
 \section{Conclusion}
 
-\TBD{: one paragraph once the test results exist.} The measurement needs only an exact solver, finitely many hidden
+\TBD{} The measurement needs only an exact solver, finitely many hidden
 types and scripted people with known rates, so it could be built for other decisions, such as re-planning a shipment
 around a carrier's stated arrival time.
 
@@ -1186,7 +1192,7 @@ tests and their intervals are recomputed with the pigeonhole bootstrap \citep{ow
 resamples items and decision weeks independently because test scenarios share both (each scenario weighted by
 its week's multiplicity times the mean multiplicity of its items), with Holm's procedure applied to them
 separately; the claims rest on the primary tests, and any disagreement is reported. Per-decision losses
-(Proposition~\ref{prop:decomp}) and valueless questions (Appendix~\ref{app:voi}) locate errors; Appendix~\ref{app:checks}
+(Proposition~\ref{prop:decomp}) and valueless questions (Appendix~\ref{app:voi}) locate errors; a second family tests choosing a model by the value of information (Appendix~\ref{app:choice}); Appendix~\ref{app:checks}
 checks the environment itself.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -1239,5 +1245,32 @@ so no gradient passes through the solver.
 InventoryBench \citep{baek2026inventorybench} finds language models and operations-research policies complementary
 in inventory control, and STOCKTAKE \citep{stocktake2026} measures the gap between diagnosing hidden supply-chain
 failures and acting on them.
+
+% ---------------------------------------------------------------------------------------------------------------
+% Added 2026-12-06 night (owner): spec in model-choice-test-spec-2026-12-06.md (shared notes, experiment session).
+\section{Choosing a Model by the Value of Information}
+\label{app:choice}
+For each test scenario $s$, let $V_s$ be the paired Rao--Blackwellized cost of the oracle without questions minus
+that of the oracle: what the chance to ask and check is worth in $s$. It comes from the scenario's tables before any
+agent acts. The set $H$ holds the quarter of test scenarios with the largest $V_s$ (ties, frequent at $V_s=0$, are
+broken by a hash of the scenario's identifier) and is fixed before any run. A pair is a cheaper model $a$ and a
+strong model $b$: $b$ is the frontier model with the lowest mean validation cost in the text condition, and $a$ is
+the prompted Qwen3-4B, Qwen3.6-27B or the frontier model with the lowest list price, so there are three pairs, each
+in the text and probabilities conditions. Let $c_m(s)$ be model $m$'s paired cost in scenario $s$ in that
+condition. Over the scenarios $S$ both models completed, with $h=|H\cap S|/|S|$,
+\[
+D=\frac{1}{|S|}\sum_{s\in S}\bigl(\mathbf{1}\{s\in H\}-h\bigr)\bigl(c_b(s)-c_a(s)\bigr)
+\]
+is the cost of sending $H$ to $b$ and the rest to $a$, minus the expected cost of sending the same share to $b$ at
+random, so $D<0$ means choosing by value does better. Each of the six values of $D$ is tested against zero by a
+two-sided paired $z$-test, with Holm's procedure within this family; intervals are as in \S\ref{sec:setup}. We also
+report the share of the gap between $a$ and $b$ that choosing by value recovers, where that gap's interval excludes
+zero, and the spend per episode (U.S. dollars for API models, tokens for open models). A claim that the value of
+information tells which model to use rests on these tests; a test that does not reject is not evidence of no
+effect. The choice here sees the exact value, which a deployed system would have to estimate. We added this family
+after a check on the 100 validation scenarios and before generating any test set: sending the top quarter from a
+smaller frontier model to a larger one recovered about 0.6 of the gap between them in the probabilities
+condition, against 0.25 expected at random, and about the random share in the text condition (development
+evidence, not held-out evidence).
 
 \end{document}
