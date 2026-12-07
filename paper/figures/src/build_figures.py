@@ -5,7 +5,8 @@
     python build_figures.py all --png <dir>         # also render each PDF at its real size (300 dpi) into <dir>
 
 fig-overview is hand-written TikZ (fig-overview.tex). fig-episode and fig-table-heatmap are TikZ written by
-fig_episode.py and fig_table_heatmap.py from validation scenario val-00091 (v1 scenarios/ and tables/), then compiled.
+fig_episode.py and fig_table_heatmap.py from v2 validation scenario val-00234 (scenarios-v2/ and tables-v2/), then
+compiled.
 Everything is compiled with Tectonic (set TECTONIC to override the path). Nothing here runs a model, writes outside
 paper/figures/, or reads a test split.
 """

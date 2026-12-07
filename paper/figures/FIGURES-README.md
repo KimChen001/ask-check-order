@@ -1,19 +1,19 @@
 # Method figures
 
-Three vector PDFs for the paper, plus the sources that make them. `figure1-draft.*` is the earlier draft and is kept
-unchanged. No figure here shows results: the training curves, the trade-off plot and the loss decomposition wait for
-the frozen test run.
+There are three vector PDFs for the paper, plus the sources that make them. `figure1-draft.*` is the earliest draft
+and has not been changed. No figure here shows results: the trade-off plot and the three-part bars wait for the frozen
+test run.
 
 | File | Size | What it shows |
 |---|---|---|
-| `fig-overview.pdf` | 6.73 x 2.52 in, full width | The method: scripted buyer and records, the agent and its four tools, the exact SAA solver and its regret table, the reward and GRPO |
-| `fig-episode.pdf` | 3.23 x 3.30 in, one column | One validation episode (val-00091): what the agent sees, what is hidden, what the oracle asks and learns, No-ask rule against the oracle |
-| `fig-table-heatmap.pdf` | 3.22 x 2.85 in, one column | The 16 x 16 regret table of the same scenario, with the true type, the No-ask row and the diagonal marked |
+| `fig-overview.pdf` | 6.73 x 2.32 in, full width | Left two-thirds: the environment. It shows the buyer and records, the agent with its four actions, the order assumptions, the exact SAA solver and its table, and the episode's cost = regret + prices paid. Right third: the three information conditions, and one schematic bar of the gap to the oracle split into probability, consequence and use parts |
+| `fig-episode.pdf` | 3.23 x 3.46 in, one column | One v2 validation episode (val-00234): what the agent sees, what is hidden, what the oracle checks, skips and orders, and the No-ask rule against the oracle |
+| `fig-table-heatmap.pdf` | 3.08 x 3.03 in, one column | The 16 x 16 regret table of the same scenario. The true type, the No-ask row and the diagonal are marked |
 
-All three use the paper's fonts (Times text, Computer Modern maths: `\usepackage{times}`) at 6–8 pt print size, a
-white background and soft pastel fills (blue, yellow, green, purple) that stay distinct under the common colour-vision
-deficiencies. No meaning is carried by colour alone. Icons are Tabler icons (MIT licence, `src/icons/LICENSE-tabler.txt`),
-drawn as vector paths.
+All three use the paper's fonts (Times text and Computer Modern maths, from `\usepackage{times}`) at 6–8 pt print
+size. They have a white background and soft pastel fills (blue, yellow, green, purple) that stay distinct under the
+common colour-vision deficiencies. No meaning is carried by colour alone: every coloured part also has a label. Icons
+are Tabler icons (MIT licence, `src/icons/LICENSE-tabler.txt`), drawn as vector paths.
 
 ## Rebuild
 
@@ -23,13 +23,23 @@ python build_figures.py all                 # or: overview | episode | heatmap
 python build_figures.py all --png <dir>     # also writes 300-dpi PNG previews at print size
 ```
 
-Needs Tectonic (default path `C:\Users\chinc\tools\tectonic-0.17.0\tectonic.exe`; set `TECTONIC` to override),
-Python with numpy, and `pymupdf` for the previews only. `fig_episode.py` and `fig_table_heatmap.py` read the numbers
-through `figdata.py`, which imports the environment's own code (`ia_gen`, `ia_table`, `ia_policies`, `ia_env`) read
-only, with `IA_VERSION=v1` forced: the v1 `scenarios/` and `tables/`, validation split only. Nothing runs a model,
-calls an API or the solver, or reads a test window. `python figdata.py` prints the episode's record and writes
-`src/figdata-val-00091.json`. `python icons.py` regenerates `src/figicons.tex` from the SVGs cached in `src/icons/`
-(downloads only icons that are missing). `src/icon-sheet.tex` is a contact sheet for checking the icons, not a figure.
+Requirements:
+- Tectonic. The default path is `C:\Users\chinc\tools\tectonic-0.17.0\tectonic.exe`; set `TECTONIC` to override it.
+- Python with numpy.
+- `pymupdf`, for the previews only.
+
+How the scripts get their numbers:
+- `fig_episode.py` and `fig_table_heatmap.py` read the numbers through `figdata.py`.
+- `figdata.py` imports the environment's own code (`ia_gen`, `ia_table`, `ia_policies`, `ia_env`), read only.
+- It forces `IA_VERSION=v2`, so it uses `scenarios-v2/` and `tables-v2/`, validation split only.
+- Nothing runs a model, calls an API or the solver, or reads a test window.
+- `python figdata.py` prints the episode's record and writes `src/figdata-val-00234.json`. The old v1 file
+  `figdata-val-00091.json` was removed on 12/07.
+
+Other tools:
+- `python icons.py` regenerates `src/figicons.tex` from the SVGs cached in `src/icons/`. It downloads only icons that
+  are missing.
+- `src/icon-sheet.tex` is a contact sheet for checking the icons, not a figure.
 
 | Figure | Source |
 |---|---|
@@ -38,86 +48,123 @@ calls an API or the solver, or reads a test window. `python figdata.py` prints t
 | fig-table-heatmap | `src/fig_table_heatmap.py` → `src/fig-table-heatmap.tex` (generated) |
 | shared | `src/figstyle.tex` (colours, styles), `src/figicons.tex` (icons, generated by `src/icons.py`) |
 
-## The scenario: why val-00091
+## Figure 1 (v4, 12/07)
 
-The episode and the heatmap use one validation scenario so the reader can follow it across both. val-00091 was chosen
-from the 100 validation scenarios that have tables because it shows every part of the problem at its smallest:
+This version follows the panel's request. In the earlier version, five of eight reviewers read the figure as "the RL
+agent is the method".
 
-- three items and a stock claim, so the table is 16 x 16 and has all three unknowns (priority item, budget, claim);
-- nothing is hinted, so every unknown is open;
-- the claim is false although the track record (7 of the last 10 confirmed; the oracle's posterior that it is true is
-  0.67) says it is probably true, so adopting it has a price: the No-ask rule's regret is 0.251;
-- the budget never binds (no basis spends over $2,845 of $4,120), so the budget answer cannot change the order and the
-  oracle does not ask it; in the heatmap this shows as pairs of identical rows and columns;
-- regrets lie in [0, 1.55], so one square-root colour scale shows the whole table;
-- the table check (`outputs/check-table-val-*.json`) reports no problem for it.
+**Removed:** GRPO, LoRA, Qwen and the reward/training band.
+
+**Left two-thirds: the environment.**
+- The buyer's message and track record are those of val-00234, so they match Figure 2.
+- The snapshot is seen by the agent; the live records are hidden.
+- The hidden facts are the priority item, the budget, and whether the claim is true.
+- The agent takes one action per turn: ask the buyer (price $c_q$), preview a plan (free, at most 3), check a record
+  (price $c_c$), or order.
+- Order assumptions, with "(basis)" in parentheses only. The example is "yogurt is the priority · budget fixed · the
+  records are right", which is illustrative, not a scenario's. Rendered text in the figures avoids the paper's banned
+  words (trust, belief, defer, persuade, credence).
+- The exact SAA solver and a small table motif. The motif is not data.
+- Cost = regret + prices paid, written as $r+\psi\,\mathbf{1}_{\text{cut}}+c_q n_{\text{ask}}+c_c n_{\text{check}}$, the
+  paper's eq. (3) with the sign flipped.
+
+**Right third: three information conditions.**
+- The conditions are stacked: (1) text only; (2) + probabilities of the hidden facts; (3) + outcome table, meaning what
+  each order would cost under each truth, with the truth still hidden.
+- An arrow leads to one bar on a cost axis. Its left end is the oracle (0) and its right end is condition (1). Its
+  segments, from left to right:
+  - use: oracle to (3);
+  - consequence: (3) to (2);
+  - probability: (2) to (1).
+- A brace marks probability + consequence as "missing information"; another brace marks "use".
+- The bar has no numbers. It is marked "schematic: no results", and its segment widths mean nothing.
+
+## Figure 2 and the heatmap: why val-00234 (v2)
+
+The v1 example, val-00091, no longer shows the story under v2. A stock check now costs 1.5 $c_q$ = 0.075, which is
+more than the check is worth there (0.034). So the oracle adopts the claim, just as the No-ask rule does.
+
+**The scan, 12/07, read only.**
+- Of the 500 v2 validation scenarios, 42 have a false claim that the oracle checks: 38 purchase-order claims and 4
+  stock claims.
+- Ten of the 42 have three items, which gives a 16 x 16 table.
+- Among those ten, three claims are more likely true than not, by the posterior from the track record:
+  - val-00038: posterior 0.68; the priority item is hinted, so the oracle only checks;
+  - val-00277: posterior 0.59; the oracle asks, then checks;
+  - val-00234: posterior 0.93.
+- val-00234 was chosen:
+  - its false claim is the most plausible;
+  - its price is a training price ($c_q$ = 0.15);
+  - the oracle in it skips a question whose value is below its price.
+
+**val-00234.**
+- Setting: store WI_3, decision date 2014-08-30, lead time 7 days, protection interval 14 days. The order must cover
+  demand through 2014-09-13, and only POs due by then count.
+- Budget: $180. The message says it can stretch ("flexible", $234).
+- Items: FOODS_1_218, FOODS_3_672 and HOUSEHOLD_1_517.
+
+**The claim.**
+- The message says: "Elmstead Grocers Supply can ship PO-2484 as soon as 9/9."
+- In the snapshot, PO-2484 (90 FOODS_3_672 + 60 HOUSEHOLD_1_517) is due 2014-09-23, after the cover date. The claim
+  says 2014-09-09, inside it.
+- The claim is false: the check returns "Supplier shipping confirmation for PO-2484: delivery on 2014-09-23."
+- Track record: 10 of the last 10 corrections confirmed. The oracle's posterior that the claim is true is 0.932.
+
+**Hidden:** the priority item is FOODS_3_672; the budget is flexible, as stated.
+
+**Prices:**
+- $c_q$ = 0.15.
+- $c_c$ = 0.0375. A PO lookup costs 0.25 $c_q$; a stock count would cost 1.5 $c_q$ = 0.225.
+- $\psi$ = 0.25. Neither order below overspends the true budget, so $\psi$ is not charged in either total.
+
+| | No-ask rule | Oracle |
+|---|---|---|
+| actions | none | `check_records()`, then `place_order`; does not ask for the priority item: the question is worth 0.022, less than its price 0.15 |
+| basis | (none, flexible, buyer) | (none, flexible, snapshot) |
+| order 218 / 672 / 517 | 12 / 0 / 0 | 12 / 65 / 49 |
+| expected cost under the truth | $15.03 | $2.63 |
+| regret $r$ | 5.199 | 0.085 |
+| prices paid | 0 | 0.0375 |
+| total cost | 5.199 | 0.122 |
+
+The best order for the true state is 0 / 76 / 46, with an expected cost of $2.43. The oracle's regret of 0.085 is the
+price of not knowing the priority item. It chose to bear that rather than pay 0.15 for the question.
+
+**Heatmap.**
+- Regrets lie in [0, 5.25]. The colour scale is square-root Greens up to 5.5, with ticks 0, 0.1, 0.5, 1, 2 and 5.
+- Rows on the buyer's value under claim-false truths: 1.62–5.25. These orders count 150 units that arrive too late.
+- Rows on the snapshot value under claim-true truths: 0.47–1.11.
+- The other two blocks: 0–0.81 and 0–0.06.
+- 32 cells include the overspend charge $\psi$, where an order spends over that truth's budget.
+- In the true column, the No-ask cell is 5.199 and the oracle's cell is 0.085.
+
+No per-scenario table check covers val-00234. The v1 check files in `outputs/` cover v1 only, and the 12/04 SAA checks
+do not include it.
 
 Validation data are development data. The figures use them only to illustrate the environment.
 
-## LaTeX and draft captions
+## Draft caption sentences (v2 numbers)
 
-The overview is drawn at the ICML text width and each of the other two just under the 3.25 in column, so include them
-at their own size.
+`main.tex` keeps the captions. These are suggestions for the parts the new data change:
 
-```latex
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-overview.pdf}
-\caption{Method overview. A scripted buyer has a hidden type $\theta=(k,\beta)$, a priority item (or none) and a
-budget level, and makes one checkable claim about the records, true with probability $1-\rho$. The agent sees the
-buyer's message and last night's snapshot $\tilde x$, which may be stale in the claimed field, but not the live
-records $x$. In each turn it calls one tool: it may ask the buyer (cost $c_q$), check the records (cost $c_c$) or
-preview the solver's plan for a basis (free, at most three), and it ends the episode by placing an order on a basis
-$b=(\hat k,\hat\beta,\hat u)$. It never writes quantities. For every basis the SAA problem was solved to proven
-optimality once per scenario, before training, and the regret table holds the cost of every basis' order under every
-truth. The order is scored under the true $(x,\theta)$, and the reward trains the agent with GRPO.}
-\label{fig:overview}
-\end{figure*}
+- **Figure 1.** The current caption still fits.
+  - The comment above the figure (main.tex line 88) names val-00091. The sentence now comes from val-00234.
+- **Figure 2:** "One validation episode (val-00234). The buyer, whose last 10 corrections were all confirmed, says
+  PO-2484 can ship as soon as 9/9; the snapshot has it due Sep 23, after the order's cover date (Sep 13), and the
+  snapshot is right. The No-ask rule adopts the claim, counts 150 units that will arrive too late, and has regret
+  $5.199$. The oracle checks the record ($c_c=0.0375$), does not ask for the priority item, whose answer is worth
+  $0.022$ here, less than $c_q=0.15$, and orders on the snapshot: regret $0.085$, total cost $0.122$."
+- **Heatmap:** "... In the true column, the No-ask basis, which adopts the claim, has regret $5.199$ and the oracle's
+  basis $0.085$. Adopting a false early-delivery claim costs $1.6$ to $5.3$ under every truth with a false claim;
+  ignoring a true one costs $0.5$ to $1.1$. Cells include the overspend charge $\psi=0.25$ where the order spends over
+  that truth's budget."
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig-episode.pdf}
-\caption{One validation episode (val-00091). The buyer claims 150 units of FOODS\_3\_228 on hand; the snapshot says
-69, and the claim is false although the track record makes it probably true. The No-ask rule adopts the claim,
-orders too little of that item and has regret $0.251$. The oracle asks for a priority item, checks the record, does
-not ask about the budget, because no basis spends more than the fixed budget, and orders on the snapshot: regret $0$,
-total cost $0.030$ ($c_q=0.02$, $c_c=0.01$). Expected costs are holding and shortage costs under the true state and
-type, on 20{,}000 held-out demand samples.}
-\label{fig:episode}
-\end{figure}
+## Placement
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig-table-heatmap.pdf}
-\caption{The regret table of the scenario in Figure~\ref{fig:episode}. Rows are the 16 bases the agent can place,
-columns the 16 possible truths; both are ordered by claim, priority item and budget level. Each cell is the
-normalized regret $r$ of that basis' order under that truth (square-root colour scale); the diagonal is the
-full-information optimum. Identical pairs of rows and columns show that the budget never binds here. In the true
-column, the No-ask basis, which adopts the claim, has regret $0.251$ and the oracle's basis has regret $0$; adopting
-a false claim costs most when FOODS\_3\_228 is the priority item ($r$ up to $1.55$).}
-\label{fig:table}
-\end{figure}
-```
+Since 2026-12-04 the figures are in `main.tex`, at the owner's request:
+- Figure 1 (`fig:overview`): full width.
+- Figure 2 (`fig:episode`): one column, environment section.
+- Heatmap (`fig:table`): Appendix C.
 
-Placement (in `main.tex` since 2026-12-04, at the owner's request). The snippets above are the first drafts;
-`main.tex` has the current captions, in which the episode and heatmap figures say that they illustrate the
-environment and are not results:
-
-- Figure 1 (`fig:overview`) is the overview, full width, where the draft was. The trade-off plot that was its panel
-  (b) is now its own placeholder figure in the results (`fig:tradeoff`, Figure 3).
-- Figure 2 (`fig:episode`) is the episode, one column, in the environment section, cited at the end of "Solver and
-  regret tables". It is not panel (b) of the overview: it needs a column's width to stay readable, and it reads with
-  the heatmap, which shows the same scenario. The splits paragraph now says this one validation scenario is shown.
-- Figure 4 (`fig:table`) is the heatmap, in a new Appendix C, "An Example Regret Table" (the later appendices move
-  one letter; all cross-references use `\ref`).
-- With these, the main text ends about three quarters down the right column of page 8 while every result is still a
-  placeholder. If the results do not fit when they arrive, Figure 2 is the one to move to Appendix C.
-
-## Open points for the paper text
-
-- **v1 or v2.** Since 2026-12-06 the overview's reward line is the paper's eq. (3),
-  $-r-\psi\,\mathbf{1}_{\text{cut}}-c_q n_{\text{ask}}-c_c n_{\text{check}}$, with the overspend charge $\psi$ of the v2
-  generator ($c_c$ stands for the check price, which v2 sets by claim type). The episode and heatmap figures still use
-  v1 data; if they are rebuilt from the v2 tables, val-00091 may show different numbers or need another scenario.
-- The overview names Qwen3-4B with LoRA, as the paper does. If the trained model changes, edit the agent box in
-  `src/fig-overview.tex`.
+Figure 2 grew from 3.30 in to 3.46 in. The v2 snapshot must also show the open purchase orders, so the message and
+the snapshot are now stacked instead of side by side. Figure 1 shrank from 2.52 in to 2.32 in.

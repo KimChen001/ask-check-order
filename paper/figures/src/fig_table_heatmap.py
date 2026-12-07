@@ -1,10 +1,11 @@
-"""fig-table-heatmap: the regret table of validation scenario val-00091. Writes fig-table-heatmap.tex.
+"""fig-table-heatmap: the regret table of v2 validation scenario val-00234. Writes fig-table-heatmap.tex.
 
     python build_figures.py heatmap        # runs this script, then compiles fig-table-heatmap.tex
 
 Rows are the 16 bases b = (k^, beta^, u^) the agent can place, columns the 16 possible truths (priority item, budget
 level, claim true or false); cell (b, v) is the normalized regret r of basis b's order when v is the truth, read from
-the precomputed table through the environment's own code (figdata.py). Both axes are ordered the same way, claim
+the precomputed table through the environment's own code (figdata.py). Under v2, r includes the overspend charge
+(psi = 0.25) wherever b's order spends more than v's budget. Both axes are ordered the same way, claim
 outermost, then priority item, then budget (fixed, flexible), so the diagonal is the full-information optimum
 (r = 0). Marked: the true type's column, the No-ask rule's row, and in the true column the No-ask cell and the
 oracle's cell. Colour is one hue (ColorBrewer Greens), light to dark, on a square-root scale. Drawn in TikZ, like
@@ -23,8 +24,8 @@ from figdata import SID, load
 
 SRC = Path(__file__).resolve().parent
 CELL = 0.30                                         # cm; 16 cells = 4.80 cm
-RMAX = 1.6                                          # top of the colour scale (largest regret here: 1.554)
-TICKS = [0, 0.1, 0.25, 0.5, 1, 1.5]
+RMAX = 5.5                                          # top of the colour scale (largest regret here: 5.250)
+TICKS = [0, 0.1, 0.5, 1, 2, 5]
 # ColorBrewer Greens, 9 classes (single hue, print- and colour-vision-safe)
 GREENS = ["F7FCF5", "E5F5E0", "C7E9C0", "A1D99B", "74C476", "41AB5D", "238B45", "006D2C", "00441B"]
 
@@ -53,7 +54,8 @@ def build(d: dict) -> str:
     io, ino = bases.index(bo), bases.index(bn)
     # the figure's labels assume this scenario; fail loudly if the data say otherwise
     assert n == 16 and len(short) == 3
-    assert bases[vi] == (0, 1, 0) and bn == (0, 0, 1) and bo == (0, 0, 0)
+    assert d["version"] == "v2"
+    assert bases[vi] == (2, 1, 0) and bn == (0, 1, 1) and bo == (0, 1, 0)
     assert all(r[i][i] == 0 for i in range(n))
     assert max(max(row) for row in r) < RMAX and min(min(row) for row in r) > -0.01
     assert abs(r[ino][vi] - d["noask"]["regret_norm"]) < 1e-9 and abs(r[io][vi] - d["oracle"]["regret_norm"]) < 1e-9
@@ -130,7 +132,7 @@ def build(d: dict) -> str:
 
     add("% legend: two aligned columns")
     s, xa, xb = 0.20, -1.15, 3.05
-    ys = [-W - 0.30 - 0.30 * k for k in range(4)]
+    ys = [-W - 0.30 - 0.30 * k for k in range(3)] + [-W - 0.30 - 0.30 * 2 - 0.27]
 
     def key(x, y, style, text, wide=False):
         w = 2 * s if wide else s
@@ -140,12 +142,16 @@ def build(d: dict) -> str:
     key(xa, ys[0], "agtD, line width=0.9pt", "No-ask basis (row)", wide=True)
     key(xb, ys[0], "envD, line width=0.9pt", "true type (column)")
     key(xa, ys[1], f"hil, line width=1.1pt, fill={colour(r[ino][vi])}", f"No-ask under the truth: $r={r[ino][vi]:.3f}$")
-    key(xb, ys[1], f"ink, line width=1.1pt, fill={colour(r[io][vi])}", f"oracle's basis: $r={abs(r[io][vi]):.0f}$")
+    key(xb, ys[1], f"ink, line width=1.1pt, fill={colour(r[io][vi])}", f"oracle's basis: $r={r[io][vi]:.3f}$")
     add(f"\\fill[ink] ({xa + s / 2:.3f},{ys[2]:.3f}) circle (0.032);")
     add(f"\\node[anchor=west, inner sep=0pt] at ({xa + s + 0.10:.3f},{ys[2]:.3f}) "
         f"{{basis $=$ truth: the full-information optimum, $r=0$}};")
-    add(f"\\node[anchor=west, inner sep=0pt, font=\\sixpt, text=muted] at ({xa:.3f},{ys[3]:.3f}) "
-        f"{{Two rows and columns per item: fixed, then flexible budget. Items FOODS\\_3\\_{', '.join(short)}.}};")
+    items = ", ".join(f"{a} = {b.replace('_', chr(92) + '_')}" for a, b in zip(short, d["skus"]))
+    notes = ["Two rows and columns per item: fixed, then flexible budget.", f"Items: {items}.",
+             f"$r$ includes the overspend charge $\\psi={d['costs']['psi']:g}$ where an order spends over the true budget."]
+    for k, text in enumerate(notes):
+        add(f"\\node[anchor=west, inner sep=0pt, font=\\sixpt, text=muted] at ({xa:.3f},{ys[3] - 0.24 * k:.3f}) "
+            f"{{{text}}};")
     add(r"\end{tikzpicture}")
     add(r"\end{document}")
     return "\n".join(L) + "\n"

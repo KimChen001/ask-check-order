@@ -1,15 +1,17 @@
-"""fig-episode: one validation episode (val-00091), the No-ask rule against the oracle. Writes fig-episode.tex.
+"""fig-episode: one v2 validation episode (val-00234), the No-ask rule against the oracle. Writes fig-episode.tex.
 
     python build_figures.py episode        # runs this script, then compiles fig-episode.tex to ../fig-episode.pdf
 
 Every number and sentence comes from the scenario, its precomputed table and the environment's own code (figdata.py):
-the buyer's message and track record, the snapshot, the scripted answers, the check's reply, the two bases, their
-orders, expected costs under the true state, regrets and total costs. Drawn for one column (8.15 cm, under the 3.25 in column).
+the buyer's message and track record, the snapshot and open purchase orders, the check's reply, the value of the
+question the oracle skips, the two bases, their orders, expected costs under the true state, regrets and total costs.
+Prices are the scenario's own: c_q = 0.15 (a training price) and the purchase-order check c_c = 0.25 c_q = 0.0375.
+Drawn for one column (8.15 cm, under the 3.25 in column).
 """
 
 from __future__ import annotations
 
-import math
+from datetime import date
 from pathlib import Path
 
 from figdata import SID, load
@@ -27,6 +29,17 @@ def money(x: float) -> str:
     return f"\\${x:,.2f}" if abs(x - round(x)) > 1e-9 else f"\\${x:,.0f}"
 
 
+def day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d:%b} {d.day}"
+
+
+def num(x: float) -> str:
+    """Up to four decimals, no trailing zeros (0.0375, 0.15, 0)."""
+    s = f"{x:.4f}".rstrip("0").rstrip(".")
+    return s if s else "0"
+
+
 def basis_words(b, short) -> str:
     k, beta, u = b
     return f"{'none' if k == 0 else short[k - 1]}, {'flexible' if beta else 'fixed'}, {'buyer' if u else 'snapshot'}"
@@ -35,34 +48,49 @@ def basis_words(b, short) -> str:
 def build(d: dict) -> str:
     skus = d["skus"]
     short = [s.split("_")[-1] for s in skus]
+    assert len(set(short)) == len(short)
     bases = [tuple(b) for b in d["bases"]]
     vi = d["true_index"]
     bo, bn = tuple(d["oracle"]["basis"]), tuple(d["noask"]["basis"])
     io, ino = bases.index(bo), bases.index(bn)
     q, C, h, cl = d["q"], d["C"], d["hidden"], d["claim"]
-    ci = skus.index(cl["sku"])
     # the figure's wording assumes this episode; fail loudly if the data say otherwise
-    assert d["oracle_path"][:2] == [["ask", "key"], ["ask", "claim"]] and d["oracle_path"][2][0] == "place"
-    assert cl["type"] == "stock" and not h["claim_true"] and h["k"] == 0 and h["beta"] == "flexible"
-    assert d["max_spend"] < d["B0"]                 # the budget never binds, so its answer cannot change any order
-    assert not d["hints"]["key_item"] and not d["hints"]["budget"]
+    assert d["version"] == "v2"
+    assert [s[0] for s in d["oracle_path"]] == ["ask", "place"] and d["oracle_path"][0][1] == "claim"
+    assert cl["type"] == "po" and not h["claim_true"] and h["k"] > 0 and h["beta"] == "flexible"
+    assert d["hints"]["key_item"] is None and d["hints"]["budget"] == "flexible"
+    assert list(d["oracle_skipped"]) == ["key"] and d["oracle_skipped"]["key"]["value"] < d["c_q"]
+    assert bn[2] == 1 and bo[2] == 0 and d["noask"]["n_ask"] == 0 and d["noask"]["n_check"] == 0
+    assert not d["cut_at_truth"]["oracle"] and not d["cut_at_truth"]["noask"]   # no overspend charge in either total
+    assert abs(d["c_c"] - d["costs"]["c_c_po"]) < 1e-12
+    end = d["horizon_end"]
+    assert cl["snapshot_date"] > end >= cl["claimed_date"]   # the claim moves PO-2484 inside the cover period
     qcost = d["c_q"] * d["oracle"]["n_ask"] + d["c_c"] * d["oracle"]["n_check"]
 
+    po_of = {ln["sku"]: (po, ln["qty"]) for po in d["open_pos"] for ln in po["lines"]}
     rows = []
-    for i, it in enumerate(d["items"]):
-        oh = str(it["on_hand"])
-        if i == ci:                                 # the claimed field
-            oh = f"\\fcolorbox{{hil}}{{hilF}}{{\\strut {oh}}}"
-        rows.append(f"    {tex(it['sku'])} & {oh} & {it['mean_daily']:.1f}\\\\")
+    for it in d["items"]:
+        po, qty = po_of.get(it["sku"], (None, None))
+        if po is None:
+            pocells = "-- & & "
+        else:
+            due = day(po["due_date"])
+            if po["po"] == cl["po"]:                # the claimed field
+                due = f"\\fcolorbox{{hil}}{{hilF}}{{\\vphantom{{Sg}}{due}}}"
+            pocells = f"{po['po']} & {qty} & {due}"
+        rows.append(f"    {tex(it['sku'])} & {it['on_hand']} & {it['mean_daily']:.1f} & {pocells}\\\\")
     snapshot = "\n".join(rows)
     track = f"Track record: {d['track_j']} of this buyer's last {d['track_n']} corrections were confirmed."
-    hidden = (f"\\ico{{lock}}\\enspace\\textbf{{Hidden:}} no priority item; flexible budget; "
-              f"the claim is false ({cl['snapshot_value']} on hand)")
+    note = (f"Today {day(d['decision_date'])}; budget {money(d['B0'])}. The order covers demand to {day(end)}; "
+            f"later POs do not count.")
+    hidden = (f"\\ico{{lock}}\\enspace\\textbf{{Hidden:}} priority item {tex(skus[h['k'] - 1])}; claim false "
+              f"(still due {day(cl['snapshot_date'])})")
+    sk = d["oracle_skipped"]["key"]
 
     def order(b: int) -> str:
         return " / ".join(str(int(round(x))) for x in q[b])
 
-    return rf"""% Generated by fig_episode.py from validation scenario {SID}; do not edit by hand.
+    return rf"""% Generated by fig_episode.py from v2 validation scenario {SID}; do not edit by hand.
 \documentclass[10pt,tikz,border=0.5pt]{{standalone}}
 \input{{figstyle}}
 \input{{figicons}}
@@ -75,20 +103,19 @@ def build(d: dict) -> str:
   ttl/.style={{font=\scriptsize\bfseries, anchor=north west, inner sep=0pt}}]
 
 % ---------------------------------------------------------------- seen by the agent
-\node[ttl] (tA) at (0.15,-0.13) {{\ico{{eye}}\enspace Snapshot}};
-\node[anchor=north west, inner sep=0pt] (snap) at (0.15,-0.45)
-  {{\begin{{tabular}}{{@{{}}l@{{\hspace{{5pt}}}}r@{{\hspace{{5pt}}}}r@{{}}}}
-    item & on hand & sales/day\\[0.5pt] \hline\noalign{{\vskip 1pt}}
+\node[anchor=north west, inner sep=0pt, text width={W - 0.3:.2f}cm, align=left] (tM) at (0.15,-0.13)
+  {{\textbf{{\ico{{message}}\enspace Buyer's message:}} \textit{{``{tex(d['opener'])}''}}}};
+\node[anchor=north west, inner sep=0pt, font=\sixpt, text=muted] (msg) at ([yshift=-2.5pt]tM.south west)
+  {{{tex(track)}}};
+\node[tag, anchor=base east] at ({W - 0.12:.2f},0 |- msg.base) {{seen by the agent}};
+\node[anchor=north west, inner sep=0pt] (snap) at ([yshift=-6pt]0.15,0 |- msg.south)
+  {{\begin{{tabular}}{{@{{}}l@{{\hspace{{5pt}}}}r@{{\hspace{{5pt}}}}r@{{\hspace{{9pt}}}}l@{{\hspace{{4pt}}}}r@{{\hspace{{4pt}}}}l@{{}}}}
+    \textbf{{\ico{{eye}}\enspace Snapshot}} & on hand & sales/day & open PO & qty & due\\[0.5pt] \hline\noalign{{\vskip 1pt}}
 {snapshot}
    \end{{tabular}}}};
-\node[anchor=north west, inner sep=0pt, font=\sixpt, text=muted, text width=3.6cm, align=left] (bud)
-  at ([yshift=-2.5pt]snap.south west) {{budget {money(d['B0'])}; lead time {d['lead']} days}};
-\node[ttl] (tM) at (3.95,-0.13) {{\ico{{message}}\enspace Buyer's message}};
-\node[anchor=north west, inner sep=0pt, text width={W - 3.95 - 0.15:.2f}cm, align=left] (msg) at (3.95,-0.45)
-  {{\textit{{``{tex(d['opener'])}''}}\\[2pt]
-    {{\sixpt\color{{muted}}{tex(track)}}}}};
-\node[tag, anchor=north east] at ({W - 0.12:.2f},-0.13) {{seen by the agent}};
-\node[fit=(tA)(snap)(bud)(msg), inner sep=0pt] (Afit) {{}};
+\node[anchor=north west, inner sep=0pt, font=\sixpt, text=muted, text width={W - 0.3:.2f}cm, align=left] (bud)
+  at ([yshift=-2.5pt]snap.south west) {{{note}}};
+\node[fit=(tM)(msg)(snap)(bud), inner sep=0pt] (Afit) {{}};
 \coordinate (Abot) at ([yshift=-4pt]0,0 |- Afit.south);
 \begin{{scope}}[on background layer]
   \draw[box=env, fill=envF!70!white] (0,0) rectangle ({W:.2f},0 |- Abot);
@@ -102,13 +129,12 @@ def build(d: dict) -> str:
 \coordinate (Hbot) at ([yshift=-4pt]0,0 |- hid.south);
 
 % ---------------------------------------------------------------- what the oracle does
-\node[ttl] (tC) at ([xshift=0.15cm,yshift=-9pt]Hbot) {{What the oracle asks and learns}};
+\node[ttl] (tC) at ([xshift=0.15cm,yshift=-9pt]Hbot) {{What the oracle checks, skips and orders}};
 \node[anchor=north west, inner sep=0pt] (steps) at ([yshift=-4pt]tC.south west)
   {{\begin{{tabular}}{{@{{}}l@{{\hspace{{3pt}}}}l@{{\hspace{{6pt}}}}>{{\raggedright\arraybackslash}}p{{{W - 0.3 - 3.3:.2f}cm}}@{{}}}}
-    \ico{{message}} & \tool{{ask\_buyer}}(key\_item) & \textit{{``{tex(d['answer_key_item'])}''}}\\[2pt]
     \ico{{zoomcheck}} & \tool{{check\_records}}() & \textit{{``{tex(d['check_reply'])}''}}\\[2pt]
-    \ico[rule]{{message}} & \textcolor{{muted}}{{\tool{{ask\_buyer}}(budget)}} & \textcolor{{muted}}{{not asked: no basis
-      spends over {money(math.ceil(d['max_spend']))} of {money(d['B0'])}; the answer cannot change the order}}\\[2pt]
+    \ico[rule]{{message}} & \textcolor{{muted}}{{\tool{{ask\_buyer}}(key\_item)}} & \textcolor{{muted}}{{skipped: worth
+      {sk['value']:.3f} $<$ price $c_q={num(d['c_q'])}$}}\\[2pt]
     \ico{{shoppingcart}} & \tool{{place\_order}}($b$) & $b=$ ({basis_words(bo, short)})\\
    \end{{tabular}}}};
 \node[fit=(tC)(steps), inner sep=0pt] (Cfit) {{}};
@@ -127,7 +153,7 @@ def build(d: dict) -> str:
     order ({' / '.join(short)}) & {order(ino)} & {order(io)}\\
     expected cost, true state & {money(C[ino][vi])} & {money(C[io][vi])}\\
     regret $r$ & {d['noask']['regret_norm']:.3f} & {d['oracle']['regret_norm']:.3f}\\
-    $c_q\,n_{{\text{{ask}}}}+c_c\,n_{{\text{{check}}}}$ & 0 & {qcost:.3f}\\
+    $c_q\,n_{{\text{{ask}}}}+c_c\,n_{{\text{{check}}}}$ & 0 & $c_c={num(qcost)}$\\
     \midrule
     total cost & \textbf{{{d['noask']['total_cost']:.3f}}} & \textbf{{{d['oracle']['total_cost']:.3f}}}\\
     \bottomrule
