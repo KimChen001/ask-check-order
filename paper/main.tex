@@ -518,7 +518,7 @@ in sign); other comparisons are descriptive. At unseen prices we test the trend 
 $\log c_q$ and report the distance to the oracle's curve without claiming equivalence.
 \emph{Model choice} (a second family, fixed after a validation check and before any test set): sending the
 quarter of scenarios where information is worth most to a strong model and the rest to a cheaper one is
-tested against sending the same share at random, for three pairs in two conditions (Appendix~\ref{app:choice}).
+tested against sending the same share at random, for each pair in two conditions (Appendix~\ref{app:choice}).
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Results}
@@ -1255,14 +1255,15 @@ that of the oracle: what the chance to ask and check is worth in $s$. It comes f
 agent acts. The set $H$ holds the quarter of test scenarios with the largest $V_s$ (ties, frequent at $V_s=0$, are
 broken by a hash of the scenario's identifier) and is fixed before any run. A pair is a cheaper model $a$ and a
 strong model $b$: $b$ is the frontier model with the lowest mean validation cost in the text condition, and $a$ is
-the prompted Qwen3-4B, Qwen3.6-27B or the frontier model with the lowest list price, so there are three pairs, each
-in the text and probabilities conditions. Let $c_m(s)$ be model $m$'s paired cost in scenario $s$ in that
+the prompted Qwen3-4B, Qwen3.6-27B or, if a frontier model's list price is below $b$'s, the frontier model with
+the lowest list price. Each pair is tested in the text and probabilities conditions. Let $c_m(s)$ be model $m$'s
+paired cost in scenario $s$ in that
 condition. Over the scenarios $S$ both models completed, with $h=|H\cap S|/|S|$,
 \[
 D=\frac{1}{|S|}\sum_{s\in S}\bigl(\mathbf{1}\{s\in H\}-h\bigr)\bigl(c_b(s)-c_a(s)\bigr)
 \]
 is the cost of sending $H$ to $b$ and the rest to $a$, minus the expected cost of sending the same share to $b$ at
-random, so $D<0$ means choosing by value does better. Each of the six values of $D$ is tested against zero by a
+random, so $D<0$ means choosing by value does better. Each value of $D$ is tested against zero by a
 two-sided paired $z$-test, with Holm's procedure within this family; intervals are as in \S\ref{sec:setup}. We also
 report the share of the gap between $a$ and $b$ that choosing by value recovers, where that gap's interval excludes
 zero, and the spend per episode (U.S. dollars for API models, tokens for open models). A claim that the value of
@@ -1273,6 +1274,9 @@ against the rule that takes the opening message at face value, not against the o
 that measure, sending the top quarter from a smaller frontier model to a larger one recovered about 0.6 of the gap
 between them in the probabilities condition, against 0.25 expected at random. With the definition above, choosing
 by value did not beat random choice on validation. We keep the definition above, fixed before the check was
-redone, and report the test whatever its outcome (development evidence, not held-out evidence).
+redone, and report the test whatever its outcome (development evidence, not held-out evidence). The condition that
+a frontier model $a$ list below $b$ was made explicit after the validation runs that fix $b$, also before any test
+set: the frontier model with the lowest validation cost in the text condition had the lowest list price as well,
+so no frontier model is cheaper than it.
 
 \end{document}
