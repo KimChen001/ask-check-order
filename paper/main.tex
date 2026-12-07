@@ -470,7 +470,8 @@ ordering at once on the basis best in expectation. We report it also from No-ask
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes, No-ask's cost gap to the perfect-information order.
+cost and by stakes, No-ask's expected cost gap to the perfect-information order over the hidden types given the
+opening message.
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
@@ -823,7 +824,7 @@ again. A scenario with no record after three such reruns (reruns stopped by a us
 count) is left out for that model only, in all its conditions, so its conditions and the oracle stay paired; the
 number left out is reported for each model and condition. Format failures are never left out. Except in the Claude Code runs (below), only
 the first tool call in a reply is executed; any others receive a fixed reply saying they were ignored, which is not a
-failure.
+failure, and do not count toward the limit of eight calls.
 
 \paragraph{How the prompt was written and kept.}
 The authors wrote the system prompt and tool descriptions with the help of an AI coding assistant (a Claude model;
@@ -835,8 +836,8 @@ environment tools of that scenario, served over the Model Context Protocol (so t
 user, project or memory instruction files), the working folder, new for each episode, held only the run's system-prompt, tool-configuration and state files, which none of the model's tools could read, and no session was kept. Each session's
 context therefore held our prompt, the scenario's message and a short block of environment information that the
 harness adds (platform, date, working-folder path and account details), and no project file, note or earlier episode. In Claude Code,
-several tool calls in one reply may all run, until the episode ends; each run record counts the replies that held
-more than one.
+several tool calls in one reply may all run, until the episode ends, and each call that runs counts toward the limit
+of eight; we report each model's share of replies that held more than one.
 
 \section{Rule Baselines and the Oracle}
 \label{app:rules}
