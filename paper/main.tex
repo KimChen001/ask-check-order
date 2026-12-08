@@ -841,7 +841,9 @@ Qwen3.6-27B samples in thinking mode (temperature 0.6, top-$p$ 0.95, its earlier
 with replies of up to 32,000 tokens; \TBD{: the frontier models' settings}. The frontier model reached through
 the Responses API must answer every turn with a tool call (\texttt{tool\_choice} set to \texttt{required}), in all
 three conditions: on validation, 3 of its 100 full-table episodes ended without an order because it answered in
-prose or wrote the call as text. The open models run with automatic tool choice, and Claude Code offers no such
+prose or wrote the call as text. This model is named only by its provider's alias: the provider gives no dated
+snapshot, so an update behind the alias between its runs could not be detected, and the dates of its runs are reported
+(\TBD{: run dates}). The open models run with automatic tool choice, and Claude Code offers no such
 setting. A reply that ends without a tool
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
