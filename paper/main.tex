@@ -1399,10 +1399,12 @@ Test scenarios & 1,000 and four shifted sets & 500, held-out wording only\\
 \end{table}
 
 \paragraph{Checks.}
-On the final version, on the 500 validation scenarios unless stated: every table passes its invariants (the lowest
-regret is $-0.005$); the enumeration agrees with brute force and HiGHS on 33{,}424 solves; on 200 scenarios the
-oracle's value equals that of the best of every questioning tree (614 knowledge states, 10.0 million trees); Monte
-Carlo replays of the oracle give a largest $|z|$ of $1.67$; the identity of Proposition~\ref{prop:decomp} holds to
+On the current version (the checks rerun at the freeze), on the 500 validation scenarios unless stated: every table
+passes its invariants (the lowest regret is $-0.005$); the enumeration agrees with brute force and HiGHS on
+33{,}424 solves; on 200 scenarios the oracle's value equals that of the best of every questioning tree (614
+knowledge states, 10.0 million trees); on 4 scenarios with 20{,}000 redraws of the hidden variables each, Monte Carlo
+replays of the oracle and of the no-question oracle match their exact expected costs (largest $|z|$ $1.67$); the
+identity of Proposition~\ref{prop:decomp} holds to
 $4\times10^{-15}$ on 100 scenarios. On 6{,}000 training draws, classifiers on every structured observable and the
 message text find no signal about either statement's truth, both being wrong, or the preferences (largest $|z|$
 against shuffled labels $2.4$), while the positive controls, the track records and the hints, are detected. The subgroup alarm of Appendix~\ref{app:checks} flags one cell on validation (38
@@ -1410,9 +1412,9 @@ scenarios), in which the oracle did better than its own expectation, and none on
 
 \paragraph{Value of information.}
 On the validation scenarios (development evidence), ordering at once on the best basis costs $0.167$, the oracle
-$0.043$, the oracle allowed only to ask $0.138$ and only to check $0.081$, and the rule that takes both statements at
-face value $0.215$. The text-prior oracle costs $0.003$ more than the oracle. The status check is worth its price at
-the opening message in 71\% of scenarios and the space check in 9\%.
+$0.043$, the oracle allowed only to ask $0.138$ and only to check $0.081$, and the rule that asks nothing and takes
+the message at face value $0.215$. The text-prior oracle costs $0.003$ more than the oracle. The status check is worth
+its price at the opening message in 71\% of scenarios, and the space check in 9\% of those with a space report.
 
 \paragraph{Analysis plan and history.}
 Air cargo is evaluated only: nothing is trained on it, and it has no shifted test sets. Its plan has the four primary
@@ -1422,10 +1424,12 @@ on which cells the agent looks up. For each model we report whether its informat
 in both domains, and the number of models for which it does, without a test. The two-way bootstrap over routes and
 weeks is a sensitivity analysis, and the model choice of Appendix~\ref{app:choice} is tested in its own family. The
 plan is frozen before any 2025 data is downloaded and before any test scenario exists (\TBD{: hash}). The domain was
-designed after replenishment's validation runs had been seen. It was revised once on validation, before any freeze:
-in its first version a stale notice meant a delay about another day, which usually made the flight less late than
-announced, and the space report was framed as the planner misremembering; after checking the sources above, both
-statements became out-of-date information, and validation runs of the first version were discarded.
+designed after replenishment's validation runs had been seen. It was revised twice on validation, before any
+freeze. First, before any model had run, the solver moved from sampled delay days to the exact delay law. Then, since
+in the earlier versions a stale notice meant a delay about another day, which usually made the flight less late than
+announced, and the space report was framed as the planner misremembering, both statements became out-of-date
+information after we checked the sources above. The validation runs made before this change are void; they are
+kept, and only the test size and the spend estimate rest on them.
 
 % ---------------------------------------------------------------------------------------------------------------
 % Added 2026-12-06: work moved here from Section 2 to shorten the main text; every citation was moved, none dropped;
