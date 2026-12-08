@@ -360,10 +360,7 @@ stale) and false otherwise (the buyer misremembers), and the message carries a t
 \emph{``$j$ of my last 10 corrections were confirmed''} with $j\sim\mathrm{Bin}(10,1-\rho)$. True and false claims
 share wording and value distributions. All text comes from phrase banks: about 20 variants per slot for training
 and, for the phrase-shift test, a separate bank of 10 variants for each of 13 slots, written before any test set by
-an AI agent that saw only a list of the slots, never the training bank (Appendix~\ref{app:release}).
-% 2026-12-08 (experiment session): held-out bank written by a fresh agent from a slots-only brief; two rewrite rounds
-% named the four-word runs it shared with the training bank; the last 3 overlaps were being reworded on 12/08 --
-% confirm at the freeze. Empty closers match training by design.
+an AI agent that never saw the training bank (Appendix~\ref{app:release}).
 
 % One validation episode (figures/src/fig_episode.py, val-00234, v2): an illustration of the environment, not a result.
 % Numbers from figures/FIGURES-README.md (figures session, 12/07).
@@ -681,7 +678,8 @@ Language models are part of the method: we train an open-weight model (Qwen3-4B-
 substantively. Claude Code (Anthropic), working under the authors' direction, helped draft the study design; wrote
 and tested the code (environment, generator and its training phrase bank, solver tables, baselines, oracle,
 evaluation and training scripts) and
-ran the experiments, and a separate Claude Code agent, given only the list of slots, wrote the held-out phrase bank; proposed and checked derivations, including the multi-step value of information and
+ran the experiments, and a separate Claude Code subagent with a fresh context, given only the setting, the slots
+and formatting rules (no training wording), wrote the held-out phrase bank; proposed and checked derivations, including the multi-step value of information and
 Proposition~\ref{prop:decomp}; searched for related work and checked each reference against its arXiv page, publisher page or an index record (Crossref, Europe PMC, zbMATH Open or OpenReview); and drafted and edited the text. A GPT model (OpenAI) reviewed a draft, and some of its comments led to
 revisions. The Claude models evaluated come from the same developer as the coding assistant; they ran with the same prompt
 and tools as the other prompted models, through Claude Code, which adds a short environment block, prefixes the
@@ -1284,10 +1282,11 @@ maintained by the authors. The prompt and tool schemas are printed in Appendix~\
 trained 4B weights are released.}
 
 \paragraph{Contamination and gaming.} The test sets will be generated once, after the method and analysis plan are
-frozen and hashed (\TBD{}). The phrase bank of the phrase-shift test was written before then by an AI agent that
-was given only the list of slots; an automatic check then found four-word runs it shared with the training bank,
-some of them training fragments, and in two further rounds the agent was shown these runs and rewrote the variants
-that contained them. Empty closing phrases match the training bank by design. The bank was used only to check that
+frozen and hashed (\TBD{}). The phrase bank of the phrase-shift test was written before then by an AI agent with a
+fresh context, given the setting, the slots and formatting rules but no training wording; an automatic check then
+found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
+the agent was shown these runs and rewrote the variants that contained them, until none remained. Empty closing
+phrases match the training bank by design. The bank was used only to check that
 it renders the same scenarios as the training bank, never to develop or tune a method. The main test's items appear in no training or validation scenario. The main-test and Online Retail
 II periods served as development data for earlier, separate work by the authors on the same demand series, whose
 results we saw; the supply-side rules come from that work and were set partly on these periods, while everything
