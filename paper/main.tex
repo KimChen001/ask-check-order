@@ -865,7 +865,11 @@ user, project or memory instruction files), the working folder, new for each epi
 context therefore held our prompt, the scenario's message and a short block of environment information that the
 harness adds (platform, date, working-folder path and account details), and no project file, note or earlier episode. In Claude Code,
 several tool calls in one reply may all run, until the episode ends, and each call that runs counts toward the limit
-of eight; we report each model's share of replies that held more than one.
+of eight; we report each model's share of replies that held more than one. Every episode record stores the Claude
+Code version: 2.1.296 in the validation runs and 2.1.339 when the test runs began, with the same model identifiers,
+settings and isolation.
+% 2026-12-08 12:22 (experiment session): Opus 5.5 and Sonnet 5.5 T1 runs started on 2.1.339; not a plan deviation
+% (the plan does not fix the CLI version). Update the sentence if the version changes during the test runs.
 
 \section{Rule Baselines and the Oracle}
 \label{app:rules}
