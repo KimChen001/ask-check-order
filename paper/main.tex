@@ -1105,7 +1105,10 @@ first, while money remains; it does not re-optimize. \TBD{: sensitivity of the r
 products from the authors' earlier work. Protection periods lie between June 12, 2010 and June 10, 2011, each with
 the 90 days before its decision day as history, and nothing after June 10, 2011 is read. A product's unit cost is its
 median sale-line price over those 90 days, in pounds sterling. Realized demand nets out only cancellations dated by
-June 10, 2011, so a sale cancelled later still counts as demand.
+June 10, 2011, so a sale cancelled later still counts as demand. Its tables take longer to solve in the tail: a
+median of 0.5 seconds per scenario, but 45 minutes for one with six items, a 28-day lead time and minimum orders of a
+week, with the same exact solver.
+% 2026-12-08 (experiment session): all five test sets generated and verified; T4 decision dates 2010-06-13..2011-05-23.
 % 2026-12-08 (experiment session): ia_ucipool reads the harness's training-window cache only (u_194..u_557).
 
 \begin{table}[h]
