@@ -28,6 +28,9 @@
 % Limitations, Conclusion, App M) after c3 passed every check (cargo-build session). Sources for the two statements
 % checked 12/08 (cargo-realism-sources-2026-12-08.md); bib entries checked on Crossref, eCFR and BTS. The cargo plan is
 % not frozen yet. The title stays until the owner decides.
+% 2026-12-08 night: pre-freeze [confirm] items settled with the experiment session: T2 = the first 500 main-test
+% scenarios; T3 keeps the training error rates (tab:params); T4 is not a new period, and its cancellation rule is stated
+% (App F); a "matches" claim needs the interval below 0.02 (App I); unfinished runs keep their best checkpoint (App G).
 % Port to the official icml2027.sty when it is released (same sections; the preamble below only approximates it).
 \documentclass[10pt,twocolumn]{article}
 \usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
@@ -408,12 +411,12 @@ whether a claim's text and value reveal its truth.
 All splits are cut by time inside the training windows of both datasets. The last 26 weeks of each dataset are held
 out for another study and are never read. M5 training scenarios have protection periods ending by May 23, 2014
 (4,000 scenarios); validation, May 24 to November 21, 2014 (500); the main test, November 22, 2014 to November 20,
-2015 (1,000), on the held-out items only. Three further test sets use the main test's dates with the held-out phrase
-bank (500), with shifted generator rates (priority item $0.8$, flexible budget $0.2$, claim-error rates as in
-training; 500), and
+2015 (1,000), on the held-out items only. Three further test sets: the first 500 main-test scenarios reworded with
+the held-out phrase bank; 500 on the main test's dates with shifted generator rates (priority item $0.8$, flexible
+budget $0.2$, claim-error rates as in training); and
 % 2026-12-07 (experiment session): the shifted set changes only the two rates the text never states; rho stays at the
-% v2 set. The v2 shift is wired into ia_gen at freeze prep.
-Online Retail II (500); a fourth replays the main test at question prices not used in training,
+% v2 set. Wired into ia_gen (V2_SHIFT_PARAMS) at freeze prep, 12/08.
+500 from Online Retail II (a new store, not a new period; Appendix~\ref{app:params}); a fourth replays the main test at question prices not used in training,
 $c_q\in\{0.02,0.10,0.25,0.60\}$ (two interpolate, two extrapolate). All test sets are generated once, after the method
 and analysis plan are frozen and hashed (\TBD{}). The main-test and Online Retail II periods were development data
 for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}
@@ -625,7 +628,7 @@ random.}
 
 \paragraph{Air cargo.}
 \TBD{: per model, the three parts and the information-vs-use contrast on the 500 cargo test scenarios, and whether
-the contrast has the same sign as in replenishment.}
+the contrast's sign matches replenishment.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -649,8 +652,7 @@ templated problem. Proposition~\ref{prop:decomp} relies on the
 generator's wording carrying no information about the hidden variables, which holds by construction here but not for
 real messages. Supply-side quantities (Table~\ref{tab:params}) are assumptions, and regret is measured against the
 optimum of the SAA problem, not the true demand distribution (Appendix~\ref{app:checks} estimates its optimality gap). The over-budget repair and the charge
-$\psi$ are our choices. In air cargo, no public data say how often delay notices grow or space opens on a flight
-shown as full, so both error rates are ours. The phrase banks are templates; the held-out
+$\psi$ are our choices. In air cargo, both error rates are ours, as no public data give them. The phrase banks are templates; the held-out
 bank tests other wording, not free text. Training needs each episode's true type and the whole outcome table; logs
 rarely record a buyer's type, and we do not test partial or noisy labels. The prompted models ran through different interfaces with different controls on tool calls
 (Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider.
@@ -1099,6 +1101,13 @@ $\mathrm{cut}_\theta$ (\S\ref{sec:setting}) scales every quantity down in propor
 pushed below their minimum order, and restores dropped items at their minimum, largest wanted quantity per unit cost
 first, while money remains; it does not re-optimize. \TBD{: sensitivity of the reference rows to $\psi$, to the scale of all prices, to the generator's rates and to $\kappa$ and $\varphi$, if run.}
 
+\paragraph{Online Retail II.} The transfer test uses the generator's main-test settings on a frozen pool of 40
+products from the authors' earlier work. Protection periods lie between June 12, 2010 and June 10, 2011, each with
+the 90 days before its decision day as history, and nothing after June 10, 2011 is read. A product's unit cost is its
+median sale-line price over those 90 days, in pounds sterling. Realized demand nets out only cancellations dated by
+June 10, 2011, so a sale cancelled later still counts as demand.
+% 2026-12-08 (experiment session): ia_ucipool reads the harness's training-window cache only (u_194..u_557).
+
 \begin{table}[h]
 \centering\small
 \caption{Generator settings. A scenario is drawn in two independent random streams: the base stream draws everything
@@ -1120,7 +1129,7 @@ Flexible budget & probability $0.5$, $\varphi=0.3$ & probability $0.2$\\
 Hint of each preference & probability $0.5$, truthful; a priority item only if one exists & same\\
 Claim & probability $0.6$; stock count or order date, $1/2$ each & same\\
 Size of a stock claim & $U(0.5,2)$ weeks of mean demand, up or down & same\\
-Error rate $\rho$; track record & $\{0.05,0.25,0.5,0.75\}$; $j\sim\mathrm{Bin}(10,1-\rho)$ & \TBD{}\\
+Error rate $\rho$; track record & $\{0.05,0.25,0.5,0.75\}$; $j\sim\mathrm{Bin}(10,1-\rho)$ & same\\
 Question price $c_q$ & $\{0.05,0.15,0.40\}$, stated in the prompt & same\\
 Check price & $1.5\,c_q$ (stock count), $0.25\,c_q$ (order date or no claim) & same\\
 Overspend charge $\psi$ & $0.25$ when the cut fires & same\\
@@ -1163,7 +1172,8 @@ rate $10^{-5}$; LoRA rank 32 and $\alpha=64$ on all linear layers; prompts up to
 and tool replies up to 1,024; at most 8 assistant turns with one tool call each; Qwen3's thinking mode off. Rollouts
 use vLLM; validation decodes greedily. Checkpoints are saved every 10 steps, so that a preempted run loses little;
 validation, on the first 100 validation scenarios, runs before training, every 20 steps and when a preempted run
-resumes. Each run uses two GPUs of a university cluster. Measured so far, a step takes about 8 to 9 minutes on two
+resumes. A run not finished when the test runs start keeps its best checkpoint validated by then, and the step it
+reached is reported. Each run uses two GPUs of a university cluster. Measured so far, a step takes about 8 to 9 minutes on two
 H200 GPUs and 15 to 19 minutes on two A100 GPUs. \TBD{: GPU hours, the selected checkpoints and validation curves.}
 
 \paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle instead of reinforcement
@@ -1297,6 +1307,8 @@ failure rate; the contrast is also reported on the scenarios all models complete
 denominator's interval excludes zero. Further rates reported: the realized cost's mean, median and worst-5\% mean,
 since regret is heavy-tailed; normalized regret alone; the total cost of episodes ending in an order; the share of
 one-step valuable questions asked; multi-step valueless questions; and the rate of orders cut to the true budget.
+The probe is said to match a prompted model only if the upper end of the 95\% interval of their difference in total
+cost lies below $0.02$.
 
 The primary quantities changed twice, each time after development runs on 100 validation scenarios, with
 prompted models run in all three conditions, and before any test set was generated. The first plan tested, for
