@@ -31,6 +31,8 @@
 % 2026-12-08 night: pre-freeze [confirm] items settled with the experiment session: T2 = the first 500 main-test
 % scenarios; T3 keeps the training error rates (tab:params); T4 is not a new period, and its cancellation rule is stated
 % (App F); a "matches" claim needs the interval below 0.02 (App I); unfinished runs keep their best checkpoint (App G).
+% 2026-12-08 02:22 EST: plan and code frozen by the experiment session; hashes in App I recomputed by the writing
+% session from freeze-2026-12-08/ (record: freeze-record-2026-12-08.json). Checkpoint hashes still to come.
 % Port to the official icml2027.sty when it is released (same sections; the preamble below only approximates it).
 \documentclass[10pt,twocolumn]{article}
 \usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
@@ -415,7 +417,7 @@ budget $0.2$, claim-error rates as in training); and
 % v2 set. Wired into ia_gen (V2_SHIFT_PARAMS) at freeze prep, 12/08.
 500 from Online Retail II (a new store, not a new period; Appendix~\ref{app:params}); a fourth replays the main test at question prices not used in training,
 $c_q\in\{0.02,0.10,0.25,0.60\}$ (two interpolate, two extrapolate). All test sets are generated once, after the method
-and analysis plan are frozen and hashed (\TBD{}). The main-test and Online Retail II periods were development data
+and analysis plan were frozen and hashed (Appendix~\ref{app:release}). The main-test and Online Retail II periods were development data
 for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}
 says what was set on them). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
 items, dates and scenarios, not future demand. Validation scenarios served development, checkpoint selection and the
@@ -1281,8 +1283,18 @@ anonymous supplementary material; afterwards it will be kept in a public reposit
 maintained by the authors. The prompt and tool schemas are printed in Appendix~\ref{app:prompt}. \TBD{: whether the
 trained 4B weights are released.}
 
-\paragraph{Contamination and gaming.} The test sets will be generated once, after the method and analysis plan are
-frozen and hashed (\TBD{}). The phrase bank of the phrase-shift test was written before then by an AI agent with a
+\paragraph{Contamination and gaming.} The analysis plan and the code were frozen on December 8, 2026, before any
+test set was generated. The code archive is deterministic and holds the code, the held-out phrase bank and the
+configurations. SHA-256 hashes:
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{}}
+analysis plan & \texttt{52da6b843b2f1d36096971ade101388478dec2c646bc05a4b9dd667b4b9c572e}\\
+code archive & \texttt{15344acf0d774edca9cc70fd3c7c05406436d986d65a3adb0ab524fe6a999da4}\\
+held-out phrase bank & \texttt{137e50263f754a98c806e995aa9e9e7d6521b00b18e4b76093e89aed10c1dfd6}\\
+\end{tabular}
+\end{center}
+After hashing, the only change to the code was the switch that unlocks the test splits. The selected checkpoints are
+hashed before any test run of the trained agent (\TBD{: checkpoint hashes}). The phrase bank of the phrase-shift test was written before then by an AI agent with a
 fresh context, given the setting, the slots and formatting rules but no training wording; an automatic check then
 found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
 the agent was shown these runs and rewrote the variants that contained them, until none remained. Empty closing
