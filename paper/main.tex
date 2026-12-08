@@ -20,6 +20,10 @@
 % 2026-12-06: the owner chose the three-part split (probability, consequence and use parts; Holm over 20 tests) as the
 % primary estimand; the application paragraph is folded into the introduction; Related Work is shortened and the
 % moved work is in the last appendix (app:related).
+% 2026-12-08: owner approved the pre-freeze plan ("Start as recommended"): V_s ex ante (App K), 20 primary tests plus
+% a claim rule for the frontier models as a group, the pigeonhole bootstrap as a sensitivity analysis (App I). Writing:
+% "What the split is for" (page 2), the text-prior oracle as the answer to the by-design critique, per-decision losses
+% as Figure 3(b), the closest-work table (tab:related), and further references moved to App B (tab:more).
 % Port to the official icml2027.sty when it is released (same sections; the preamble below only approximates it).
 \documentclass[10pt,twocolumn]{article}
 \usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
@@ -147,16 +151,21 @@ text-condition gap to the oracle then splits into a \emph{probability part}, wha
 for the model; and a \emph{use
 part}, the gap left when it has everything the oracle uses and must still decide what to buy, when to stop and
 which basis to order on. \emph{Information} is thus what the oracle uses that the agent's tools do not return, and
-\emph{use} is everything else. Neither the rates nor the table can be derived from the prompt, so a large information
-share would say what a solver-backed assistant must be given, calibrated rates and a what-if tool, more than how
-well models judge; claims about judgment rest on the use part and its split by decision. How the first two parts
-divide depends on the order in which information is added; how information divides from use does not, and our
-headline test asks whether the probabilities and the table together remove more than half of a model's
-text-condition gap (\S\ref{sec:setup}). No reader
-of the text can know our generator's rates, so the probability part is read next to an exact planner that knows
-only what the text states.
+\emph{use} is everything else. How the first two parts divide depends on the order in which information is added;
+how information divides from use does not, and our headline test asks whether the probabilities and the table
+together remove more than half of a model's text-condition gap (\S\ref{sec:setup}).
 
-\paragraph{What else we measure.}
+\paragraph{What the split is for.}
+Each part points to a different remedy for an assistant built around a solver. A large probability part calls for
+calibrated rates, such as how often a buyer's corrections hold, estimated from the firm's own records; a large
+consequence part calls for a what-if tool that reports an order's cost under every possible truth, not only under
+the one assumed; a large use part calls for a better model, since more information no longer helps. The text
+condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact
+planner that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
+oracle is what the missing rates cost perfect reasoning, and each model's probability part is read against it.
+Claims about how well models judge rest on the use part and its split by decision.
+
+\paragraph{Where the loss arises.}
 The oracle's policy is a schedule, which fact to buy first and when to stop, so each decision is scored against the
 best next step. An agent's expected excess cost over the oracle splits exactly into needless or mistimed questions
 and checks, orders placed too early, and wrong bases, including false claims adopted and true claims rejected
@@ -171,8 +180,8 @@ carries nothing beyond what it states. The task is small by design: three unknow
 the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question;
 parse-then-solve shows what reading the text costs. The task leaves room to gain: on the training scenarios, in
 units of the optimal order's expected cost, ordering at once on the basis best in expectation costs $0.156$ on
-average, the oracle $0.093$, and the No-ask rule, which takes the message at face value, $0.349$
-(Appendix~\ref{app:rules}).
+average, the oracle $0.093$, the text-prior oracle \TBD{}, and the No-ask rule, which takes the message at face
+value, $0.349$ (Appendix~\ref{app:rules}).
 
 \paragraph{Contributions.}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -185,23 +194,46 @@ average, the oracle $0.093$, and the No-ask rule, which takes the message at fac
 \item The primary measurement: three information conditions that split each prompted model's gap to the oracle
   into probability, consequence and use parts, with a pre-registered test of information against use
   (\S\ref{sec:setup}).
-\item An evaluation of five prompted models, rule baselines and parse-then-solve, with per-decision diagnostics; a
-  4B reinforcement-learning probe is secondary
-  (\S\ref{sec:setup}); \TBD{} (\S\ref{sec:results}).
+\item An evaluation of five prompted models against rule baselines and parse-then-solve, with each model's excess
+  cost split exactly by decision: needless or mistimed questions and checks, early orders, and false claims adopted
+  or true ones rejected; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}); \TBD{}
+  (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related Work}
 \label{sec:related}
 
+% Table cells checked 12/08 against the arXiv abstracts and HTML of 2610.34107, 2610.32181 (payoff table and check
+% costs stated in the scenario, Sec. 3.1 and App. C.1), 2605.13909 (App. D-E: DP reference; posterior, then revealed
+% type) and 2611.13015 (solvers label facts; all facts given up front), and the 12/06 survey.
+\begin{table}[t]
+\centering\footnotesize
+\caption{The closest benchmarks. \emph{Optimum}: choices are scored against a Bayes-optimal policy. \emph{Losses}:
+stated in the prompt, or computed by a solver. \emph{False claim}: the requester's own statement may be false.
+\emph{Added}: information given in further conditions on the same scenarios.}
+\label{tab:related}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccl}
+\toprule
+ & Optimum & Losses & False claim & Added\\
+\midrule
+\citet{chu2026reliance} & yes & stated & no & posterior\\
+DIVA \citep{lee2026diva} & yes & stated & no & --\\
+TERMS-Bench & yes & stated & no & posterior; type\\
+Ask2Decide & no & solver & no & all facts\\
+Ours & yes & solver & yes & posterior; table\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Scoring information seeking.}
-In \citet{chu2026reliance}, a model decides whether to rely on, verify at a price, or assist a partner whose
-reliability is latent, against a finite-horizon Bayes-optimal reference; models buy tests with zero expected value of
-information, and stating the exact posterior fixes some errors and introduces others. Their prompts state the costs
-and rules, from which the posterior follows; our text condition withholds the generator's rates and is still scored
-exactly, and our losses come from a solver, not from stated costs. \citet{lee2026diva} score the checks of 20
-open-weight models (0.6B to 72B) against an exact dynamic-programming optimum; their sources are records and
-documents, ours the buyer's own statement. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
+Table~\ref{tab:related} compares the closest work. In \citet{chu2026reliance}, a model relies on, verifies at a
+price, or assists a partner whose reliability is latent; models buy tests with zero expected value of information,
+and stating the exact posterior fixes some errors and introduces others. Their prompts state the costs and rules,
+from which the posterior follows; our text condition withholds the generator's rates and is still scored exactly.
+\citet{lee2026diva} score the checks of 20 open-weight models (0.6B to 72B) on records and filings against an exact
+dynamic-programming optimum. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
 regret \citep{savage1951} a solver computes, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
 reduction in recommendation regret. REVOIR \citep{nguyenhien2026revoir} asks by value-of-information reasoning at
 inference time, which our oracle carries out in full. OR-Clarify \citep{ge2026orclarify} benchmarks asking before an
@@ -209,10 +241,9 @@ optimization model is formulated; here a question is scored by its effect on the
 
 \paragraph{Splitting the gap by adding information.}
 TERMS-Bench \citep{zhang2026terms} splits a negotiating model's gap to a Bayes-optimal dynamic-programming reference
-into three additive terms by giving it first the exact posterior over the counterpart's type and then the type
-itself. We split each prompted model's text-condition gap the same way (\S\ref{sec:setup}), except that our second
-step adds the solver's outcome table; theirs reveals the truth, as the full-information condition of HiL-Bench
-\citep{trinh2026hilbench} does. \citet{sun2026diagnosing} split decision loss into a component from inaccurate probabilities and one from optimizing poorly given them, with all evidence given up front. Calibrate-Then-Act
+into three terms by giving it first the exact posterior over the counterpart's type and then the type itself. Our
+second step instead adds the solver's outcome table and keeps the truth hidden, which theirs and the full-information
+condition of HiL-Bench \citep{trinh2026hilbench} reveal. \citet{sun2026diagnosing} split decision loss into a component from inaccurate probabilities and one from optimizing poorly given them, with all evidence given up front. Calibrate-Then-Act
 \citep{ding2026calibrate} gives an agent a prior over the hidden state, which raises how often its choices match the
 optimal policy; it is a precedent for our probabilities condition.
 
@@ -242,7 +273,7 @@ computed here.
 \paragraph{Solvers and inventory decisions.}
 SAILOR \citep{sadeghi2026sailor} recovers an optimization model's missing parameters interactively; in its main
 configuration a solver-derived score ranks them, one of whose four terms is how far perturbing a parameter moves the
-objective. Two of our rule baselines (\S\ref{sec:setup}) adapt that term and Ask2Decide's labels.
+objective. Two of our rule baselines (Appendix~\ref{app:rules}) adapt that term and Ask2Decide's labels.
 \citet{drossman2026conversation} evaluate optimization agents with simulated stakeholders. \citet{zhai2026dfrl}
 post-train a language model to predict an optimization model's parameters from text, with negative decision regret
 as a reinforcement-learning reward, including for inventory planning; our agent obtains the parameters over several
@@ -394,18 +425,13 @@ choice of estimand; apart from Figure~\ref{fig:episode}, their numbers stay out 
 \paragraph{Methods.}
 They fall into three groups (Table~\ref{tab:info}).
 \emph{Rule baselines} read the opening message in structured form, which favors them. \emph{No-ask} fills hints
-where given, adopts the claim, assumes a fixed budget and no priority item, and orders; \emph{Ask-all} asks and
-checks everything. Two \emph{simple rules} are fitted on training scenarios for each question price: the best
-\emph{fixed rule} (which unknowns to ask, whether to check, and the defaults for the rest) and a
-\emph{track-record rule}, which also adopts, checks or rejects the claim by its track record $j$ and so can express
-the two-threshold rule of Appendix~\ref{app:rules}. \emph{Solver impact} (after the objective-swing term of SAILOR's
-importance score) asks about the unknown whose possible values move the optimal cost most, while that swing exceeds
-a threshold tuned on training scenarios; \emph{Minimax regret} (after Ask2Decide) asks about the unknown with the
-largest minimax regret while it exceeds the question's price.
+where given, adopts the claim, assumes a fixed budget and no priority item, and orders. Two \emph{simple rules} are
+fitted on training scenarios for each question price: the best \emph{fixed rule} (which unknowns to ask, whether to
+check, and the defaults for the rest) and a \emph{track-record rule}, which also adopts, checks or rejects the claim
+by its track record $j$ and so can express the two-threshold rule of Appendix~\ref{app:rules}.
 \emph{Oracles.} The \emph{oracle} knows the generator's probabilities and solves the ask--check--order problem by
 backward induction over at most 72 knowledge states; it is optimal among policies that order on a basis. The
-\emph{no-question oracle} orders at once on the basis best in expectation. Only their \emph{hedged} versions may
-order off a basis, on the posterior mixture of the truths (Appendix~\ref{app:rules}). The \emph{text-prior oracle}
+\emph{no-question oracle} orders at once on the basis best in expectation. The \emph{text-prior oracle}
 runs the same backward induction on what the text states: stated facts are used as given, the stated track record
 is treated as data under a uniform prior on the buyer's accuracy, and each unknown without a hint is uniform. It is
 scored under the true generator and shows what the probabilities the text leaves out cost an exact planner. In \emph{parse-then-solve}, the untrained Qwen3-4B only
@@ -418,9 +444,9 @@ that the oracle uses, the truth staying hidden. A preview shows a basis's order,
 expected holding and shortage cost if that basis is true; it says nothing about the order's cost under any other
 truth or about the hidden type. The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
-within a model, where the interface cancels, and rankings across models are descriptive. Each prompted model also
-runs without the ask and check tools, and one-shot models write order quantities with no tools (\TBD{}); both are
-reported in the appendix.
+within a model, where the interface cancels, and rankings across models are descriptive. Further references are
+in Appendix~\ref{app:rules}: Ask-all, two rules that ask by solver-computed scores (after SAILOR and Ask2Decide),
+oracles that may hedge across truths, prompted models without the ask and check tools, and one-shot models.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -428,22 +454,19 @@ reported in the appendix.
 the track record $j$. \emph{Table}: the cost of every basis under every true
 type. \emph{Previews}: order, spend and cost of one basis if that basis were true, at most three.
 \emph{Fitted}: rule chosen on training scenarios; \emph{estimated}: probabilities counted on them; \emph{assumed}:
-uniform priors updated by what the text states.}
+uniform priors updated by what the text states. Appendix~\ref{app:rules} lists further references.}
 \label{tab:info}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llll}
 \toprule
 Method & Message & Solver outcomes & Probabilities\\
 \midrule
-No-ask, Ask-all & structured & none & no\\
+No-ask & structured & none & no\\
 Simple rules & structured & none & fitted\\
-Solver impact & structured & table & no\\
-Minimax regret & structured & table & no\\
-Oracle (all versions) & structured & table & yes\\
+Oracle, no-question oracle & structured & table & yes\\
 Text-prior oracle & structured & table & assumed\\
 Parse-then-solve & text, parsed & table & estimated\\
 \midrule
-One-shot models & text & none & no\\
 Prompted models: text & text & $\le3$ previews & no\\
 \quad probabilities & text & $\le3$ previews & posterior\\
 \quad full table & text & table & posterior\\
@@ -475,37 +498,26 @@ opening message.
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
-episode}. Each decision is charged what it loses against the best next step, and the charges add up, in
-expectation, to the agent's excess cost. Let $V^*(K)$ be the optimal expected reward
-from knowledge state $K$ over everything the agent can do (Appendix~\ref{app:proofs}), $Q^*(K,a)$ the expected reward
-of taking action $a$ in $K$ and continuing optimally, and $S(K)$ that of ordering at once on the best basis. Number an episode's decisions
-$t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, a final decision to end the
-episode. Let $K_t$ be what the agent knows before decision $t$. The loss of decision $t$ is
-$\Delta_t=V^*(K_t)-Q^*(K_t,a_t)\ge0$; a preview, free and uninformative about the buyer, has loss zero.
+episode}. Each decision $t$, a tool call or the final order, is charged its loss $\Delta_t\ge0$: the oracle's
+expected reward from the best next step minus that from the step taken, both followed by optimal play, given what
+the agent knew (Appendix~\ref{app:proofs}). A preview, free and uninformative about the buyer, has loss zero.
 
 \begin{proposition}\label{prop:decomp}
 Suppose that the wording of the opening message and of the answers is drawn independently of the hidden variables
 given what it states. Then for every policy $\pi$ that acts through the tools, however it reads the text,
-\begin{equation*}
-\E[C_\pi]-\E[C^*]=\E\Big[\textstyle\sum_{t=0}^{T}\Delta_t\Big]\ge0,
-\end{equation*}
-where $C_\pi$ and $C^*$ are the total costs of $\pi$ and of the oracle.
+$\E[C_\pi]-\E[C^*]=\E\big[\sum_{t=0}^{T}\Delta_t\big]\ge0$, where $C_\pi$ and $C^*$ are the total costs of $\pi$
+and of the oracle.
 \end{proposition}
 
 The identity is the performance-difference lemma \citep{kakade2002approximately}, with the knowledge state as the
-state; the condition makes it a sufficient statistic for the hidden variables, so a policy that reads the text gains
-nothing over one that sees the structured fields. We use it as a diagnostic, not as a new result. The generator
-meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. The loss of the final
-order splits into $V^*(K_T)-S(K_T)$, ordering while a question or check was still worth its cost, and
-$S(K_T)-Q^*(K_T,a_T)$, a wrong basis given what was known, including a claim adopted or rejected against the
-evidence. An agent's expected excess cost thus splits exactly into four components: questions and checks the
-oracle would not make in that state, orders placed too early, wrong bases, and failures. Each decision's loss is
-fixed by the oracle's values; splitting the final order's loss at $S(K_T)$ is our convention. In a
-single episode the sum of
-losses differs from the excess cost by zero-mean noise from the answers. Replacing each episode's regret by its
-expectation given what the agent knew when it ordered, a Rao--Blackwellization, keeps the mean
-total cost without raising its variance (Corollary~\ref{cor:rb}); it is the primary
-metric, as a few high-regret episodes can dominate the realized cost.
+state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as a diagnostic, not as a new result. The generator
+meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. We split the
+final order's loss into ordering while a question or check was still worth its cost and a wrong basis given what was
+known, including a claim adopted or rejected against the evidence; splitting it there is our convention. An agent's
+expected excess cost thus splits exactly into four components: questions and checks the oracle would not make in
+that state, orders placed too early, wrong bases, and failures. Replacing each episode's regret by its expectation
+given what the agent knew when it ordered keeps the mean total cost without raising its variance
+(Corollary~\ref{cor:rb}); it is the primary metric, as a few high-regret episodes can dominate the realized cost.
 
 \paragraph{Statistics.}
 All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
@@ -519,7 +531,8 @@ of its text-condition gap; unlike the first two parts, it does not depend on the
 added. The test checks on held-out data a pattern seen on validation (Appendix~\ref{app:release}). Each quantity is tested against zero by a two-sided paired
 $z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
 unadjusted. At the strictest level, 1,000 scenarios give 80\% power against $0.12\sigma$, where $\sigma$ is the
-quantity's paired standard deviation (Appendix~\ref{app:release}). Each part's share of the gap is descriptive.
+quantity's paired standard deviation (Appendix~\ref{app:release}). Each part's share of the gap is descriptive. A
+statement about the frontier models as a group requires all three of their contrasts to reject with the same sign.
 \emph{Reading rules}, fixed before testing: (i) the probability and consequence parts hold for this order of adding
 information only; (ii) the consequence part is the value of an ideal what-if tool, computation included; (iii) with a
 large use part, the first two parts also reflect how the model uses information; (iv) the probability part prices
@@ -542,7 +555,8 @@ generated (Appendix~\ref{app:release}).
 \centering\footnotesize
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed: no-question oracle 0\%, oracle 100\%. T/P/F: text, probabilities,
 full table; T$-$P, P$-$F and F$-$Oracle in total cost are each prompted model's probability, consequence and
-use parts (Figure~\ref{fig:parts}). Values are placeholders (?) until the frozen test run.}
+use parts (Figure~\ref{fig:parts}). Further references are in Table~\ref{tab:more}. Values are placeholders (?)
+until the frozen test run.}
 \label{tab:main}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
@@ -551,13 +565,9 @@ Method & Total cost & Gap closed & Asks & Checks\\
 \midrule
 No-ask (rule) & \q & \q & 0 & 0\\
 Fixed rule / Track-record rule & \q & \q & \q & \q\\
-Ask-all & \q & \q & \q & \q\\
-Solver impact & \q & \q & \q & \q\\
-Minimax regret & \q & \q & \q & \q\\
 No-question oracle & \q & 0\% & 0 & 0\\
 Oracle & \q & 100\% & \q & \q\\
 Text-prior oracle & \q & \q & \q & \q\\
-Hedged: no questions / oracle & \q{} / \q & \q{} / \q & 0 / \q & 0 / \q\\
 Parse-then-solve & \q & \q & \q & \q\\
 \midrule
 Qwen3-4B, prompted: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
@@ -576,10 +586,14 @@ Frontier model C: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}
 % questions-against-regret figure, which moves to the appendix with the results by question cost.
 \begin{figure}[t]
 \centering
-\fbox{\parbox[c][0.15\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
-One horizontal bar per prompted model: its text-condition gap to the oracle, cut into the probability, consequence
-and use parts, with 95\% intervals; the text-prior oracle's probability part is marked. \TBD{}}}
-\caption{Where each prompted model's gap to the oracle comes from; a placeholder until testing.}
+\fbox{\parbox[c][0.13\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
+(a) One horizontal bar per prompted model: its text-condition gap to the oracle, cut into the probability,
+consequence and use parts, with 95\% intervals; the text-prior oracle's probability part is marked. \TBD{}}}\\[2pt]
+\fbox{\parbox[c][0.13\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
+(b) The same gap cut by decision (Proposition~\ref{prop:decomp}): needless or mistimed questions and checks, early
+orders, false claims adopted, true claims rejected, other wrong bases, failures. \TBD{}}}
+\caption{Where each prompted model's gap to the oracle comes from: (a) across conditions, (b) by decision in the
+text condition. A placeholder until testing.}
 \label{fig:parts}
 \end{figure}
 
@@ -589,8 +603,8 @@ its three parts with their shares, the probability part next to the text-prior o
 Proposition~\ref{prop:decomp} where its test rejects; each method's gap closed from both anchors; how far
 parse-then-solve falls short and how much of that is parsing; the probe's comparisons.}
 
-\paragraph{Per-decision losses.}
-\TBD{: per method and condition, rates under Metrics and the loss decomposition
+\paragraph{Where the loss arises.}
+Figure~\ref{fig:parts}(b). \TBD{: per method and condition, rates under Metrics and the loss decomposition
 (Proposition~\ref{prop:decomp}).}
 
 \paragraph{Adopt, check or reject.}
@@ -862,6 +876,34 @@ assume it flexible; check, adopt or reject the claim), and the track-record rule
 modes for each question price and claim type and one claim action for each track record $j\in\{0,\dots,10\}$. Both
 are chosen by exact expected cost on the 4,000 training scenarios, and all rules use hints where given.
 
+\paragraph{Further references.}
+Table~\ref{tab:more} reports references that the main text leaves out. \emph{Ask-all} asks about and checks every
+unknown, then orders on what it learned. \emph{Solver impact} and \emph{Minimax regret} (above) ask by
+solver-computed scores and use no probabilities. The \emph{hedged} oracles may also order off a basis, on the posterior mixture
+of the truths (below). Each prompted model also runs in the text condition without the ask and check tools, and
+one-shot models write order quantities with no tools (\TBD{}).
+
+\begin{table}[h]
+\centering\small
+\caption{Further references on the main test (M5, 1,000 scenarios); total cost and gap closed as in
+Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. Values are placeholders (?)
+until the frozen test run.}
+\label{tab:more}
+\begin{tabular}{llllcccc}
+\toprule
+Method & Message & Solver outcomes & Probabilities & Total cost & Gap closed & Asks & Checks\\
+\midrule
+Ask-all & structured & none & no & \q & \q & \q & \q\\
+Solver impact & structured & table & no & \q & \q & \q & \q\\
+Minimax regret & structured & table & no & \q & \q & \q & \q\\
+Hedged no-question oracle & structured & table & yes & \q & \q & 0 & 0\\
+Hedged oracle & structured & table & yes & \q & \q & \q & \q\\
+Prompted models, no ask or check & text & $\le3$ previews & no & \q & \q & 0 & 0\\
+One-shot models & text & none & no & \q & \q & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{The oracle.}
 Given the opening message the three unknowns are independent, and their posteriors follow from the generator's rules.
 A hinted priority item or budget level is known. Otherwise the priority item is none with probability
@@ -902,7 +944,7 @@ the cost rises. We report these quantities by question cost and place each metho
 relative to orders on a basis: an order that hedges across the possible truths, as orders set on a probability
 distribution over the inventory do \citep{dehoratius2008retail}, is outside the action set, so the EVPI here is the
 value of perfect information to a decision maker who must commit to one basis. The hedged references in
-Table~\ref{tab:main} measure what this restriction costs. At every knowledge state they may also place one of two
+Table~\ref{tab:more} measure what this restriction costs. At every knowledge state they may also place one of two
 SAA orders on the posterior mixture of the possible truths, each type's samples weighted by its posterior
 probability divided by its optimal cost, so that before any cut the objective is the expected normalized regret: one
 solved within the snapshot's spend $B_0$, one assuming a fixed budget. Every candidate is scored as the environment
@@ -932,7 +974,9 @@ defaults lose a further $0.193$.
 \begin{table}[h]
 \centering
 \caption{Expected total cost of the oracle restricted in turn, and of the No-ask rule, on the 4,000 training
-scenarios, by question price. Columns hold different scenarios, so the EVPI differs slightly across them.}
+scenarios, by question price, and of the text-prior oracle, which knows only what the text states. Columns hold
+different scenarios, so the EVPI differs slightly across them.}
+% Text-prior oracle row: needs the training tables (ORCD); the experiment session computes it at freeze prep (12/07).
 \label{tab:ladder}
 \begin{tabular}{lcccc}
 \toprule
@@ -942,6 +986,7 @@ No-question oracle (EVPI) & 0.156 & 0.162 & 0.155 & 0.151\\
 Oracle, asking only & 0.134 & 0.111 & 0.139 & 0.150\\
 Oracle, checking only & 0.115 & 0.103 & 0.116 & 0.126\\
 Oracle & 0.093 & 0.053 & 0.100 & 0.125\\
+Text-prior oracle & \TBD & \TBD & \TBD & \TBD\\
 No-ask rule & 0.349 & 0.357 & 0.352 & 0.338\\
 \bottomrule
 \end{tabular}
@@ -959,7 +1004,7 @@ the interval, reject it above, check inside.
 \section{Valueless Questions}
 \label{app:voi}
 Let $K$ be what the agent has learned when it asks about or checks an unknown $u$ (priority item, budget level or
-claim), $w$ the answer, and $S(K)$ as in \S\ref{sec:setup}. The question is \emph{one-step valueless} if
+claim), $w$ the answer, and $S(K)$ as in Appendix~\ref{app:rules}. The question is \emph{one-step valueless} if
 \begin{equation}
 \mathrm{VOI}_1(K,u)=\E_w\big[S(K\cup\{u{=}w\})\big]-S(K)=0,
 \label{eq:voi1}
@@ -1145,6 +1190,11 @@ basis; it attains $V^*$ on every state where ending without an order is not bett
 check on every test scenario \TBD{}. Its expected total cost is then $\E[C^*]=-\E[V^*(K_0)]$ and it never makes more
 than four calls, so the call limit does not bind it.
 
+Number an episode's decisions $t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, the final
+decision to end the episode. Let $K_t$ be what the agent knows before decision $t$ and $a_t$ the decision. The loss
+of decision $t$ is $\Delta_t=V^*(K_t)-Q^*(K_t,a_t)\ge0$; a preview has loss zero. In a single episode the sum of
+losses differs from the excess cost by zero-mean noise from the answers.
+
 \begin{lemma}\label{lem:suff}
 Under the condition of Proposition~\ref{prop:decomp}, $\Pr(H\in\cdot\mid h_t)=\Pr(H\in\cdot\mid K_t)$ for every $t$.
 \end{lemma}
@@ -1249,7 +1299,12 @@ As a sensitivity analysis, the 20 primary
 tests and their intervals are recomputed with the pigeonhole bootstrap \citep{owen2007pigeonhole}, which
 resamples items and decision weeks independently because test scenarios share both (each scenario weighted by
 its week's multiplicity times the mean multiplicity of its items), with Holm's procedure applied to them
-separately; the claims rest on the primary tests, and any disagreement is reported. Per-decision losses
+separately; the claims rest on the primary tests, and any disagreement is reported. On validation runs the design
+effect, the ratio of the two-way clustered variance to the scenario-level one, was about 1.4 and did not grow with
+the number of scenarios per week, so these intervals are about 1.2 times wider. On the same runs, the detectable
+difference of $0.12\sigma$ came to $0.012$ to $0.015$ in total cost for two frontier models' information-vs-use
+contrasts (about $0.013$ to $0.016$ with the design effect), against a net value of asking and checking of $0.063$
+on the training scenarios (development evidence). Per-decision losses
 (Proposition~\ref{prop:decomp}) and valueless questions (Appendix~\ref{app:voi}) locate errors; a second family tests choosing a model by the value of information (Appendix~\ref{app:choice}); Appendix~\ref{app:checks}
 checks the environment itself.
 
@@ -1311,9 +1366,9 @@ failures and acting on them.
 % Added 2026-12-06 night (owner): spec in model-choice-test-spec-2026-12-06.md (shared notes, experiment session).
 \section{Choosing a Model by the Value of Information}
 \label{app:choice}
-For each test scenario $s$, let $V_s$ be the paired Rao--Blackwellized cost of the no-question oracle minus
-that of the oracle: what the chance to ask and check is worth in $s$. It comes from the scenario's tables before any
-agent acts. The set $H$ holds the quarter of test scenarios with the largest $V_s$ (ties, frequent at $V_s=0$, are
+For each test scenario $s$, let $V_s=V^*(K_0)-S(K_0)$, the no-question oracle's expected total cost given the
+opening message minus the oracle's (Appendix~\ref{app:rules}): what the chance to ask and check is worth in $s$. It
+is a look-up in the scenario's tables, made before any agent acts. The set $H$ holds the quarter of test scenarios with the largest $V_s$ (ties, frequent at $V_s=0$, are
 broken by a hash of the scenario's identifier) and is fixed before any run. A pair is a cheaper model $a$ and a
 strong model $b$: $b$ is the frontier model with the lowest mean validation cost in the text condition, and $a$ is
 the prompted Qwen3-4B, Qwen3.6-27B or, if a frontier model's list price is below $b$'s, the frontier model with
@@ -1335,9 +1390,13 @@ worth most. The choice here sees the exact value, which a deployed system would 
 after a check on the 100 validation scenarios and before generating any test set. That check measured value
 against the rule that takes the opening message at face value, not against the no-question oracle; on
 that measure, sending the top quarter from a smaller frontier model to a larger one recovered about 0.6 of the gap
-between them in the probabilities condition, against 0.25 expected at random. With the definition above, choosing
-by value did not beat random choice on validation. We keep the definition above, fixed before the check was
-redone, and report the test whatever its outcome (development evidence, not held-out evidence). The condition that
+between them in the probabilities condition, against 0.25 expected at random. Measured against the no-question oracle, choosing
+by value did not beat random choice on validation. $V_s$ was then the difference of the two oracles' realized
+Rao--Blackwellized costs, which depend on the answers the oracle received; before any test set was generated we
+replaced it by its expectation given the opening message, as above. On 500 validation scenarios the two versions
+correlate at $0.991$ and their top quarters share 120 of 125 scenarios, and on the 100 scenarios of the check $D$
+barely moves. We keep the definition above and report the test whatever its outcome (development evidence, not
+held-out evidence). The condition that
 a frontier model $a$ list below $b$ was made explicit after the validation runs that fix $b$, also before any test
 set: the frontier model with the lowest validation cost in the text condition had the lowest list price as well,
 so no frontier model is cheaper than it.
