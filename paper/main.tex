@@ -866,10 +866,13 @@ context therefore held our prompt, the scenario's message and a short block of e
 harness adds (platform, date, working-folder path and account details), and no project file, note or earlier episode. In Claude Code,
 several tool calls in one reply may all run, until the episode ends, and each call that runs counts toward the limit
 of eight; we report each model's share of replies that held more than one. Every episode record stores the Claude
-Code version: 2.1.296 in the validation runs and 2.1.339 when the test runs began, with the same model identifiers,
-settings and isolation.
-% 2026-12-08 12:22 (experiment session): Opus 5.5 and Sonnet 5.5 T1 runs started on 2.1.339; not a plan deviation
-% (the plan does not fix the CLI version). Update the sentence if the version changes during the test runs.
+Code version: 2.1.296 in the validation runs and 2.1.339 in every test run, one unchanged program file checked at the
+start and end of each run, with the same model identifiers, settings and isolation. Their main-test runs took place on
+December 8--9, 2026, and paused three times at the account's five-hour usage limit; an episode cut by the limit
+before its order was not written and was run again.
+% 2026-12-09 10:08 (experiment session): Opus 5.5 and Sonnet 5.5 T/P/F 1,000 each, none left out; 2.1.339 throughout
+% (bin b09df519e9b55089); updates off from 12/08 12:24. Sonnet test-main-00660 hit the limit after place_order and is
+% scored as written. Not a plan deviation (the plan does not fix the CLI version).
 
 \section{Rule Baselines and the Oracle}
 \label{app:rules}
