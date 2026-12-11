@@ -1454,7 +1454,18 @@ reading rules of \S\ref{sec:setup} and one more: in the full-table condition the
 on which cells the agent looks up. For each model we report whether its information-vs-use contrast has the same sign
 in both domains, and the number of models for which it does, without a test. The two-way bootstrap over routes and
 weeks is a sensitivity analysis, and the model choice of Appendix~\ref{app:choice} is tested in its own family. The
-plan is frozen before any 2025 data is downloaded and before any test scenario exists (\TBD{: hash}). The domain was
+plan and the code were frozen on December 11, 2026, before any 2025 data was downloaded and before any test scenario
+existed; the 2025 files were hashed when downloaded. SHA-256 hashes:
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{}}
+analysis plan & \texttt{011cbc6740266e253c64e161844fd33518571381046526cd15b3b4a5c3d02ca8}\\
+hash manifest & \texttt{0353f780b519139ab92d5318277b8e04ca73db0dade373bbdd86b40d431e039d}\\
+code archive & \texttt{f03c3d60f38950f134d658d9f84715fc7f5b4bc569d2dcdd282a7cef6759e811}\\
+\end{tabular}
+\end{center}
+% 2026-12-11 freeze record: local_342ea932-.../cargo-freeze-record-2026-12-11.md (manifest covers 28 files and the
+% rendered prompts of val-00000; after the freeze only cg_bts.py's planned 2025 unlock has changed).
+The domain was
 designed after replenishment's validation runs had been seen. It was revised three times on validation, before any
 freeze. First, before any model had run, the solver moved from sampled delay days to the exact delay law. Then, since
 in the earlier versions a stale notice meant a delay about another day, which usually made the flight less late than
