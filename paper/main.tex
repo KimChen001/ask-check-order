@@ -45,6 +45,8 @@
 \usepackage{xcolor}
 \usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
+% Long URLs in the references may also break at hyphens (added 2026-12-11 for emirates2025flown).
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}
 
 \newcommand{\TBD}{\textbf{\textcolor{red!70!black}{[TBD]}}}
 \newcommand{\q}{\textcolor{red!70!black}{?}}
@@ -84,8 +86,8 @@ possible order would cost under every possible truth, the truth itself staying h
 splits into a probability part, what the probabilities are worth; a consequence part, what the table adds; and a use
 part, what remains when the model has everything the oracle uses.
 This separates what a model lacks from how it uses what it has. The oracle also charges each decision its exact
-loss, such as a needless question or a false claim adopted. A second domain, re-planning air cargo after a delay
-notice that may be out of date, repeats the measurement on public U.S. flight records. A 4B model trained by reinforcement learning on
+loss, such as a needless question or a false claim adopted. A second domain, re-planning air cargo after a flight
+delay, repeats the measurement on public U.S. flight records. A 4B model trained by reinforcement learning on
 episode cost alone, without oracle supervision, probes whether the price of information can be learned from cost;
 it is not a proposed method. Held-out results: \TBD{}.
 \end{abstract}
@@ -394,12 +396,12 @@ episode and whole table.
 \paragraph{A second domain: air cargo.}
 A freight forwarder's planner has three to six shipments booked on a flight, F0, and writes after the carrier
 announces a delay. Each shipment can stay, move to the route's next flight, F1, go by truck, or be expedited, and a
-solver picks the cheapest plan over whole days of the route's recorded delays \citep{bts2026ontime}. The basis adds
-whether deadlines are hard, whether the notice is still current, and whether F1 is still full, as the planner saw it
-earlier today (at most 112 bases). First delay estimates tend to run short \citep{penn2015delay} and cargo space opens
-as bookings are cancelled \citep{feng2015aircargo}, so a stale notice means the delay has grown and a stale report
-means F1 has room. A flight-status check is cheap \citep{cfr2598}; confirming space with the carrier takes time and
-costs twice a question. In the full-table condition the agent looks up at most 60 cells. Splits are by year, and the
+solver picks the cheapest plan over whole days of the route's recorded delays \citep{bts2026ontime}. The notice is
+current, as U.S. carriers must post delays promptly \citep{cfr2598}. The basis adds whether deadlines are hard, whether
+the carrier's confirmation of the booking on F0 stands, and whether F1 is still full, as the planner saw it earlier
+today (at most 112 bases). Confirmed cargo is not always flown as booked \citep{emirates2025flown}, and space opens as
+bookings are cancelled \citep{feng2015aircargo}. A booking-status check is cheap; confirming space with the carrier
+takes time and costs twice a question. In the full-table condition the agent looks up at most 60 cells. Splits are by year, and the
 500 test scenarios use only a held-out phrase bank (Appendix~\ref{app:cargo}).
 
 \paragraph{Checks of the environment.}
@@ -1360,6 +1362,8 @@ checks the environment itself.
 % Added 2026-12-08 from the cargo design (design-transport-zh-2026-12-06.md, sections 5-8 and 14), the cargo analysis
 % plan draft (c3 block) and the build report section 9. All numbers here are validation (2024) or training (2023):
 % development evidence. Update the freeze line when cargo's plan is frozen.
+% 2026-12-11: version c4 (owner 12/10 "方案一"): the notice is current; statement 1 is the booking confirmation.
+% Numbers from cargo-build-report-2026-12.md §10 (validation, development evidence). Emirates release checked 12/11.
 \section{The Air-Cargo Domain}
 \label{app:cargo}
 
@@ -1384,20 +1388,22 @@ a fixed rule and charged $\psi=0.25$, as in replenishment. Costs are normalized 
 
 \paragraph{The two statements.}
 The notice states F0's delay $X$, drawn before any hidden variable from the pool's days with a departure delay of at
-least 90 minutes (rounded to 15 minutes, at most 6 hours), so a notice reads the same whether it is current or not.
-It is current with probability $1-\rho_n$: the day is one of the 30 pool days whose delay is nearest $X$, and F0 leaves
-$X$ late. Otherwise the delay has grown: the day is a pool day on which F0 left at least 30 minutes later than $X$, or
-was cancelled or diverted; $X$ is drawn only where at least 10 such days exist. The status check says which holds, not
-the delay. In about half the scenarios the planner reports that F1 was full when they checked earlier today; with
-probability $\rho_c$ space has opened since. Carriers must post delays of 30 minutes or more within 30 minutes of
-learning of them \citep{cfr2598}, so a status lookup is current; most U.S. airlines underforecast delays in their
-announcements \citep{penn2015delay}; and cargo bookings are cancelled and rebooked freely, so the space a flight has
-moves until departure \citep{feng2015aircargo}. We found no public data on how often a delay notice grows or how often
-space opens on a flight shown as full, so $\rho_n\in\{0.05,0.2,0.4\}$ and $\rho_c\in\{0.1,0.35,0.6\}$ are our
-assumptions, each stated through a track record of 10 past statements. A priority shipment exists with probability
+least 90 minutes (rounded to 15 minutes, at most 6 hours). It is current, since carriers must post delays of 30
+minutes or more within 30 minutes of learning of them \citep{cfr2598}: the day is one of the 30 pool days whose delay
+is nearest $X$, and F0 leaves $X$ late. The planner relays that the carrier has confirmed the shipments on F0. The
+booking stands with probability $1-\rho_b$; otherwise the carrier has offloaded or bumped them, for example after an
+aircraft swap or for weight, and every shipment still on F0 flies the next day, 24 hours late, with the move fee paid.
+A booking-status check with the carrier says which holds. In about half the scenarios the planner reports that F1 was
+full when they checked earlier today; with probability $\rho_c$ space has opened since. One carrier puts the industry
+norm at 80\% of shipments flown as booked \citep{emirates2025flown}, without a source and without separating the
+carrier's offloads from changes made by shippers, and cargo bookings are cancelled and rebooked freely, so the space a
+flight has moves until departure \citep{feng2015aircargo}. We found no public data on how often a confirmed booking is
+offloaded or how often space opens on a flight shown as full, so $\rho_b\in\{0.05,0.2,0.4\}$ and
+$\rho_c\in\{0.1,0.35,0.6\}$ are our assumptions, each stated through a track record of 10 past statements; the 80\%
+figure is an anchor for both rates and calibrates neither. A priority shipment exists with probability
 $0.4$, the budget is flexible with $0.35$ and deadlines are hard with $0.55$; each preference is hinted with
-probability $0.35$. The question price $c_q$ is drawn from $\{0.01,0.03,0.08\}$ and stated, a status check costs
-$0.25\,c_q$ and a space check $2\,c_q$. An episode has at most 10 calls and 3 previews; in the full-table condition the
+probability $0.35$. The question price $c_q$ is drawn from $\{0.01,0.03,0.08\}$ and stated, a booking-status check
+costs $0.25\,c_q$ and a space check $2\,c_q$. An episode has at most 10 calls and 3 previews; in the full-table condition the
 lookup tool, \texttt{lookup\_loss(basis, situation)}, returns one cell and may be called 60 times, not counted
 toward the 10. Table~\ref{tab:cargo} maps the domain onto replenishment.
 
@@ -1412,8 +1418,8 @@ toward the 10. Table~\ref{tab:cargo} maps the domain onto replenishment.
 Request & this week's order & re-plan shipments after a delay notice\\
 The solver decides & order quantities & each shipment: F0, F1, truck or expedite\\
 Preferences to ask & priority item; budget & priority shipment; budget; hard or soft deadlines\\
-Statements that may be wrong & the buyer's count or date & the carrier's notice; the planner's ``F1 was full''\\
-Checks & live record ($1.5\,c_q$ or $0.25\,c_q$) & flight status ($0.25\,c_q$); reservations desk ($2\,c_q$)\\
+Statements that may be wrong & the buyer's count or date & the booking confirmation; the planner's ``F1 was full''\\
+Checks & live record ($1.5\,c_q$ or $0.25\,c_q$) & booking status ($0.25\,c_q$); reservations desk ($2\,c_q$)\\
 Uncertainty in the cost & demand, 7-day block bootstrap & delays, whole days of the same year\\
 Bases & at most 28 & at most 112\\
 Full-table condition & the table in the prompt & at most 60 looked-up cells\\
@@ -1424,21 +1430,22 @@ Test scenarios & 1,000 and four shifted sets & 500, held-out wording only\\
 
 \paragraph{Checks.}
 On the current version (the checks rerun at the freeze), on the 500 validation scenarios unless stated: every table
-passes its invariants (the lowest regret is $-0.005$); the enumeration agrees with brute force and HiGHS on
-33{,}424 solves; on 200 scenarios the oracle's value equals that of the best of every questioning tree (614
-knowledge states, 10.0 million trees); on 4 scenarios with 20{,}000 redraws of the hidden variables each, Monte Carlo
-replays of the oracle and of the no-question oracle match their exact expected costs (largest $|z|$ $1.67$); the
-identity of Proposition~\ref{prop:decomp} holds to
-$4\times10^{-15}$ on 100 scenarios. On 6{,}000 training draws, classifiers on every structured observable and the
+passes its invariants (the lowest regret is $-0.011$, from the scoring samples); the enumeration agrees with brute
+force and HiGHS on 33{,}296 solves; on 200 scenarios the oracle's value equals that of the best of every questioning
+tree (616 knowledge states, 10.0 million trees); on 4 scenarios with 20{,}000 redraws of the hidden variables each,
+Monte Carlo replays of the oracle and of the no-question oracle match their exact expected costs (largest $|z|$
+$1.59$); the identity of Proposition~\ref{prop:decomp} holds to $9\times10^{-15}$ on 100 scenarios. On 6{,}000 training draws, classifiers on every structured observable and the
 message text find no signal about either statement's truth, both being wrong, or the preferences (largest $|z|$
-against shuffled labels $2.4$), while the positive controls, the track records and the hints, are detected. The subgroup alarm of Appendix~\ref{app:checks} flags one cell on validation (38
+against shuffled labels $2.1$), while the positive controls, the track records and the hints, are detected. The subgroup alarm of Appendix~\ref{app:checks} flags one cell on validation (33
 scenarios), in which the oracle did better than its own expectation, and none on 2{,}000 training scenarios.
 
 \paragraph{Value of information.}
-On the validation scenarios (development evidence), ordering at once on the best basis costs $0.167$, the oracle
-$0.043$, the oracle allowed only to ask $0.138$ and only to check $0.081$, and the rule that asks nothing and takes
-the message at face value $0.215$. The text-prior oracle costs $0.003$ more than the oracle. The status check is worth
-its price at the opening message in 71\% of scenarios, and the space check in 9\% of those with a space report.
+On the validation scenarios (development evidence), ordering at once on the best basis costs $0.327$, the oracle
+$0.045$, the oracle allowed only to ask $0.280$ and only to check $0.085$, and the rule that asks nothing and takes
+the message at face value $0.497$. The text-prior oracle costs $0.003$ more than the oracle. The booking check is
+worth its price at the opening message in 80\% of scenarios, and the space check in 27\% of those with a space report.
+The best fixed rule checks the booking at every price, so for the booking checking is usually right; the choice
+between adopting, checking and rejecting lies mainly in the space report.
 
 \paragraph{Analysis plan and history.}
 Air cargo is evaluated only: nothing is trained on it, and it has no shifted test sets. Its plan has the four primary
@@ -1448,12 +1455,17 @@ on which cells the agent looks up. For each model we report whether its informat
 in both domains, and the number of models for which it does, without a test. The two-way bootstrap over routes and
 weeks is a sensitivity analysis, and the model choice of Appendix~\ref{app:choice} is tested in its own family. The
 plan is frozen before any 2025 data is downloaded and before any test scenario exists (\TBD{: hash}). The domain was
-designed after replenishment's validation runs had been seen. It was revised twice on validation, before any
+designed after replenishment's validation runs had been seen. It was revised three times on validation, before any
 freeze. First, before any model had run, the solver moved from sampled delay days to the exact delay law. Then, since
 in the earlier versions a stale notice meant a delay about another day, which usually made the flight less late than
 announced, and the space report was framed as the planner misremembering, both statements became out-of-date
-information after we checked the sources above. The validation runs made before this change are void; they are
-kept, and only the test size and the spend estimate rest on them.
+information after we checked the sources. Last, since carriers post delays promptly, the notice became current and
+the first statement became the booking confirmation. This last change was made on December 9--10, 2026, after the
+authors had seen descriptive results of the replenishment main test; its reason was the realism of the notice, and
+the code was changed by an AI agent that had not seen those results. The ten held-out wordings of the booking
+confirmation were written by a separate agent with a fresh context, given only the setting, the slot and the
+formatting rules, and used unchanged. The validation runs made before these changes are void; they are kept, and only
+the test size and the spend estimate rest on them.
 
 % ---------------------------------------------------------------------------------------------------------------
 % Added 2026-12-06: work moved here from Section 2 to shorten the main text; every citation was moved, none dropped;
