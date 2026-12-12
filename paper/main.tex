@@ -563,31 +563,31 @@ generated (Appendix~\ref{app:release}).
 \centering\footnotesize
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
 full table; T$-$P, P$-$F and F$-$Oracle in total cost are each prompted model's probability, consequence and
-use parts (Figure~\ref{fig:parts}). Further references are in Table~\ref{tab:more}. Entries marked ? await runs
-still in progress.}
+use parts (Figure~\ref{fig:parts}). Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
+Table~\ref{tab:more}. Entries marked ? await runs still in progress.}
 \label{tab:main}
-\setlength{\tabcolsep}{3pt}\scriptsize
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{2pt}\scriptsize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcccc}
 \toprule
 Method & Total cost & Closed & Asks & Checks\\
 \midrule
 No-ask (rule) & 0.306 & $-$325 & 0 & 0\\
-Fixed / track-record rule & \q & \q & \q & \q\\
+Fixed / track-record rule & 0.202/0.129 & $-$123/19 & .57/.49 & .39/.35\\
 No-question oracle & 0.139 & 0 & 0 & 0\\
 Oracle & 0.088 & 100 & 0.21 & 0.25\\
 Text-prior oracle & 0.094 & 87 & 0.37 & 0.25\\
 Parse-then-solve & \q & \q & \q & \q\\
 \midrule
-Qwen3-4B, prompted: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+Qwen3-4B, prompted: T/P/F & 1.410/1.327/.503 & $\ll0$ & 1.73/.94/1.06 & .98/.61/.48\\
 Qwen3-4B, warm start & \q & \q & \q & \q\\
-Qwen3-4B, trained (probe) & \q & \q & \q & \q\\
+Qwen3-4B, probe & \q & \q & \q & \q\\
 \midrule
-Qwen3.6-27B: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+Qwen3.6-27B: T/P/F & .365/.214/.135 & $-$439/$-$146/7 & 1.15/.52/.13 & .48/.35/.27\\
 Claude Opus 5.5: T/P/F & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
 Claude Sonnet 5.5: T/P/F & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
 GPT-6.2 Sol: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 % Placeholder until the frozen test run. 2026-12-07 (panel on framing): the three-part bars replace the
@@ -606,41 +606,36 @@ text condition. A placeholder until testing.}
 \end{figure}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main}, Figure~\ref{fig:parts}. Two models are scored so far; intervals are unadjusted, and the
-tests wait for all five. The text-condition gaps of Claude Opus 5.5 and Claude Sonnet 5.5, $0.054$ $[0.047, 0.061]$
-and $0.071$ $[0.059, 0.089]$, are mostly information: probability parts $0.036$ and $0.037$, consequence parts
-$0.018$ and $0.026$, use parts $0.0004$ and $0.009$, contrasts $0.053$ $[0.046, 0.060]$ and $0.054$ $[0.041, 0.071]$.
-The text-prior oracle's probability part, $0.007$ $[0.005, 0.008]$, is about a fifth of either model's. In text,
-neither beats the no-question oracle (gap closed $-4\%$ and $-39\%$; from No-ask, $76\%$ and $67\%$).
-% TBD plan: the Qwen models, GPT-6.2 Sol, the simple rules, parse-then-solve and the probe; the tests.
-\TBD{: the other methods; the tests.}
+Table~\ref{tab:main}, Figure~\ref{fig:parts}, Table~\ref{tab:split}. Four prompted models are scored; intervals
+are unadjusted, and the tests wait for GPT-6.2 Sol. All four information-vs-use contrasts are positive, from $0.053$
+$[0.046, 0.060]$ for Claude Opus 5.5 to $0.49$ $[0.26, 0.73]$ for Qwen3-4B. Given the table, the Claude models lose almost nothing (use
+parts $0.0004$ and $0.009$); the largest part of their text-condition gaps, $0.054$ and $0.071$, is the probability
+part, $0.036$ and $0.037$, more than five times the text-prior oracle's $0.007$ $[0.005, 0.008]$. About half of
+Qwen3.6-27B's gap of $0.28$ is the probability part; Qwen3-4B's gap of $1.32$ is mostly consequence and use. In
+text, no prompted model beats the no-question oracle, and the track-record rule, fitted on training
+scenarios, costs less than all four ($0.129$); given the probabilities, both Claude models cost less than it.
+% TBD plan: GPT-6.2 Sol, parse-then-solve and the probe; the tests.
+\TBD{: GPT-6.2 Sol, parse-then-solve, the probe; the tests.}
 
 \paragraph{Where the loss arises.}
-Figure~\ref{fig:parts}(b). In text, questions and checks the oracle would not make carry $0.038$ of Opus's gap
-and $0.047$ of Sonnet's; wrong bases $0.013$ each, early orders $0.002$ and $0.005$, failures $0$ and $0.006$. Both
-ask over twice as often as the oracle ($0.55$ and $0.61$ per episode against $0.21$), yet only $1\%$ and $3\%$ of
-their questions and checks are one-step valueless (Table~\ref{tab:behav}): they ask about what matters, when the
-answer is worth less than its price or than another step. \TBD{: the other models.}
+Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
+most of the gap for three models ($0.038$ of Opus's $0.054$, $0.047$ of Sonnet's $0.071$, $0.23$ of Qwen3.6-27B's
+$0.28$); for Qwen3-4B, failures do ($0.74$ of $1.32$). The Claude models ask
+over twice as often as the oracle ($0.55$ and $0.61$ per episode against $0.21$), yet only $1\%$ and $3\%$ of their
+questions and checks are one-step valueless, against $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
+(Table~\ref{tab:behav}): they ask about what matters, when the answer is worth less than its price or than another
+step.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
-\paragraph{Adopt, check or reject.}
-\TBD{: by a claim's posterior.}
-
 % TBD plan: questions per episode against c_q at the training and unseen prices, with the trend test and the
 % oracle's curve; asking by stakes; each method's place on the value-of-information ladder of Appendix app:rules.
-\paragraph{Question cost and stakes.}
-\TBD{: asking against $c_q$; stakes.}
-
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
-\paragraph{Transfer and model choice.}
-\TBD{: held-out tests; choice.}
-
 % TBD plan: per model, the three parts and the information-vs-use contrast on the 500 cargo test scenarios, and
 % whether the contrast's sign matches replenishment.
-\paragraph{Air cargo.}
-\TBD{: the three parts and the contrast.}
+\paragraph{Further results.}
+\TBD{: adopt, check or reject; question cost and stakes; transfer and model choice; air cargo.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -938,7 +933,7 @@ One-shot models & text & none & no & \q & \q & 0 & 0\\
 \end{tabular}
 \end{table}
 
-% 2026-12-11: from results-T1-descriptive-2026-12-11 (section D); the other prompted models are added when scored.
+% 2026-12-11/12: from results-T1-descriptive-2026-12-11 (sections A-D, updated 12/12 with the Qwen models).
 \begin{table}[h]
 \centering\small
 \caption{Behaviour of the prompted models by condition on the main test. Asks and checks are per episode.
@@ -951,13 +946,59 @@ more than one tool call. Entries marked ? await runs still in progress.}
 \toprule
 Model & Cond. & Asks & Checks & Valueless & Adopted & Rejected & Format failures & Multi-call\\
 \midrule
+Qwen3-4B & T & 1.73 & 0.98 & 0.475 & 0.043 & 0.811 & 0.111 & 0.000\\
+ & P & 0.94 & 0.61 & 0.263 & 0.087 & 0.548 & 0.117 & 0.000\\
+ & F & 1.06 & 0.48 & 0.329 & 0.207 & 0.277 & 0.013 & 0.000\\
+Qwen3.6-27B & T & 1.15 & 0.48 & 0.183 & 0.070 & 0.045 & 0.002 & 0.000\\
+ & P & 0.52 & 0.35 & 0.069 & 0.148 & 0.086 & 0.001 & 0.001\\
+ & F & 0.13 & 0.27 & 0.035 & 0.253 & 0.141 & 0.000 & 0.001\\
 Claude Opus 5.5 & T & 0.55 & 0.31 & 0.012 & 0.183 & 0.102 & 0.000 & 0.184\\
  & P & 0.32 & 0.32 & 0.011 & 0.197 & 0.104 & 0.000 & 0.215\\
  & F & 0.20 & 0.25 & 0.000 & 0.258 & 0.154 & 0.000 & 0.004\\
 Claude Sonnet 5.5 & T & 0.61 & 0.25 & 0.025 & 0.193 & 0.120 & 0.001 & 0.193\\
  & P & 0.17 & 0.21 & 0.018 & 0.231 & 0.115 & 0.000 & 0.216\\
  & F & 0.14 & 0.20 & 0.003 & 0.279 & 0.141 & 0.000 & 0.003\\
-Qwen3-4B, Qwen3.6-27B, GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q & \q & \q\\
+GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q & \q & \q\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Three-part split of each prompted model's text-condition gap on the main test: mean $[95\%$ paired
+bootstrap interval$]$, unadjusted. Contrast: $m_{\text{text}}-2m_{\text{table}}+m_{\text{oracle}}$. The text-prior
+oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.0078]$.}
+\label{tab:split}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Model & Gap T$-$O & Probability T$-$P & Consequence P$-$F & Use F$-$O & Contrast\\
+\midrule
+Qwen3-4B & 1.3225 & 0.0832 $[-0.1796, 0.3403]$ & 0.8241 $[0.6206, 1.0479]$ & 0.4152 $[0.3482, 0.4937]$ & 0.4921 $[0.2614, 0.7259]$\\
+Qwen3.6-27B & 0.2774 & 0.1508 $[0.0826, 0.2333]$ & 0.0788 $[0.0428, 0.1266]$ & 0.0477 $[0.0335, 0.0692]$ & 0.1819 $[0.1142, 0.2676]$\\
+Claude Opus 5.5 & 0.0535 & 0.0356 $[0.0291, 0.0423]$ & 0.0175 $[0.0141, 0.0214]$ & 0.0004 $[0.0002, 0.0007]$ & 0.0527 $[0.0458, 0.0601]$\\
+Claude Sonnet 5.5 & 0.0714 & 0.0366 $[0.0251, 0.0528]$ & 0.0261 $[0.0204, 0.0322]$ & 0.0087 $[0.0070, 0.0106]$ & 0.0539 $[0.0413, 0.0712]$\\
+GPT-6.2 Sol & \q & \q & \q & \q & \q\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{The text-condition gap by decision (Proposition~\ref{prop:decomp}), means on the main test. The four parts
+sum to the expected excess cost over the oracle; the gap uses the oracle's Rao--Blackwellized cost, so the two
+differ slightly.}
+\label{tab:decomp}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Gap T$-$O & Sum of parts & Questions and checks & Early orders & Wrong bases & Failures\\
+\midrule
+Qwen3-4B & 1.3225 & 1.3219 & 0.4142 & 0.0031 & 0.1691 & 0.7355\\
+Qwen3.6-27B & 0.2774 & 0.2768 & 0.2263 & 0.0027 & 0.0061 & 0.0416\\
+Claude Opus 5.5 & 0.0535 & 0.0534 & 0.0378 & 0.0023 & 0.0133 & 0.0000\\
+Claude Sonnet 5.5 & 0.0714 & 0.0711 & 0.0469 & 0.0053 & 0.0130 & 0.0060\\
+GPT-6.2 Sol & \q & \q & \q & \q & \q & \q\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1342,7 +1383,10 @@ code archive & \texttt{15344acf0d774edca9cc70fd3c7c05406436d986d65a3adb0ab524fe6
 held-out phrase bank & \texttt{137e50263f754a98c806e995aa9e9e7d6521b00b18e4b76093e89aed10c1dfd6}\\
 \end{tabular}
 \end{center}
-After hashing, the only change to the code was the switch that unlocks the test splits. The selected checkpoints are
+% 2026-12-12: deviations 1-2 in local_d67f5b3c notes, replenishment-plan-deviations-after-freeze.md.
+After hashing, the code changed only to reach the test splits: the switch that unlocks them, and a wrapper that
+lets the parse-then-solve script accept their names and changes nothing else. The simple rules, chosen on training
+scenarios on December 3, were left out of the hashed data and copied unchanged to the test run. The selected checkpoints are
 hashed before any test run of the trained agent (\TBD{: checkpoint hashes}). The phrase bank of the phrase-shift test was written before then by an AI agent with a
 fresh context, given the setting, the slots and formatting rules but no training wording; an automatic check then
 found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
