@@ -77,19 +77,19 @@ by more than it costs. Whether language agents judge this well is hard to measur
 rarely known. We build a benchmark in which it is computed exactly. A buyer asks an assistant for a replenishment
 order but may leave out which item must not run out or whether the budget can stretch, and may state a wrong stock
 count or delivery date. In each turn the agent asks the buyer, checks a record, or orders. It never writes
-quantities: it chooses the assumptions the order rests on (say, the yogurt is the priority, the budget is fixed, the
-records are right), and a solver computes the optimal order for them on public retail demand. Buyers and their
+quantities: it chooses the assumptions the order rests on, and a solver computes the optimal order for them on public retail demand. Buyers and their
 claims are drawn from known distributions over a few values, so the Bayes-optimal policy, the oracle, follows by
 backward induction, and every question and check has an exact value. We evaluate each model under three
 information conditions: the text alone; also the probabilities of the hidden facts; and also a table of what every
 possible order would cost under every possible truth, the truth itself staying hidden. Its gap to the oracle then
-splits into a probability part, what the probabilities are worth; a consequence part, what the table adds; and a use
-part, what remains when the model has everything the oracle uses.
-This separates what a model lacks from how it uses what it has. The oracle also charges each decision its exact
-loss, such as a needless question or a false claim adopted. A second domain, re-planning air cargo after a flight
-delay, repeats the measurement on public U.S. flight records. A 4B model trained by reinforcement learning on
-episode cost alone, without oracle supervision, probes whether the price of information can be learned from cost;
-it is not a proposed method. Held-out results: \TBD{}.
+splits into a probability part, a consequence part and a use part, what remains when the model has everything the
+oracle uses. This separates what a model lacks from how it uses what it has. A second domain, re-planning air cargo after a flight
+delay, repeats the measurement on public U.S. flight records. On 1,000 held-out scenarios, most of each scored
+model's text-condition gap is information it lacks: with the probabilities and the table, Claude Opus 5.5 is within
+1\% of the oracle's cost, and the use part is 1\% of its gap against 31\% of Qwen3-4B's. On the text alone, the Claude models
+rarely ask about facts that could not change the order but often buy answers worth less than their price, and a
+simple rule keyed to each buyer's track record, reading the message in structured form, costs less than every
+model. \TBD{: GPT-6.2 Sol, tests, air cargo.}
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -209,8 +209,9 @@ value, $0.349$ (Appendix~\ref{app:rules}).
   (\S\ref{sec:setup}).
 \item An evaluation of five prompted models against rule baselines and parse-then-solve, with each model's excess
   cost split exactly by decision: needless or mistimed questions and checks, early orders, and false claims adopted
-  or true ones rejected; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}); \TBD{}
-  (\S\ref{sec:results}).
+  or true ones rejected; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}). So far, descriptively,
+  the use part is 1--31\% of the gap across four models, and the strongest lose most by buying answers worth less
+  than their price; \TBD{: GPT-6.2 Sol, tests, air cargo} (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
