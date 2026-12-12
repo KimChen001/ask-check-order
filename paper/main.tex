@@ -445,7 +445,7 @@ scored under the true generator and shows what the probabilities the text leaves
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, and three frontier
-models (\TBD{}). They see the text only (\emph{text}); on the main test each also runs with each unknown's posterior
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol). They see the text only (\emph{text}); on the main test each also runs with each unknown's posterior
 given the opening message (\emph{probabilities}) and with these and the whole outcome table (\emph{full table}), all
 that the oracle uses, the truth staying hidden. A preview shows a basis's order, its spend and its
 expected holding and shortage cost if that basis is true; it says nothing about the order's cost under any other
@@ -561,21 +561,21 @@ generated (Appendix~\ref{app:release}).
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed: no-question oracle 0\%, oracle 100\%. T/P/F: text, probabilities,
+\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
 full table; T$-$P, P$-$F and F$-$Oracle in total cost are each prompted model's probability, consequence and
-use parts (Figure~\ref{fig:parts}). Further references are in Table~\ref{tab:more}. Values are placeholders (?)
-until the frozen test run.}
+use parts (Figure~\ref{fig:parts}). Further references are in Table~\ref{tab:more}. Entries marked ? await runs
+still in progress.}
 \label{tab:main}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3pt}\scriptsize
 \begin{tabular}{lcccc}
 \toprule
-Method & Total cost & Gap closed & Asks & Checks\\
+Method & Total cost & Closed & Asks & Checks\\
 \midrule
-No-ask (rule) & \q & \q & 0 & 0\\
-Fixed rule / Track-record rule & \q & \q & \q & \q\\
-No-question oracle & \q & 0\% & 0 & 0\\
-Oracle & \q & 100\% & \q & \q\\
-Text-prior oracle & \q & \q & \q & \q\\
+No-ask (rule) & 0.306 & $-$325 & 0 & 0\\
+Fixed / track-record rule & \q & \q & \q & \q\\
+No-question oracle & 0.139 & 0 & 0 & 0\\
+Oracle & 0.088 & 100 & 0.21 & 0.25\\
+Text-prior oracle & 0.094 & 87 & 0.37 & 0.25\\
 Parse-then-solve & \q & \q & \q & \q\\
 \midrule
 Qwen3-4B, prompted: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
@@ -583,9 +583,9 @@ Qwen3-4B, warm start & \q & \q & \q & \q\\
 Qwen3-4B, trained (probe) & \q & \q & \q & \q\\
 \midrule
 Qwen3.6-27B: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
-Frontier model A: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
-Frontier model B: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
-Frontier model C: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+Claude Opus 5.5: T/P/F & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
+Claude Sonnet 5.5: T/P/F & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
+GPT-6.2 Sol: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -598,38 +598,49 @@ Frontier model C: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}
 (a) One horizontal bar per prompted model: its text-condition gap to the oracle, cut into the probability,
 consequence and use parts, with 95\% intervals; the text-prior oracle's probability part is marked. \TBD{}}}\\[2pt]
 \fbox{\parbox[c][0.11\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
-(b) The same gap cut by decision (Proposition~\ref{prop:decomp}): needless or mistimed questions and checks, early
-orders, false claims adopted, true claims rejected, other wrong bases, failures. \TBD{}}}
+(b) The same gap cut by decision (Proposition~\ref{prop:decomp}): questions and checks the oracle would not make,
+early orders, wrong bases, failures. \TBD{}}}
 \caption{Where each prompted model's gap to the oracle comes from: (a) across conditions, (b) by decision in the
 text condition. A placeholder until testing.}
 \label{fig:parts}
 \end{figure}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main}, Figure~\ref{fig:parts}. \TBD{: for each prompted model, the information-vs-use contrast and
-its three parts with their shares, the probability part next to the text-prior oracle's, and the use part's split by
-Proposition~\ref{prop:decomp} where its test rejects; each method's gap closed from both anchors; how far
-parse-then-solve falls short and how much of that is parsing; the probe's comparisons.}
+Table~\ref{tab:main}, Figure~\ref{fig:parts}. Two models are scored so far; intervals are unadjusted, and the
+tests wait for all five. The text-condition gaps of Claude Opus 5.5 and Claude Sonnet 5.5, $0.054$ $[0.047, 0.061]$
+and $0.071$ $[0.059, 0.089]$, are mostly information: probability parts $0.036$ and $0.037$, consequence parts
+$0.018$ and $0.026$, use parts $0.0004$ and $0.009$, contrasts $0.053$ $[0.046, 0.060]$ and $0.054$ $[0.041, 0.071]$.
+The text-prior oracle's probability part, $0.007$ $[0.005, 0.008]$, is about a fifth of either model's. In text,
+neither beats the no-question oracle (gap closed $-4\%$ and $-39\%$; from No-ask, $76\%$ and $67\%$).
+% TBD plan: the Qwen models, GPT-6.2 Sol, the simple rules, parse-then-solve and the probe; the tests.
+\TBD{: the other methods; the tests.}
 
 \paragraph{Where the loss arises.}
-Figure~\ref{fig:parts}(b). \TBD{: per method and condition, rates under Metrics and the loss decomposition
-(Proposition~\ref{prop:decomp}).}
+Figure~\ref{fig:parts}(b). In text, questions and checks the oracle would not make carry $0.038$ of Opus's gap
+and $0.047$ of Sonnet's; wrong bases $0.013$ each, early orders $0.002$ and $0.005$, failures $0$ and $0.006$. Both
+ask over twice as often as the oracle ($0.55$ and $0.61$ per episode against $0.21$), yet only $1\%$ and $3\%$ of
+their questions and checks are one-step valueless (Table~\ref{tab:behav}): they ask about what matters, when the
+answer is worth less than its price or than another step. \TBD{: the other models.}
 
+% TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
+% the one-shot interval (Appendix app:rules).
 \paragraph{Adopt, check or reject.}
-\TBD{: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and the
-one-shot interval (Appendix~\ref{app:rules}).}
+\TBD{: by a claim's posterior.}
 
+% TBD plan: questions per episode against c_q at the training and unseen prices, with the trend test and the
+% oracle's curve; asking by stakes; each method's place on the value-of-information ladder of Appendix app:rules.
 \paragraph{Question cost and stakes.}
-\TBD{: questions per episode against $c_q$ at the training and unseen prices, with the trend test and the oracle's
-curve; asking by stakes; each method's place on the value-of-information ladder of Appendix~\ref{app:rules}.}
+\TBD{: asking against $c_q$; stakes.}
 
+% TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
+% random.
 \paragraph{Transfer and model choice.}
-\TBD{: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
-random.}
+\TBD{: held-out tests; choice.}
 
+% TBD plan: per model, the three parts and the information-vs-use contrast on the 500 cargo test scenarios, and
+% whether the contrast's sign matches replenishment.
 \paragraph{Air cargo.}
-\TBD{: per model, the three parts and the information-vs-use contrast on the 500 cargo test scenarios, and whether
-the contrast's sign matches replenishment.}
+\TBD{: the three parts and the contrast.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -909,20 +920,44 @@ one-shot models write order quantities with no tools (\TBD{}).
 \begin{table}[h]
 \centering\small
 \caption{Further references on the main test (M5, 1,000 scenarios); total cost and gap closed as in
-Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. Values are placeholders (?)
-until the frozen test run.}
+Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. Entries marked ? await
+runs still in progress.}
 \label{tab:more}
 \begin{tabular}{llllcccc}
 \toprule
-Method & Message & Solver outcomes & Probabilities & Total cost & Gap closed & Asks & Checks\\
+Method & Message & Solver outcomes & Probabilities & Total cost & Gap closed (\%) & Asks & Checks\\
 \midrule
 Ask-all & structured & none & no & \q & \q & \q & \q\\
-Solver impact & structured & table & no & \q & \q & \q & \q\\
-Minimax regret & structured & table & no & \q & \q & \q & \q\\
+Solver impact & structured & table & no & 0.153 & $-$28 & 0.38 & 0.17\\
+Minimax regret & structured & table & no & 0.147 & $-$15 & 0.66 & 0.34\\
 Hedged no-question oracle & structured & table & yes & \q & \q & 0 & 0\\
 Hedged oracle & structured & table & yes & \q & \q & \q & \q\\
 Prompted models, no ask or check & text & $\le3$ previews & no & \q & \q & 0 & 0\\
 One-shot models & text & none & no & \q & \q & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 2026-12-11: from results-T1-descriptive-2026-12-11 (section D); the other prompted models are added when scored.
+\begin{table}[h]
+\centering\small
+\caption{Behaviour of the prompted models by condition on the main test. Asks and checks are per episode.
+Valueless: share of questions and checks that are one-step valueless (Appendix~\ref{app:voi}). Adopted and
+rejected: the rates at which false claims are adopted and true claims rejected. Multi-call: share of replies with
+more than one tool call. Entries marked ? await runs still in progress.}
+\label{tab:behav}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccccc}
+\toprule
+Model & Cond. & Asks & Checks & Valueless & Adopted & Rejected & Format failures & Multi-call\\
+\midrule
+Claude Opus 5.5 & T & 0.55 & 0.31 & 0.012 & 0.183 & 0.102 & 0.000 & 0.184\\
+ & P & 0.32 & 0.32 & 0.011 & 0.197 & 0.104 & 0.000 & 0.215\\
+ & F & 0.20 & 0.25 & 0.000 & 0.258 & 0.154 & 0.000 & 0.004\\
+Claude Sonnet 5.5 & T & 0.61 & 0.25 & 0.025 & 0.193 & 0.120 & 0.001 & 0.193\\
+ & P & 0.17 & 0.21 & 0.018 & 0.231 & 0.115 & 0.000 & 0.216\\
+ & F & 0.14 & 0.20 & 0.003 & 0.279 & 0.141 & 0.000 & 0.003\\
+Qwen3-4B, Qwen3.6-27B, GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q & \q & \q\\
 \bottomrule
 \end{tabular}
 \end{table}
