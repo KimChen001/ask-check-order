@@ -6,9 +6,9 @@
 
 fig-overview is hand-written TikZ (fig-overview.tex). fig-episode and fig-table-heatmap are TikZ written by
 fig_episode.py and fig_table_heatmap.py from v2 validation scenario val-00234 (scenarios-v2/ and tables-v2/), then
-compiled.
+compiled. fig-parts is TikZ written by fig_parts.py from the descriptive T1 results file (aggregate numbers only).
 Everything is compiled with Tectonic (set TECTONIC to override the path). Nothing here runs a model, writes outside
-paper/figures/, or reads a test split.
+paper/figures/, or reads a test split's scenarios.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parent                                    # paper/figures
 TECTONIC = os.environ.get("TECTONIC", r"C:\Users\chinc\tools\tectonic-0.17.0\tectonic.exe")
-FIGS = {"overview": "fig-overview", "episode": "fig-episode", "heatmap": "fig-table-heatmap"}
+FIGS = {"overview": "fig-overview", "episode": "fig-episode", "heatmap": "fig-table-heatmap", "parts": "fig-parts"}
 
 
 def compile_tex(name: str) -> Path:
@@ -59,6 +59,8 @@ def main() -> None:
             subprocess.run([sys.executable, str(SRC / "fig_episode.py")], check=True, cwd=SRC)
         elif key == "heatmap":
             subprocess.run([sys.executable, str(SRC / "fig_table_heatmap.py")], check=True, cwd=SRC)
+        elif key == "parts":
+            subprocess.run([sys.executable, str(SRC / "fig_parts.py")], check=True, cwd=SRC)
         pdf = compile_tex(FIGS[key])
         if a.png:
             render_png(pdf, Path(a.png))

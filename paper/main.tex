@@ -590,37 +590,31 @@ GPT-6.2 Sol: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
 \end{tabular}}
 \end{table}
 
-% Placeholder until the frozen test run. 2026-12-07 (panel on framing): the three-part bars replace the
-% questions-against-regret figure, which moves to the appendix with the results by question cost.
+% 2026-12-12: built by figures/src/fig_parts.py from results-T1-descriptive-2026-12-11.json (sections B and C);
+% the file's SHA-256 is in figures/src/fig-parts.tex. Rerun it when GPT-6.2 Sol is scored.
 \begin{figure}[t]
 \centering
-\fbox{\parbox[c][0.11\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
-(a) One horizontal bar per prompted model: its text-condition gap to the oracle, cut into the probability,
-consequence and use parts, with 95\% intervals; the text-prior oracle's probability part is marked. \TBD{}}}\\[2pt]
-\fbox{\parbox[c][0.11\columnwidth][c]{0.9\columnwidth}{\centering\footnotesize
-(b) The same gap cut by decision (Proposition~\ref{prop:decomp}): questions and checks the oracle would not make,
-early orders, wrong bases, failures. \TBD{}}}
-\caption{Where each prompted model's gap to the oracle comes from: (a) across conditions, (b) by decision in the
-text condition. A placeholder until testing.}
+\includegraphics{figures/fig-parts.pdf}
+\caption{The text-condition gap to the oracle on the main test, as shares: (a) by part, with the use share's 95\%
+interval, and gap $=$ text $-$ oracle; (b) by decision (Proposition~\ref{prop:decomp}). Values:
+Tables~\ref{tab:split} and~\ref{tab:decomp}.}
 \label{fig:parts}
 \end{figure}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main}, Figure~\ref{fig:parts}, Table~\ref{tab:split}. Four prompted models are scored; intervals
-are unadjusted, and the tests wait for GPT-6.2 Sol. All four information-vs-use contrasts are positive, from $0.053$
-$[0.046, 0.060]$ for Claude Opus 5.5 to $0.49$ $[0.26, 0.73]$ for Qwen3-4B. Given the table, the Claude models lose almost nothing (use
-parts $0.0004$ and $0.009$); the largest part of their text-condition gaps, $0.054$ and $0.071$, is the probability
-part, $0.036$ and $0.037$, more than five times the text-prior oracle's $0.007$ $[0.005, 0.008]$. About half of
-Qwen3.6-27B's gap of $0.28$ is the probability part; Qwen3-4B's gap of $1.32$ is mostly consequence and use. In
-text, no prompted model beats the no-question oracle, and the track-record rule, fitted on training
+Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}. Four prompted models are scored;
+intervals are unadjusted, and the tests wait for GPT-6.2 Sol. All four information-vs-use contrasts are positive,
+from $0.053$ $[0.046, 0.060]$ for Claude Opus 5.5 to $0.49$ $[0.26, 0.73]$ for Qwen3-4B. The use part is $1\%$ of
+Opus's text-condition gap, $12\%$ of Sonnet's, $17\%$ of Qwen3.6-27B's and $31\%$ of Qwen3-4B's. The Claude
+models' largest part is the probability part, $0.036$ and $0.037$, more than five times the text-prior oracle's
+$0.007$ $[0.005, 0.008]$. In text, no prompted model beats the no-question oracle, and the track-record rule, fitted on training
 scenarios, costs less than all four ($0.129$); given the probabilities, both Claude models cost less than it.
 % TBD plan: GPT-6.2 Sol, parse-then-solve and the probe; the tests.
 \TBD{: GPT-6.2 Sol, parse-then-solve, the probe; the tests.}
 
 \paragraph{Where the loss arises.}
 Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
-most of the gap for three models ($0.038$ of Opus's $0.054$, $0.047$ of Sonnet's $0.071$, $0.23$ of Qwen3.6-27B's
-$0.28$); for Qwen3-4B, failures do ($0.74$ of $1.32$). The Claude models ask
+most of the gap for three models ($66$--$82\%$); for Qwen3-4B, failures do ($56\%$). The Claude models ask
 over twice as often as the oracle ($0.55$ and $0.61$ per episode against $0.21$), yet only $1\%$ and $3\%$ of their
 questions and checks are one-step valueless, against $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
 (Table~\ref{tab:behav}): they ask about what matters, when the answer is worth less than its price or than another
@@ -647,22 +641,17 @@ claim concerns, unlike real records, and the probabilities of hints, claims and 
 oracle computable. The text condition, like deployment without calibration data, rates prompted models against
 probabilities the text does not state; the other two are idealized, as no real assistant gets exact posteriors or a
 complete outcome table; and the split between the probability and consequence parts depends on the order of adding
-information. A preview reports what a solver run on assumed inputs would, an order and its cost if the
-assumptions hold, and nothing about its cost under other truths; the cap of three is our choice, and the full-table
-condition lifts both. The
-probabilities arrive in a block with its own header, so part of the probability part may come from the block's
+information. The probabilities arrive in a block with its own header, so part of the probability part may come from the block's
 salience. Real people answer less cleanly: replying to a wrong plan, they withheld the correcting fact in 43\% of
 replies, against 7\% for an uncalibrated simulated operator \citep{tang2026ask2decide}, and agents' success rates vary
 by up to 9 points with the simulating model \citep{seshadri2026lost}.
 Requests follow a fixed schema of three unknowns in one application, so the results speak only to this small,
 templated problem. Proposition~\ref{prop:decomp} relies on the
 generator's wording carrying no information about the hidden variables, which holds by construction here but not for
-real messages. Supply-side quantities (Table~\ref{tab:params}) are assumptions, and regret is measured against the
-optimum of the SAA problem, not the true demand distribution (Appendix~\ref{app:checks} estimates its optimality gap). The over-budget repair and the charge
-$\psi$ are our choices. In air cargo, both error rates are ours, as no public data give them. The phrase banks are templates; the held-out
-bank tests other wording, not free text. Training needs each episode's true type and the whole outcome table; logs
-rarely record a buyer's type, and we do not test partial or noisy labels. The prompted models ran through different interfaces with different controls on tool calls
-(Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider.
+real messages. In air cargo, both error rates are ours, as no public data give them. The phrase banks are templates; the held-out
+bank tests other wording, not free text. The prompted models ran through different interfaces with different controls on tool calls
+(Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider. Further limitations
+are in Appendix~\ref{app:limits}.
 
 \section{Conclusion}
 
@@ -1355,6 +1344,18 @@ $\E[\tilde C]=\E[C_\pi]$ and $\mathrm{Var}(\tilde C)\le\mathrm{Var}(C_\pi)$.
 By Lemma~\ref{lem:suff} at $t=T$, $\E[C_\pi\mid\tau]=\tilde C$. The law of total expectation gives the first claim,
 and $\mathrm{Var}(C_\pi)=\mathrm{Var}(\tilde C)+\E[\mathrm{Var}(C_\pi\mid\tau)]$ the second.
 \end{proof}
+
+% 2026-12-12: moved here unchanged from Section 7 to fit Figure 3 in the page limit.
+\section{Further Limitations}
+\label{app:limits}
+A preview reports what a solver run on assumed inputs would, an order and its cost if the
+assumptions hold, and nothing about its cost under other truths; the cap of three is our choice, and the full-table
+condition lifts both.
+Supply-side quantities (Table~\ref{tab:params}) are assumptions, and regret is measured against the
+optimum of the SAA problem, not the true demand distribution (Appendix~\ref{app:checks} estimates its optimality gap). The over-budget repair and the charge
+$\psi$ are our choices.
+Training needs each episode's true type and the whole outcome table; logs
+rarely record a buyer's type, and we do not test partial or noisy labels.
 
 \section{Documentation and Release}
 \label{app:release}
