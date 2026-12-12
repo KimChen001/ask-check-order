@@ -933,13 +933,15 @@ One-shot models & text & none & no & \q & \q & 0 & 0\\
 \end{tabular}
 \end{table}
 
-% 2026-12-11/12: from results-T1-descriptive-2026-12-11 (sections A-D, updated 12/12 with the Qwen models).
+% 2026-12-11/12: from results-T1-descriptive-2026-12-11 (sections A-D, updated 12/12 with the Qwen models);
+% reference rows from claim-rates-reference-T1-2026-12-12.md (same frozen ia_eval.py outputs).
 \begin{table}[h]
 \centering\small
-\caption{Behaviour of the prompted models by condition on the main test. Asks and checks are per episode.
-Valueless: share of questions and checks that are one-step valueless (Appendix~\ref{app:voi}). Adopted and
-rejected: the rates at which false claims are adopted and true claims rejected. Multi-call: share of replies with
-more than one tool call. Entries marked ? await runs still in progress.}
+\caption{Behaviour of the prompted models by condition on the main test, with the reference policies below. Asks
+and checks are per episode. Valueless: share of questions and checks that are one-step valueless
+(Appendix~\ref{app:voi}). Adopted: share of the 229 episodes with a false claim in which the order rests on the
+claim. Rejected: share of the 383 episodes with a true claim in which it does not. Multi-call: share of replies with
+more than one tool call. A dash marks a value that does not apply. Entries marked ? await runs still in progress.}
 \label{tab:behav}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llccccccc}
@@ -959,6 +961,15 @@ Claude Sonnet 5.5 & T & 0.61 & 0.25 & 0.025 & 0.193 & 0.120 & 0.001 & 0.193\\
  & P & 0.17 & 0.21 & 0.018 & 0.231 & 0.115 & 0.000 & 0.216\\
  & F & 0.14 & 0.20 & 0.003 & 0.279 & 0.141 & 0.000 & 0.003\\
 GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q & \q & \q\\
+\midrule
+Oracle & -- & 0.21 & 0.25 & 0.000 & 0.245 & 0.235 & -- & --\\
+Text-prior oracle & -- & 0.37 & 0.25 & 0.000 & 0.231 & 0.243 & -- & --\\
+No-question oracle & -- & 0 & 0 & -- & 0.441 & 0.376 & -- & --\\
+Solver impact & -- & 0.38 & 0.17 & 0.067 & 0.319 & 0.399 & -- & --\\
+Minimax regret & -- & 0.66 & 0.34 & 0.006 & 0.197 & 0.274 & -- & --\\
+No-ask & -- & 0 & 0 & -- & 1.000 & 0.000 & -- & --\\
+Fixed rule & -- & 0.57 & 0.39 & 0.187 & 0.393 & 0.000 & -- & --\\
+Track-record rule & -- & 0.49 & 0.35 & 0.188 & 0.140 & 0.081 & -- & --\\
 \bottomrule
 \end{tabular}
 \end{table}
