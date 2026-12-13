@@ -225,8 +225,7 @@ clustering by route and week changes half of the 20 test decisions.
 \begin{itemize}\setlength\itemsep{1pt}
 \item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
   question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 4,000 training, 500 validation
-  and 1,000 main test scenarios on public M5 sales, and four shifted test sets (held-out wording, shifted rates,
-  another retailer, unseen prices); and a second domain, air cargo, with 500 test scenarios on public U.S. flight
+  and 1,000 main test scenarios on public M5 sales, and four shifted test sets; and a second domain, air cargo, with 500 test scenarios on public U.S. flight
   records; M5 scenarios, whose data may not be redistributed, are rebuilt by code (Appendix~\ref{app:release}).
 \item The primary measurement: three information conditions that split each prompted model's gap to the oracle
   into probability, consequence and use parts, with a pre-registered test of information against use
@@ -418,7 +417,7 @@ announces a delay. Each shipment can stay, move to the route's next flight, F1, 
 solver picks the cheapest plan over whole days of the route's recorded delays \citep{bts2026ontime}. The notice is
 current. The basis adds whether deadlines are hard, whether the carrier's confirmation of the booking on F0 stands,
 and whether F1 is still full, as the planner saw it earlier today (at most 112 bases); either statement may be out of
-date (Appendix~\ref{app:cargo}). A booking-status check is cheap; confirming space with the carrier
+date. A booking-status check is cheap; confirming space with the carrier
 takes time and costs twice a question. In the full-table condition the agent looks up at most 60 cells. Splits are by year, and the
 500 test scenarios use only a held-out phrase bank (Appendix~\ref{app:cargo}).
 
@@ -638,14 +637,15 @@ step.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
 \paragraph{Air cargo: the loss lies elsewhere.}
-Appendix~\ref{app:cargo}, Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}. Of the 20 primary tests, 15 reject,
-but the contrast keeps its replenishment sign only for GPT-6.2 Sol, so no group statement about the frontier models
-is allowed. For the other models the use part carries most or all of the gap; here it includes which cells of the
-table the agent looks up. Given the probabilities, Sonnet asks a
-third as often, orders earlier on wrong bases and costs more; with the table it orders on a basis it had not looked
-up in over half the episodes. Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without
-those episodes its contrast is near zero, as is Opus's. Clustering by route and week changes 10 of the 20 decisions,
-all four of Sol's among them, but not Sonnet's or Qwen3.6-27B's contrasts.
+Appendix~\ref{app:cargo}, Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}. Here most of the value lies in
+checking, above all the booking. Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
+only for GPT-6.2 Sol, so no group statement about the frontier models is allowed. Both error rates are assumed, and
+clustering by route and week changes 10 of the 20 decisions, all four of Sol's among them, but not Sonnet's or
+Qwen3.6-27B's contrasts. For the other models the use part carries most or all of the gap; here it includes which
+cells of the table the agent looks up. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
+bases and costs more; with the table it orders on a basis it had not looked up in over half the episodes.
+Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without those episodes its contrast is
+near zero, as is Opus's.
 
 \paragraph{Further results.}
 Choosing a model by the value of information does not beat chance in either domain (Appendix~\ref{app:choice}).
@@ -678,7 +678,7 @@ it lacks and how it uses what it has. In replenishment the pre-registered models
 than in using it; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
 assistant needs, calibrated rates, a what-if tool or a better model, can thus depend on the decision. The measurement
 needs only an exact solver, finitely many hidden types and scripted people with known rates, and could be built for
-other decisions.
+other decisions, such as which stated number to verify before re-planning transport.
 
 % Both statements are required by the ICML 2027 call and do not count toward the page limit. The owner asked on
 % 2026-12-03 to name every assistant. Named from the project notes: Claude Code (design 11/26, code, experiments,
