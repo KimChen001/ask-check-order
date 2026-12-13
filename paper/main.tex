@@ -33,18 +33,22 @@
 % (App F); a "matches" claim needs the interval below 0.02 (App I); unfinished runs keep their best checkpoint (App G).
 % 2026-12-08 02:22 EST: plan and code frozen by the experiment session; hashes in App I recomputed by the writing
 % session from freeze-2026-12-08/ (record: freeze-record-2026-12-08.json). Checkpoint hashes still to come.
-% Port to the official icml2027.sty when it is released (same sections; the preamble below only approximates it).
-\documentclass[10pt,twocolumn]{article}
-\usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
-\usepackage{times}
+% 2026-12-13: ported to the official ICML 2027 style (icml2027.zip of 2026-12-09, media.icml.cc) on the owner's OK
+% ("Yes, switch it"). The style files sit next to this file, unchanged. The preamble follows example_paper.tex:
+% blind-review mode (no option), so the style prints "Anonymous Authors" and the line ruler. For the camera-ready
+% version use \usepackage[accepted]{icml2027} and enter the real authors.
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
 \usepackage{upquote}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage[round]{natbib}
-\usepackage[hidelinks]{hyperref}
+% The ICML style sets \footnotesize to 9pt; dense tables and the printed prompts use 8pt, as before the port.
+\newcommand{\tabfont}{\fontsize{8}{9.5}\selectfont}
 % Long URLs in the references may also break at hyphens (added 2026-12-11 for emirates2025flown).
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}
 
@@ -65,32 +69,38 @@
 % when the owner approved the benchmark framing; previous subtitle: "Training a Language Agent on Solver Regret in
 % Replenishment". "Exact" stays out of the title for the reason above. 2026-12-13: the owner approved dropping
 % "in Replenishment" ("可以，改"), as the paper now has two domains with different results.
-\title{Ask, Check, or Order?\\A Value-of-Information Benchmark for Language Agents}
-\author{Anonymous Authors}
-\date{}
+\icmltitlerunning{Ask, Check, or Order? A Value-of-Information Benchmark for Language Agents}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+  \icmltitle{Ask, Check, or Order?\\A Value-of-Information Benchmark for Language Agents}
+  % Placeholders only: the blind-review style replaces them with "Anonymous Authors" and an anonymous institution.
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+  \icmlkeywords{value of information, language agents, benchmark, replenishment, air cargo}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
 
 \begin{abstract}
-An agent that gathers information for a decision should pay for a fact only when the fact can change the decision
-by more than it costs. Whether language agents judge this well is hard to measure, because the value of a fact is
-rarely known. We build a benchmark in which it is computed exactly. A buyer asks an assistant for a replenishment
-order but may leave out which item must not run out or whether the budget can stretch, and may state a wrong stock
-count or delivery date. In each turn the agent asks the buyer, checks a record, or orders. It never writes
-quantities: it chooses the assumptions, and a solver computes the optimal order on public retail demand. Buyers and their
-claims are drawn from known distributions over a few values, so the Bayes-optimal policy, the oracle, follows by
-backward induction, and every question and check has an exact value. We evaluate each model under three
-information conditions: the text alone; also the probabilities of the hidden facts; and also a table of what every
-order would cost under every truth, the truth staying hidden. Its gap to the oracle then
-splits into a probability part, a consequence part and a use part, what remains when the model has everything the
-oracle uses. This separates what a model lacks from how it uses what it has. A second domain, re-planning air cargo after a flight
-delay, repeats the measurement on public U.S. flight records. In replenishment, on 1,000 held-out scenarios, for all
-five pre-registered models, the probabilities and the table are worth more than what the model still loses with them:
-with both, Claude Opus 5.5 and GPT-6.2 Sol are within 1\% of the oracle's cost, and the use part is 1\% of their gaps
-against 31\% of Qwen3-4B's; a sixth did worse with the table as replies hit its length limit. On the text alone, frontier models rarely ask about facts that could not change the
-order but often buy answers worth less than their price. In air cargo only GPT-6.2 Sol keeps this pattern; for the
-others the loss is mostly in use.
+% 2026-12-13: shortened from 13 sentences (359 words) to 7 for the ICML 2027 style ("roughly 4--6 sentences") and
+% the 8-page limit after the port; the owner approved the port ("Yes, switch it"). No claim was added.
+An agent that gathers information for a decision should pay for a fact only when it can change the decision by more
+than it costs, but the value of a fact is rarely known. We build a benchmark in which it is exact: a buyer asks for a
+replenishment order but may omit a preference or misstate a stock count or due date; the agent asks, checks a record or orders; a
+solver computes the order on public retail demand; and the Bayes-optimal policy, the oracle, prices every question
+and check. Each model runs on the text alone, also with the probabilities of the hidden facts, and also with a table
+of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks and how it
+uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
+held-out replenishment scenarios, frontier models given the text alone often buy answers worth less than their
+price. There, the probabilities and the table are worth more than what each of five pre-registered models still
+loses with them, and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
+did worse with the table as replies hit its length limit. In air cargo, information outweighs use only for GPT-6.2
+Sol; for the other models most of the loss is in use.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -231,12 +241,12 @@ clustering by route and week changes half of the 20 test decisions.
 % costs stated in the scenario, Sec. 3.1 and App. C.1), 2605.13909 (App. D-E: DP reference; posterior, then revealed
 % type) and 2611.13015 (solvers label facts; all facts given up front), and the 12/06 survey.
 \begin{table}[t]
-\centering\footnotesize
+\centering\tabfont
 \caption{The closest benchmarks. \emph{Optimum}: choices are scored against a Bayes-optimal policy. \emph{Losses}:
 stated in the prompt, or computed by a solver. \emph{False claim}: the requester's own statement may be false.
 \emph{Added}: information given in further conditions on the same scenarios.}
 \label{tab:related}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lcccl}
 \toprule
  & Optimum & Losses & False claim & Added\\
@@ -453,14 +463,14 @@ through different interfaces (Appendix~\ref{app:prompt}); the primary estimands 
 within a model, where the interface cancels, and rankings across models are descriptive.
 
 \begin{table}[t]
-\centering\footnotesize
+\centering\tabfont
 \caption{What each method receives. \emph{Structured}: which preference is hinted, the claimed field, its value and
 the track record $j$. \emph{Table}: the cost of every basis under every true
 type. \emph{Previews}: order, spend and cost of one basis if that basis were true, at most three.
 \emph{Fitted}: rule chosen on training scenarios; \emph{estimated}: probabilities counted on them; \emph{assumed}:
 uniform priors updated by what the text states. Appendix~\ref{app:rules} lists further references.}
 \label{tab:info}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{llll}
 \toprule
 Method & Message & Solver outcomes & Probabilities\\
@@ -554,7 +564,7 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 \label{sec:results}
 
 \begin{table}[t]
-\centering\footnotesize
+\centering\tabfont
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
 full table. Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
 Table~\ref{tab:more}; spend per episode in Table~\ref{tab:spend}. Entries marked ? await runs still in progress.}
@@ -695,7 +705,7 @@ and tools as the other prompted models, through Claude Code, which adds a short 
 tool names and may run several tool calls from one reply, in one fresh session per episode with no access to project files, notes
 or earlier episodes (Appendix~\ref{app:prompt}). The authors reviewed all content and are responsible for it.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{icml2027}
 \bibliography{refs}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -708,7 +718,7 @@ The text below is printed from the environment's code (ia\_env.py). In it, \text
 \texttt{<cs>} and \texttt{<cp>} are the check prices $150\,c_q$ and $25\,c_q$, in percent of the best achievable
 expected cost; the overspend charge, the preview limit and the call limit are those of every scenario. The system
 prompt:
-{\footnotesize
+{\tabfont
 \begin{verbatim}
 You are a replenishment agent for one retail store. A buyer asks you to place this cycle's
 purchase order.
@@ -750,7 +760,7 @@ the answer could change the order by more than it costs. Think briefly, then cal
 \end{verbatim}}
 \noindent The four tool schemas (OpenAI function format; \texttt{SKU\_1}, \dots, \texttt{SKU\_n} stand for the
 scenario's item ids, and the order of the descriptions is the environment's):
-{\footnotesize
+{\tabfont
 \begin{verbatim}
 {"name": "ask_buyer", "description": "Ask the buyer one question. 'key_item': is there an item
   that must not run out this week, and which. 'budget': is the budget fixed, or how far can it go.
@@ -919,7 +929,7 @@ of the truths (below). Each prompted model also runs in the text condition witho
 one-shot models write order quantities with no tools (\TBD{}).
 
 \begin{table}[h]
-\centering\small
+\centering\small\setlength{\tabcolsep}{4pt}
 \caption{Further references on the main test (M5, 1,000 scenarios); total cost and gap closed as in
 Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. Entries marked ? await
 runs still in progress.}
@@ -1003,7 +1013,7 @@ Flash, added later, has its own Holm family of four, all of which reject; under 
 probability part does not (Holm $p=0.071$). On the 961 scenarios where it ordered in all three conditions, its
 contrast is $0.063$ $[0.056, 0.071]$.}
 \label{tab:split}
-\setlength{\tabcolsep}{3pt}\footnotesize
+\setlength{\tabcolsep}{3pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
 \toprule
 Model & Gap T$-$O & Probability T$-$P & Consequence P$-$F & Use F$-$O & Contrast\\
@@ -1514,7 +1524,7 @@ trained 4B weights are released.}
 \paragraph{Contamination and gaming.} The analysis plan and the code were frozen on December 8, 2026, before any
 test set was generated. The code archive is deterministic and holds the code, the held-out phrase bank and the
 configurations. SHA-256 hashes:
-\begin{center}\footnotesize
+\begin{center}\tabfont
 \begin{tabular}{@{}ll@{}}
 analysis plan & \texttt{52da6b843b2f1d36096971ade101388478dec2c646bc05a4b9dd667b4b9c572e}\\
 code archive & \texttt{15344acf0d774edca9cc70fd3c7c05406436d986d65a3adb0ab524fe6a999da4}\\
@@ -1677,7 +1687,7 @@ in both domains, and the number of models for which it does, without a test. The
 weeks is a sensitivity analysis, and the model choice of Appendix~\ref{app:choice} is tested in its own family. The
 plan and the code were frozen on December 11, 2026, before any 2025 data was downloaded and before any test scenario
 existed; the 2025 files were hashed when downloaded. SHA-256 hashes:
-\begin{center}\footnotesize
+\begin{center}\tabfont
 \begin{tabular}{@{}ll@{}}
 analysis plan & \texttt{011cbc6740266e253c64e161844fd33518571381046526cd15b3b4a5c3d02ca8}\\
 hash manifest & \texttt{0353f780b519139ab92d5318277b8e04ca73db0dade373bbdd86b40d431e039d}\\
@@ -1739,7 +1749,7 @@ conditions, the contrast is $-0.252$ for Qwen3-4B (334 scenarios), $-0.011$ for 
 Opus (497). DeepSeek V4.1 Flash, added later, has its own Holm family of four: its probability and use parts reject,
 and neither does under the cluster bootstrap; on its 486 such scenarios its contrast is $0.025$.}
 \label{tab:cargosplit}
-\setlength{\tabcolsep}{2pt}\footnotesize
+\setlength{\tabcolsep}{2pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
 \toprule
 Model & Gap T$-$O & Probability T$-$P & Consequence P$-$F & Use F$-$O & Contrast\\
