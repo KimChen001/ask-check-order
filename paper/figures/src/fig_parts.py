@@ -1,15 +1,16 @@
 """Write fig-parts.tex: where each prompted model's text-condition gap to the oracle comes from (Figure 3).
 
-    python fig_parts.py [path/to/results-T1-descriptive-2026-12-11.json]
+    python fig_parts.py [path/to/results-T1-primary-2026-12-13.json]
 
 (a) The three-part split (Section 5): the share of the text gap T-O in the use part F-O, the consequence part P-F
     and the probability part T-P, with the 95% paired-bootstrap interval of the use share, and the gap itself.
 (b) The same gap cut by decision (Proposition 1): questions and checks the oracle would not make, early orders,
     wrong bases, failures, as shares of their sum.
 
-Every number is read from the experiment session's descriptive T1 results file (sections B and C), which is not
-tracked; its SHA-256 is written into the generated .tex. Models without results get an empty dashed bar. Nothing
-here runs a model or reads a scenario.
+Every number is read from the experiment session's T1 results file, which is not tracked; its SHA-256 is written
+into the generated .tex. Since 2026-12-13 that is the frozen primary analysis with all five models
+(eval_summary.three_part and decomp_summary.overall); the earlier descriptive file (sections B and C) is still read
+if given. Models without results get an empty dashed bar. Nothing here runs a model or reads a scenario.
 """
 
 from __future__ import annotations
@@ -21,11 +22,13 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
 DEFAULT = Path(r"C:\Users\chinc\AppData\Roaming\Claude\side-session-notes\local_d67f5b3c-ec05-45d1-90d2-a9b57a8bc10f"
-               r"\results-T1-descriptive-2026-12-11.json")
+               r"\results-T1-primary-2026-12-13.json")
 
-# Display order, top to bottom: the frontier models, then the open models. Key = name in the results file.
-MODELS = [("Claude Opus 5.5", "Opus 5.5"), ("Claude Sonnet 5.5", "Sonnet 5.5"), ("GPT-6.2 Sol", None),
-          ("Qwen3.6-27B", "Qwen3.6-27B"), ("Qwen3-4B", "Qwen3-4B")]
+# Display order, top to bottom: the frontier models, then the open models.
+# (label, name in the descriptive file, text-condition run tag in the primary file)
+MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
+          ("GPT-6.2 Sol", None, "psol62q-test"), ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
+          ("Qwen3-4B", "Qwen3-4B", "pre4b-test")]
 
 # Left to right from the oracle, as in Figure 1's schematic bar: use, consequence, probability.
 PARTS_A = [("use", "use", "pUse"), ("consequence", "consequence", "pCon"), ("probability", "probability", "pPro")]
@@ -120,18 +123,32 @@ def main() -> None:
     raw = path.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     d = json.loads(raw.decode("utf-8"))
-    B, C = d["B_three_part"], d["C_prop1"]
+
+    # Per model: (shares dict with "ratio" and "ci95" per part, gap T-O, decision parts' means), or None.
+    found = {}
+    if "eval_summary" in d:                                  # frozen primary analysis (2026-12-13)
+        tp = {x["t"]: x for x in d["eval_summary"]["three_part"]}
+        dec = d["decomp_summary"]["overall"]
+        for label, _, tag in MODELS:
+            if tag in tp and tag in dec:
+                found[label] = (tp[tag]["shares"], tp[tag]["gap"],
+                                {p: dec[tag][f"{p}_mean"] for p, _, _ in PARTS_B})
+    else:                                                    # descriptive file (2026-12-11/12)
+        B, C = d["B_three_part"], d["C_prop1"]
+        for label, key, _ in MODELS:
+            if key is not None and key in B:
+                found[label] = (B[key]["shares_of_gap"], B[key]["text_gap_T_minus_O"]["mean"],
+                                C[key]["parts_mean"])
 
     rows_a, whisk, gaps, rows_b = [], [], [], []
-    for label, key in MODELS:
-        if key is None or key not in B:
+    for label, _, _ in MODELS:
+        if label not in found:
             rows_a.append((label, None)); whisk.append(None); gaps.append("?"); rows_b.append((label, None))
             continue
-        sh = B[key]["shares_of_gap"]
+        sh, gap, pm = found[label]
         rows_a.append((label, [sh[p]["ratio"] for p, _, _ in PARTS_A]))
         whisk.append(tuple(sh["use"]["ci95"]))
-        gaps.append(f"{B[key]['text_gap_T_minus_O']['mean']:.3f}")
-        pm = C[key]["parts_mean"]
+        gaps.append(f"{gap:.3f}")
         tot = sum(pm[p] for p, _, _ in PARTS_B)
         rows_b.append((label, [pm[p] / tot for p, _, _ in PARTS_B]))
 

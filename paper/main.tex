@@ -84,12 +84,12 @@ information conditions: the text alone; also the probabilities of the hidden fac
 possible order would cost under every possible truth, the truth itself staying hidden. Its gap to the oracle then
 splits into a probability part, a consequence part and a use part, what remains when the model has everything the
 oracle uses. This separates what a model lacks from how it uses what it has. A second domain, re-planning air cargo after a flight
-delay, repeats the measurement on public U.S. flight records. On 1,000 held-out scenarios, most of each scored
-model's text-condition gap is information it lacks: with the probabilities and the table, Claude Opus 5.5 is within
-1\% of the oracle's cost, and the use part is 1\% of its gap against 31\% of Qwen3-4B's. On the text alone, the Claude models
-rarely ask about facts that could not change the order but often buy answers worth less than their price, and a
-simple rule keyed to each buyer's track record, reading the message in structured form, costs less than every
-model. \TBD{: GPT-6.2 Sol, tests, air cargo.}
+delay, repeats the measurement on public U.S. flight records. On 1,000 held-out scenarios and for all five models,
+the probabilities and the table are worth more than what the model still loses with them (pre-registered tests):
+with both, Claude Opus 5.5 and GPT-6.2 Sol are within 1\% of the oracle's cost, and the use part is 1\% of their gaps
+against 31\% of Qwen3-4B's. On the text alone, the frontier models rarely ask about facts that could not change the
+order but often buy answers worth less than their price, and only GPT-6.2 Sol costs less than a simple rule keyed to
+each buyer's track record that reads the message in structured form. \TBD{: air cargo.}
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -209,9 +209,10 @@ value, $0.349$ (Appendix~\ref{app:rules}).
   (\S\ref{sec:setup}).
 \item An evaluation of five prompted models against rule baselines and parse-then-solve, with each model's excess
   cost split exactly by decision: needless or mistimed questions and checks, early orders, and false claims adopted
-  or true ones rejected; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}). So far, descriptively,
-  the use part is 1--31\% of the gap across four models, and the strongest lose most by buying answers worth less
-  than their price; \TBD{: GPT-6.2 Sol, tests, air cargo} (\S\ref{sec:results}).
+  or true ones rejected; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}). On the main test the
+  information-vs-use contrast is positive for all five models (19 of 20 primary tests reject), the use part is
+  1--31\% of the gap, and the strongest lose most by buying answers worth less than their price; \TBD{: air cargo}
+  (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -563,8 +564,7 @@ generated (Appendix~\ref{app:release}).
 \begin{table}[t]
 \centering\footnotesize
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
-full table; T$-$P, P$-$F and F$-$Oracle in total cost are each prompted model's probability, consequence and
-use parts (Figure~\ref{fig:parts}). Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
+full table. Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
 Table~\ref{tab:more}; spend per episode in Table~\ref{tab:spend}. Entries marked ? await runs still in progress.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
@@ -586,13 +586,13 @@ Qwen3-4B, probe & \q & \q & \q & \q\\
 Qwen3.6-27B: T/P/F & .365/.214/.135 & $-$439/$-$146/7 & 1.15/.52/.13 & .48/.35/.27\\
 Claude Opus 5.5: T/P/F & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
 Claude Sonnet 5.5: T/P/F & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
-GPT-6.2 Sol: T/P/F & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q & \q{}/\q{}/\q\\
+GPT-6.2 Sol: T/P/F & .117/.101/.088 & 42/73/100 & .47/.24/.22 & .34/.34/.25\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-% 2026-12-12: built by figures/src/fig_parts.py from results-T1-descriptive-2026-12-11.json (sections B and C);
-% the file's SHA-256 is in figures/src/fig-parts.tex. Rerun it when GPT-6.2 Sol is scored.
+% 2026-12-13: built by figures/src/fig_parts.py from results-T1-primary-2026-12-13.json (the frozen T1 analysis
+% with all five models); the file's SHA-256 is in figures/src/fig-parts.tex.
 \begin{figure}[t]
 \centering
 \includegraphics{figures/fig-parts.pdf}
@@ -603,21 +603,22 @@ Tables~\ref{tab:split} and~\ref{tab:decomp}.}
 \end{figure}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}. Four prompted models are scored;
-intervals are unadjusted, and the tests wait for GPT-6.2 Sol. All four information-vs-use contrasts are positive,
-from $0.053$ $[0.046, 0.060]$ for Claude Opus 5.5 to $0.49$ $[0.26, 0.73]$ for Qwen3-4B. The use part is $1\%$ of
-Opus's text-condition gap, $12\%$ of Sonnet's, $17\%$ of Qwen3.6-27B's and $31\%$ of Qwen3-4B's. The Claude
-models' largest part is the probability part, $0.036$ and $0.037$, more than five times the text-prior oracle's
-$0.007$ $[0.005, 0.008]$. In text, no prompted model beats the no-question oracle. The track-record rule, fitted on training
-scenarios, costs less than all four ($0.129$), and so does parse-then-solve ($0.127$), in which the same untrained
-Qwen3-4B only reads the text for the oracle; given the probabilities, both Claude models cost less than both.
-% TBD plan: GPT-6.2 Sol and the probe; the tests.
-\TBD{: GPT-6.2 Sol, the probe; the tests.}
+Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}. After Holm's correction, 19 of the 20
+primary tests reject, all but Qwen3-4B's probability part. All five information-vs-use contrasts are positive, from
+$0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B, so for each frontier model the probabilities and the table are worth
+more than what it still loses with them; Qwen3-4B's comes from failures to order. The use part is $1\%$ of the
+text-condition gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for
+Qwen3-4B, the probability part is the largest, for the frontier models $2.4$--$5.6$ times the text-prior oracle's.
+In text, only Sol costs less than the no-question oracle ($0.117$ against $0.139$) and the track-record rule
+($0.129$); parse-then-solve ($0.127$), in which the same untrained Qwen3-4B only reads the text for the oracle, costs
+less than the other four. Given the probabilities, all three frontier models cost less than both.
+% TBD plan: the probe.
+\TBD{: the probe.}
 
 \paragraph{Where the loss arises.}
 Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
-most of the gap for three models ($66$--$82\%$); for Qwen3-4B, failures do ($56\%$). The Claude models ask
-over twice as often as the oracle ($0.55$ and $0.61$ per episode against $0.21$), yet only $1\%$ and $3\%$ of their
+most of the gap for four models ($63$--$82\%$); for Qwen3-4B, failures do ($56\%$). The frontier models ask
+over twice as often as the oracle ($0.47$--$0.61$ per episode against $0.21$), yet only $1$--$3\%$ of their
 questions and checks are one-step valueless, against $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
 (Table~\ref{tab:behav}): they ask about what matters, when the answer is worth less than its price or than another
 step.
@@ -631,7 +632,8 @@ step.
 % TBD plan: per model, the three parts and the information-vs-use contrast on the 500 cargo test scenarios, and
 % whether the contrast's sign matches replenishment.
 \paragraph{Further results.}
-\TBD{: adopt, check or reject; question cost and stakes; transfer and model choice; air cargo.}
+Choosing a model by the value of information does not beat chance (Appendix~\ref{app:choice}).
+\TBD{: adopt, check or reject; question cost and stakes; transfer; air cargo.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -842,7 +844,7 @@ the Responses API must answer every turn with a tool call (\texttt{tool\_choice}
 three conditions: on validation, 3 of its 100 full-table episodes ended without an order because it answered in
 prose or wrote the call as text. This model is named only by its provider's alias: the provider gives no dated
 snapshot, so an update behind the alias between its runs could not be detected, and the dates of its runs are reported
-(\TBD{: run dates}). The open models run with automatic tool choice, and Claude Code offers no such
+(December 8 and 13, 2026). The open models run with automatic tool choice, and Claude Code offers no such
 setting. A reply that ends without a tool
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
@@ -914,7 +916,7 @@ runs still in progress.}
 \toprule
 Method & Message & Solver outcomes & Probabilities & Total cost & Gap closed (\%) & Asks & Checks\\
 \midrule
-Ask-all & structured & none & no & \q & \q & \q & \q\\
+Ask-all & structured & none & no & 0.371 & $-$452 & 1.25 & 0.61\\
 Solver impact & structured & table & no & 0.153 & $-$28 & 0.38 & 0.17\\
 Minimax regret & structured & table & no & 0.147 & $-$15 & 0.66 & 0.34\\
 Parse-then-solve, Minimax regret & text, parsed & table & no & 0.184 & $-$87 & 0.57 & 0.31\\
@@ -928,7 +930,8 @@ One-shot models & text & none & no & \q & \q & 0 & 0\\
 
 % 2026-12-11/12: from results-T1-descriptive-2026-12-11 (sections A-D, updated 12/12 with the Qwen models);
 % reference rows from claim-rates-reference-T1-2026-12-12.md (same frozen ia_eval.py outputs); parse-then-solve rows
-% from the same results file, updated 12/12 (eval-runs-v2-test-main-20261212-135931.json).
+% from the same results file, updated 12/12 (eval-runs-v2-test-main-20261212-135931.json). GPT-6.2 Sol rows from
+% results-T1-primary-2026-12-13 (frozen T1 analysis, all five models; the other rows agree with it).
 \begin{table}[h]
 \centering\small
 \caption{Behaviour of the prompted models by condition on the main test, with the reference policies below. Asks
@@ -954,7 +957,9 @@ Claude Opus 5.5 & T & 0.55 & 0.31 & 0.012 & 0.183 & 0.102 & 0.000 & 0.184\\
 Claude Sonnet 5.5 & T & 0.61 & 0.25 & 0.025 & 0.193 & 0.120 & 0.001 & 0.193\\
  & P & 0.17 & 0.21 & 0.018 & 0.231 & 0.115 & 0.000 & 0.216\\
  & F & 0.14 & 0.20 & 0.003 & 0.279 & 0.141 & 0.000 & 0.003\\
-GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q & \q & \q\\
+GPT-6.2 Sol & T & 0.47 & 0.34 & 0.017 & 0.157 & 0.089 & 0.000 & 0.000\\
+ & P & 0.24 & 0.34 & 0.010 & 0.183 & 0.110 & 0.000 & 0.000\\
+ & F & 0.22 & 0.25 & 0.002 & 0.253 & 0.178 & 0.000 & 0.000\\
 \midrule
 Oracle & -- & 0.21 & 0.25 & 0.000 & 0.245 & 0.235 & -- & --\\
 Text-prior oracle & -- & 0.37 & 0.25 & 0.000 & 0.231 & 0.243 & -- & --\\
@@ -974,7 +979,10 @@ Parse-then-solve & -- & 0.20 & 0.23 & 0.024 & 0.253 & 0.332 & 0.000 & --\\
 \centering\small
 \caption{Three-part split of each prompted model's text-condition gap on the main test: mean $[95\%$ paired
 bootstrap interval$]$, unadjusted. Contrast: $m_{\text{text}}-2m_{\text{table}}+m_{\text{oracle}}$. The text-prior
-oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.0078]$.}
+oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.0078]$. With Holm's correction over
+these 20 tests, all reject except Qwen3-4B's probability part (Holm $p=0.54$); under the two-way cluster bootstrap
+all agree except GPT-6.2 Sol's use part (Holm $p=0.095$). On the 791 scenarios where Qwen3-4B ordered in all three
+conditions, its contrast is $0.003$ $[-0.064, 0.072]$: its contrast comes from failures to order.}
 \label{tab:split}
 \setlength{\tabcolsep}{4pt}\footnotesize
 \begin{tabular}{lccccc}
@@ -985,7 +993,7 @@ Qwen3-4B & 1.3225 & 0.0832 $[-0.1796, 0.3403]$ & 0.8241 $[0.6206, 1.0479]$ & 0.4
 Qwen3.6-27B & 0.2774 & 0.1508 $[0.0826, 0.2333]$ & 0.0788 $[0.0428, 0.1266]$ & 0.0477 $[0.0335, 0.0692]$ & 0.1819 $[0.1142, 0.2676]$\\
 Claude Opus 5.5 & 0.0535 & 0.0356 $[0.0291, 0.0423]$ & 0.0175 $[0.0141, 0.0214]$ & 0.0004 $[0.0002, 0.0007]$ & 0.0527 $[0.0458, 0.0601]$\\
 Claude Sonnet 5.5 & 0.0714 & 0.0366 $[0.0251, 0.0528]$ & 0.0261 $[0.0204, 0.0322]$ & 0.0087 $[0.0070, 0.0106]$ & 0.0539 $[0.0413, 0.0712]$\\
-GPT-6.2 Sol & \q & \q & \q & \q & \q\\
+GPT-6.2 Sol & 0.0298 & 0.0159 $[0.0118, 0.0201]$ & 0.0136 $[0.0106, 0.0169]$ & 0.0003 $[0.0001, 0.0005]$ & 0.0293 $[0.0248, 0.0340]$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1005,7 +1013,7 @@ Qwen3-4B & 1.3225 & 1.3219 & 0.4142 & 0.0031 & 0.1691 & 0.7355\\
 Qwen3.6-27B & 0.2774 & 0.2768 & 0.2263 & 0.0027 & 0.0061 & 0.0416\\
 Claude Opus 5.5 & 0.0535 & 0.0534 & 0.0378 & 0.0023 & 0.0133 & 0.0000\\
 Claude Sonnet 5.5 & 0.0714 & 0.0711 & 0.0469 & 0.0053 & 0.0130 & 0.0060\\
-GPT-6.2 Sol & \q & \q & \q & \q & \q & \q\\
+GPT-6.2 Sol & 0.0298 & 0.0298 & 0.0188 & 0.0001 & 0.0109 & 0.0000\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1155,9 +1163,10 @@ $0.006$--$0.016$); on 6{,}000 earlier draws the positive controls, the track rec
 $0.75$--$0.88$. The snapshot's stock
 is drawn first; a stock claim's value is drawn from it, and only then does the hidden stream decide whether the true
 stock equals the claim or the snapshot. The budget is set from the snapshot without the type, and every rejection of
-a draw happens before, and independently of, the hidden draws. On the test sets we will flag any subgroup defined at
-the opening message in which a method's mean cost falls clearly below the oracle's (\TBD{}), which
-Proposition~\ref{prop:decomp} rules out in expectation. (vi) Quality of the SAA orders, on 200 validation scenarios
+a draw happens before, and independently of, the hidden draws. On the test sets we flag any subgroup defined at
+the opening message in which a method's mean cost falls clearly below the oracle's ($z<-3$), which
+Proposition~\ref{prop:decomp} rules out in expectation; on the main test no prompted model has one, nor any with
+$z<-2$, among its 18 subgroups. (vi) Quality of the SAA orders, on 200 validation scenarios
 (3{,}476 pairs of scenario and true type): against the mean of 20 independent 200-sample SAA optima, the optimality
 gap estimate of \citet{mak1999monte} for the order $q^*$ averages $0.68\%$ of its cost (median $0.58\%$, 90th
 percentile $2.1\%$; one-sided 95\% upper bound $2.2\%$ on average). Re-solving every basis on fresh samples and
@@ -1746,5 +1755,17 @@ held-out evidence). The condition that
 a frontier model $a$ list below $b$ was made explicit after the validation runs that fix $b$, also before any test
 set: the frontier model with the lowest validation cost in the text condition had the lowest list price as well,
 so no frontier model is cheaper than it.
+
+% 2026-12-13: from results-T1-primary-2026-12-13 (ia_route 43733942, H from the freeze file f934a7b2).
+\paragraph{Result on the main test.}
+The strong model $b$ is GPT-6.2 Sol; $H$ holds 250 of the 1,000 scenarios, and $V_s>0$ in $37.9\%$ of them. With
+Qwen3-4B as $a$, $D$ is $-0.030$ $[-0.124, 0.057]$ in the text condition and $-0.123$ $[-0.244, -0.013]$ with the
+probabilities (unadjusted $p=0.048$, Holm $p=0.14$); with Qwen3.6-27B, $0.003$ $[-0.048, 0.034]$ and $0.015$
+$[0.008, 0.027]$ (Holm $p=0.012$). Only the last rejects, and in the direction where choosing by value costs more
+than choosing at random. Choosing by value recovers $0.27$, $0.35$, $0.24$ and $0.11$ of the gap between the two
+models, in the same order, against $0.25$ at random, and the correlation of $V_s$ with $c_b(s)-c_a(s)$ lies between
+$-0.05$ and $0.04$. Sol spends $\$0.0094$ per episode in text and $\$0.0114$ with the probabilities; sending only $H$
+to it spends a quarter of that, plus the open model's tokens. On this test, these results give no support for
+choosing a model by the value of information as defined here.
 
 \end{document}
