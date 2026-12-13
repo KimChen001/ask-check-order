@@ -839,7 +839,11 @@ charge when it applies. Questions and checks cost extra.
 Each prompted model has one decoding setting and one reply-length limit, the same in all three conditions and
 fixed on validation scenarios before any test run. Qwen3-4B decodes greedily with replies of up to 4,096 tokens;
 Qwen3.6-27B samples in thinking mode (temperature 0.6, top-$p$ 0.95, its earlier reasoning kept in the conversation)
-with replies of up to 32,000 tokens; \TBD{: the frontier models' settings}. The frontier model reached through
+with replies of up to 32,000 tokens. The three frontier models run at medium reasoning effort and are sent no
+sampling settings: the Claude models in Claude Code, which has no reply-length setting (its default never bound; the
+longest episode's whole output was 3,155 tokens), and GPT-6.2 Sol through the Responses API, as the provider's chat
+route runs it without reasoning, with replies of up to 32,768 tokens (every reply completed) and statelessly, so no
+reasoning is passed back between turns. The frontier model reached through
 the Responses API must answer every turn with a tool call (\texttt{tool\_choice} set to \texttt{required}), in all
 three conditions: on validation, 3 of its 100 full-table episodes ended without an order because it answered in
 prose or wrote the call as text. This model is named only by its provider's alias: the provider gives no dated
@@ -1288,6 +1292,7 @@ low cost and the probe does not, the model can represent the policy and cost alo
 training rates; on shifted rates we compare them with parse-then-solve, whose rates are as stale, and the oracle
 given the new rates. \TBD{}
 
+% 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d).
 % 2026-12-12: from spend-per-episode-2026-12-12.md (experiment session; usage fields of every episode record, no
 % result read; collect_spend.py 1f618745 laptop, 16dfc422 ORCD). GPU hours from sacct.
 \paragraph{Spend of the prompted runs.}
@@ -1302,13 +1307,17 @@ a university cluster. As elapsed time times GPUs, including each job's start-up 
 job's time limit, the main test took 0.47 GPU-hours for Qwen3-4B and 26.0 for Qwen3.6-27B (about 3.2, 4.8 and 17.1
 in the text, probabilities and full-table conditions), and the air-cargo test 0.93 and 18.4. Parse-then-solve's
 reader took about 0.24 GPU-hours for the main test and the reworded, shifted-rate and Online Retail II sets, with
-both deciders. \TBD{: GPT-6.2 Sol.}
+both deciders. The provider of GPT-6.2 Sol reports no bill, so its dollars follow the rule our runner used for its
+spending limit: the list prices of \$2 and \$10 per million input and output tokens, with cache writes at 1.25 times
+and cache reads at 0.1 times the input price; without the write surcharge they would be 10--16\% lower. Its records
+do not split reasoning from output. Its main-test runs on December 8 and 13 used the same tokens per episode.
 
 \begin{table}[h]
 \centering\small
 \caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500).
 Cache: input tokens read from the prompt cache. Output includes thinking tokens (in parentheses). Replies: model
-messages per episode. Dollars: the cost at API prices that Claude Code reports. A dash marks a value that is not
+messages per episode. Dollars: for the Claude models, the cost at API prices that Claude Code reports; for GPT-6.2
+Sol, our estimate at list prices (text). A dash marks a value that is not
 reported. Entries marked ? await runs still in progress.}
 \label{tab:spend}
 \begin{tabular}{llcrrrcc}
@@ -1321,7 +1330,9 @@ Main test & Claude Opus 5.5 & T & 17,204 & 12,504 & 1,129 (301) & 3.96 & 0.063\\
  & Claude Sonnet 5.5 & T & 15,950 & 11,395 & 919 (204) & 3.75 & 0.029\\
  & & P & 13,317 & 8,696 & 804 (144) & 3.03 & 0.027\\
  & & F & 17,684 & 9,978 & 781 (329) & 2.34 & 0.040\\
- & GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q\\
+ & GPT-6.2 Sol & T & 6,718 & 4,476 & 313 & 3.76 & 0.009\\
+ & & P & 7,418 & 4,991 & 454 & 3.80 & 0.011\\
+ & & F & 6,474 & 2,071 & 156 & 1.46 & 0.013\\
  & Qwen3.6-27B & T & 13,747 & -- & 2,088 & 4.35 & --\\
  & & P & 17,423 & -- & 3,163 & 4.77 & --\\
  & & F & 27,502 & -- & 6,713 & 3.02 & --\\
