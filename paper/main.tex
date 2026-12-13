@@ -565,7 +565,7 @@ generated (Appendix~\ref{app:release}).
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
 full table; T$-$P, P$-$F and F$-$Oracle in total cost are each prompted model's probability, consequence and
 use parts (Figure~\ref{fig:parts}). Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
-Table~\ref{tab:more}. Entries marked ? await runs still in progress.}
+Table~\ref{tab:more}; spend per episode in Table~\ref{tab:spend}. Entries marked ? await runs still in progress.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcccc}
@@ -577,7 +577,7 @@ Fixed / track-record rule & 0.202/0.129 & $-$123/19 & .57/.49 & .39/.35\\
 No-question oracle & 0.139 & 0 & 0 & 0\\
 Oracle & 0.088 & 100 & 0.21 & 0.25\\
 Text-prior oracle & 0.094 & 87 & 0.37 & 0.25\\
-Parse-then-solve & \q & \q & \q & \q\\
+Parse-then-solve & 0.127 & 24 & 0.20 & 0.23\\
 \midrule
 Qwen3-4B, prompted: T/P/F & 1.410/1.327/.503 & $\ll0$ & 1.73/.94/1.06 & .98/.61/.48\\
 Qwen3-4B, warm start & \q & \q & \q & \q\\
@@ -608,10 +608,11 @@ intervals are unadjusted, and the tests wait for GPT-6.2 Sol. All four informati
 from $0.053$ $[0.046, 0.060]$ for Claude Opus 5.5 to $0.49$ $[0.26, 0.73]$ for Qwen3-4B. The use part is $1\%$ of
 Opus's text-condition gap, $12\%$ of Sonnet's, $17\%$ of Qwen3.6-27B's and $31\%$ of Qwen3-4B's. The Claude
 models' largest part is the probability part, $0.036$ and $0.037$, more than five times the text-prior oracle's
-$0.007$ $[0.005, 0.008]$. In text, no prompted model beats the no-question oracle, and the track-record rule, fitted on training
-scenarios, costs less than all four ($0.129$); given the probabilities, both Claude models cost less than it.
-% TBD plan: GPT-6.2 Sol, parse-then-solve and the probe; the tests.
-\TBD{: GPT-6.2 Sol, parse-then-solve, the probe; the tests.}
+$0.007$ $[0.005, 0.008]$. In text, no prompted model beats the no-question oracle. The track-record rule, fitted on training
+scenarios, costs less than all four ($0.129$), and so does parse-then-solve ($0.127$), in which the same untrained
+Qwen3-4B only reads the text for the oracle; given the probabilities, both Claude models cost less than both.
+% TBD plan: GPT-6.2 Sol and the probe; the tests.
+\TBD{: GPT-6.2 Sol, the probe; the tests.}
 
 \paragraph{Where the loss arises.}
 Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
@@ -898,7 +899,8 @@ are chosen by exact expected cost on the 4,000 training scenarios, and all rules
 \paragraph{Further references.}
 Table~\ref{tab:more} reports references that the main text leaves out. \emph{Ask-all} asks about and checks every
 unknown, then orders on what it learned. \emph{Solver impact} and \emph{Minimax regret} (above) ask by
-solver-computed scores and use no probabilities. The \emph{hedged} oracles may also order off a basis, on the posterior mixture
+solver-computed scores and use no probabilities; parse-then-solve also runs with Minimax regret deciding in
+place of the oracle. The \emph{hedged} oracles may also order off a basis, on the posterior mixture
 of the truths (below). Each prompted model also runs in the text condition without the ask and check tools, and
 one-shot models write order quantities with no tools (\TBD{}).
 
@@ -915,6 +917,7 @@ Method & Message & Solver outcomes & Probabilities & Total cost & Gap closed (\%
 Ask-all & structured & none & no & \q & \q & \q & \q\\
 Solver impact & structured & table & no & 0.153 & $-$28 & 0.38 & 0.17\\
 Minimax regret & structured & table & no & 0.147 & $-$15 & 0.66 & 0.34\\
+Parse-then-solve, Minimax regret & text, parsed & table & no & 0.184 & $-$87 & 0.57 & 0.31\\
 Hedged no-question oracle & structured & table & yes & \q & \q & 0 & 0\\
 Hedged oracle & structured & table & yes & \q & \q & \q & \q\\
 Prompted models, no ask or check & text & $\le3$ previews & no & \q & \q & 0 & 0\\
@@ -924,7 +927,8 @@ One-shot models & text & none & no & \q & \q & 0 & 0\\
 \end{table}
 
 % 2026-12-11/12: from results-T1-descriptive-2026-12-11 (sections A-D, updated 12/12 with the Qwen models);
-% reference rows from claim-rates-reference-T1-2026-12-12.md (same frozen ia_eval.py outputs).
+% reference rows from claim-rates-reference-T1-2026-12-12.md (same frozen ia_eval.py outputs); parse-then-solve rows
+% from the same results file, updated 12/12 (eval-runs-v2-test-main-20261212-135931.json).
 \begin{table}[h]
 \centering\small
 \caption{Behaviour of the prompted models by condition on the main test, with the reference policies below. Asks
@@ -960,6 +964,8 @@ Minimax regret & -- & 0.66 & 0.34 & 0.006 & 0.197 & 0.274 & -- & --\\
 No-ask & -- & 0 & 0 & -- & 1.000 & 0.000 & -- & --\\
 Fixed rule & -- & 0.57 & 0.39 & 0.187 & 0.393 & 0.000 & -- & --\\
 Track-record rule & -- & 0.49 & 0.35 & 0.188 & 0.140 & 0.081 & -- & --\\
+Parse-then-solve & -- & 0.20 & 0.23 & 0.024 & 0.253 & 0.332 & 0.000 & --\\
+\quad Minimax regret deciding & -- & 0.57 & 0.31 & 0.018 & 0.197 & 0.326 & 0.000 & --\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1272,6 +1278,64 @@ learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control of \S\ref
 low cost and the probe does not, the model can represent the policy and cost alone did not teach it. Both see only
 training rates; on shifted rates we compare them with parse-then-solve, whose rates are as stale, and the oracle
 given the new rates. \TBD{}
+
+% 2026-12-12: from spend-per-episode-2026-12-12.md (experiment session; usage fields of every episode record, no
+% result read; collect_spend.py 1f618745 laptop, 16dfc422 ORCD). GPU hours from sacct.
+\paragraph{Spend of the prompted runs.}
+Table~\ref{tab:spend} gives each prompted model's mean spend per episode on the main test and the air-cargo test,
+read from the usage that every episode record stores (all 1,000 and all 500 records hold it). Spend is reported
+beside cost and never enters it. For the Claude models, input counts every prompt token, most of them read from the
+prompt cache, and output includes thinking; the dollars are the cost at API prices that Claude Code reports for each
+session, which prices cache writes and reads. With every input token at the list input price (\$4 and \$20 per
+million input and output tokens for Opus~5.5, \$2 and \$10 for Sonnet~5.5), the main-test means would be
+\$0.091--0.096 and \$0.035--0.043. The open models ran under vLLM, which reports no cache use, on NVIDIA L40S GPUs of
+a university cluster. As elapsed time times GPUs, including each job's start-up and the reruns of episodes cut by a
+job's time limit, the main test took 0.47 GPU-hours for Qwen3-4B and 26.0 for Qwen3.6-27B (about 3.2, 4.8 and 17.1
+in the text, probabilities and full-table conditions), and the air-cargo test 0.93 and 18.4. Parse-then-solve's
+reader took about 0.24 GPU-hours for the main test and the reworded, shifted-rate and Online Retail II sets, with
+both deciders. \TBD{: GPT-6.2 Sol.}
+
+\begin{table}[h]
+\centering\small
+\caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500).
+Cache: input tokens read from the prompt cache. Output includes thinking tokens (in parentheses). Replies: model
+messages per episode. Dollars: the cost at API prices that Claude Code reports. A dash marks a value that is not
+reported. Entries marked ? await runs still in progress.}
+\label{tab:spend}
+\begin{tabular}{llcrrrcc}
+\toprule
+Domain & Model & Cond. & Input tokens & Cache & Output (thinking) & Replies & \$ per episode\\
+\midrule
+Main test & Claude Opus 5.5 & T & 17,204 & 12,504 & 1,129 (301) & 3.96 & 0.063\\
+ & & P & 17,289 & 12,308 & 1,187 (342) & 3.78 & 0.066\\
+ & & F & 18,750 & 10,855 & 1,039 (502) & 2.44 & 0.086\\
+ & Claude Sonnet 5.5 & T & 15,950 & 11,395 & 919 (204) & 3.75 & 0.029\\
+ & & P & 13,317 & 8,696 & 804 (144) & 3.03 & 0.027\\
+ & & F & 17,684 & 9,978 & 781 (329) & 2.34 & 0.040\\
+ & GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q\\
+ & Qwen3.6-27B & T & 13,747 & -- & 2,088 & 4.35 & --\\
+ & & P & 17,423 & -- & 3,163 & 4.77 & --\\
+ & & F & 27,502 & -- & 6,713 & 3.02 & --\\
+ & Qwen3-4B & T & 12,397 & -- & 219 & 5.72 & --\\
+ & & P & 12,408 & -- & 217 & 5.22 & --\\
+ & & F & 29,444 & -- & 436 & 4.87 & --\\
+\midrule
+Air cargo & Claude Opus 5.5 & T & 29,302 & 23,069 & 1,783 (607) & 5.29 & 0.090\\
+ & & P & 27,842 & 21,321 & 1,830 (686) & 4.79 & 0.093\\
+ & & F & 49,144 & 40,030 & 2,977 (527) & 6.24 & 0.140\\
+ & Claude Sonnet 5.5 & T & 25,369 & 19,528 & 1,207 (241) & 4.74 & 0.037\\
+ & & P & 21,665 & 15,798 & 1,094 (187) & 3.91 & 0.036\\
+ & & F & 25,115 & 18,225 & 1,085 (188) & 3.84 & 0.040\\
+ & GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q\\
+ & Qwen3.6-27B & T & 31,847 & -- & 5,045 & 6.43 & --\\
+ & & P & 36,813 & -- & 5,711 & 6.41 & --\\
+ & & F & 181,454 & -- & 8,179 & 19.11 & --\\
+ & Qwen3-4B & T & 21,027 & -- & 325 & 6.74 & --\\
+ & & P & 23,779 & -- & 374 & 7.08 & --\\
+ & & F & 39,040 & -- & 588 & 9.14 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Proofs}
 \label{app:proofs}
