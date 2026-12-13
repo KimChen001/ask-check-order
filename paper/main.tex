@@ -1292,12 +1292,13 @@ low cost and the probe does not, the model can represent the policy and cost alo
 training rates; on shifted rates we compare them with parse-then-solve, whose rates are as stale, and the oracle
 given the new rates. \TBD{}
 
-% 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d).
+% 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d);
+% air-cargo Sol rows from its section 1b (sol_cargo_spend.py af80325a; means over the analysed 150 scenarios).
 % 2026-12-12: from spend-per-episode-2026-12-12.md (experiment session; usage fields of every episode record, no
 % result read; collect_spend.py 1f618745 laptop, 16dfc422 ORCD). GPU hours from sacct.
 \paragraph{Spend of the prompted runs.}
 Table~\ref{tab:spend} gives each prompted model's mean spend per episode on the main test and the air-cargo test,
-read from the usage that every episode record stores (all 1,000 and all 500 records hold it). Spend is reported
+read from the usage that every episode record stores (every record holds it). Spend is reported
 beside cost and never enters it. For the Claude models, input counts every prompt token, most of them read from the
 prompt cache, and output includes thinking; the dollars are the cost at API prices that Claude Code reports for each
 session, which prices cache writes and reads. With every input token at the list input price (\$4 and \$20 per
@@ -1310,15 +1311,18 @@ reader took about 0.24 GPU-hours for the main test and the reworded, shifted-rat
 both deciders. The provider of GPT-6.2 Sol reports no bill, so its dollars follow the rule our runner used for its
 spending limit: the list prices of \$2 and \$10 per million input and output tokens, with cache writes at 1.25 times
 and cache reads at 0.1 times the input price; without the write surcharge they would be 10--16\% lower. Its records
-do not split reasoning from output. Its main-test runs on December 8 and 13 used the same tokens per episode.
+do not split reasoning from output on the main test; on the air-cargo test they do, and also store the cost the
+provider reports with each response, which is 7--12\% below our estimate. Its main-test runs on December 8 and 13
+used the same tokens per episode.
 
 \begin{table}[h]
 \centering\small
-\caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500).
+\caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500, and
+150 for GPT-6.2 Sol, Appendix~\ref{app:cargo}).
 Cache: input tokens read from the prompt cache. Output includes thinking tokens (in parentheses). Replies: model
 messages per episode. Dollars: for the Claude models, the cost at API prices that Claude Code reports; for GPT-6.2
 Sol, our estimate at list prices (text). A dash marks a value that is not
-reported. Entries marked ? await runs still in progress.}
+reported.}
 \label{tab:spend}
 \begin{tabular}{llcrrrcc}
 \toprule
@@ -1346,7 +1350,9 @@ Air cargo & Claude Opus 5.5 & T & 29,302 & 23,069 & 1,783 (607) & 5.29 & 0.090\\
  & Claude Sonnet 5.5 & T & 25,369 & 19,528 & 1,207 (241) & 4.74 & 0.037\\
  & & P & 21,665 & 15,798 & 1,094 (187) & 3.91 & 0.036\\
  & & F & 25,115 & 18,225 & 1,085 (188) & 3.84 & 0.040\\
- & GPT-6.2 Sol & T/P/F & \q & \q & \q & \q & \q\\
+ & GPT-6.2 Sol & T & 13,085 & 9,848 & 483 (336) & 5.10 & 0.015\\
+ & & P & 13,988 & 10,532 & 516 (365) & 5.04 & 0.016\\
+ & & F & 41,663 & 36,312 & 1,041 (495) & 11.08 & 0.030\\
  & Qwen3.6-27B & T & 31,847 & -- & 5,045 & 6.43 & --\\
  & & P & 36,813 & -- & 5,711 & 6.41 & --\\
  & & F & 181,454 & -- & 8,179 & 19.11 & --\\
@@ -1641,6 +1647,15 @@ code archive & \texttt{f03c3d60f38950f134d658d9f84715fc7f5b4bc569d2dcdd282a7cef6
 \end{center}
 % 2026-12-11 freeze record: local_342ea932-.../cargo-freeze-record-2026-12-11.md (manifest covers 28 files and the
 % rendered prompts of val-00000; after the freeze only cg_bts.py's planned 2025 unlock has changed).
+% 2026-12-13: Sol's run size and the two logged deviations, from cargo-plan-deviations-after-freeze.md (d67f5b3c notes).
+As the plan allows, GPT-6.2 Sol's run size depends on its provider credit: scenarios run in index order, all three
+conditions of one before the next, and only complete blocks of 50 are analysed. The plan set the run's spending limit
+to the credit left; as the provider reports no credit, the limit was set above the full run's estimated cost instead,
+and the run stopped when the credit ran out. Its analysis therefore uses the first 150 scenarios, a number fixed
+before any of its results was read. This is one of two logged deviations from the plan; the other changes only the
+Python environment that launches the open models' runner, and the analysis recomputes every recorded cost and stops
+on any difference.
+
 The domain was
 designed after replenishment's validation runs had been seen. It was revised three times on validation, before any
 freeze. First, before any model had run, the solver moved from sampled delay days to the exact delay law. Then, since
