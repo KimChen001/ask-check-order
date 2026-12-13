@@ -153,8 +153,10 @@ use when the two disagree. We model record error as a stale snapshot; a check re
 
 Replenishment is also a setting where the value of a question can be computed rather than judged. This holds
 whenever an agent supplies the inputs of an optimization model, a solver makes the decision, and the unknowns have
-few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}), and a second one for air
-cargo (\S\ref{sec:env}). The agent never writes
+few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). To ask whether a model's
+diagnosis belongs to the model or to the decision, we build a second with the same recipe and other economics. A
+delay that a buyer can only report in replenishment is the decision itself in air cargo, where a forwarder re-plans
+shipments after a carrier's delay notice (\S\ref{sec:env}). The agent never writes
 order quantities. It chooses only the \emph{basis} of the order, the assumptions it rests on: which item, if any, is
 the priority (its shortages cost more), whether the budget is fixed or may stretch, and whether to use the buyer's
 number or the records'. A sample-average-approximation (SAA) model of holding and shortage cost turns the basis into
@@ -179,17 +181,17 @@ part}, the gap left when it has everything the oracle uses and must still decide
 which basis to order on. \emph{Information} is thus what the oracle uses that the agent's tools do not return, and
 \emph{use} is everything else. How the first two parts divide depends on the order in which information is added;
 how information divides from use does not, and our headline test asks whether the probabilities and the table
-together remove more than half of a model's text-condition gap (\S\ref{sec:setup}).
+remove more than half of a model's text gap (\S\ref{sec:setup}).
 
 \paragraph{What the split is for.}
 Each part points to a different remedy for an assistant built around a solver. A large probability part calls for
-calibrated rates, such as how often a buyer's corrections hold, estimated from the firm's own records; a large
+calibrated rates, such as how often a buyer's corrections hold; a large
 consequence part calls for a what-if tool that reports an order's cost under every possible truth, not only under
 the one assumed; a large use part calls for a better model, since more information no longer helps. The text
 condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact
 planner that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
 oracle is what the missing rates cost perfect reasoning, and each model's probability part is read against it.
-Claims about how well models judge rest on the use part and its split by decision.
+Claims about judgment rest on the use part and its split by decision.
 
 \paragraph{Where the loss arises.}
 The oracle's policy is a schedule, which fact to buy first and when to stop, so each decision is scored against the
@@ -202,16 +204,18 @@ Exact values need known rates, so the buyers are scripted on purpose, and the wo
 The task is small by design: three unknowns and at most one false claim keep
 the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question;
 parse-then-solve, the oracle acting on a parse of the text, shows what reading it costs. The task leaves room to gain: on the training scenarios, in
-units of the optimal order's expected cost, ordering at once on the basis best in expectation costs $0.156$ on
-average, the oracle $0.093$, the text-prior oracle \TBD{}, and the No-ask rule, which takes the message at face
-value, $0.349$ (Appendix~\ref{app:rules}).
+units of the optimal order's expected cost, ordering at once on the basis best in expectation costs $0.156$, the
+oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.349$ (Appendix~\ref{app:rules}).
 
 % 2026-12-13: added with the owner's approval ("可以，改") of the four points: the front half was replenishment
 % only; the air-cargo table is looked up, not given; failures to order count as use; the cargo claims stay modest.
 \paragraph{Two domains, two diagnoses.}
-In replenishment, the probabilities and the table remove more than half of each pre-registered model's
-text-condition gap, and in text the frontier models lose most by buying answers worth less than their price. In air
-cargo, the same measurement puts most of the loss in use for every model but GPT-6.2 Sol. There the agent looks up
+The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
+checking both pay; the probabilities and the table remove more than half of each pre-registered model's
+text-condition gap, and in text the frontier models lose most by buying answers worth less than their price, which
+points to calibrated rates. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
+the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
+rather than more information. There the agent looks up
 the table's cells, at most 60, rather than reading it whole, so its use part includes which cells it reads; our runs
 cannot separate this from the domain. In both, full-table episodes that end without an order, after a malformed call
 or a reply cut at the length limit, count as use. The air-cargo results are less firm: Sol ran on 150 scenarios, and
@@ -223,16 +227,12 @@ clustering by route and week changes half of the 20 test decisions.
   question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 4,000 training, 500 validation
   and 1,000 main test scenarios on public M5 sales, and four shifted test sets (held-out wording, shifted rates,
   another retailer, unseen prices); and a second domain, air cargo, with 500 test scenarios on public U.S. flight
-  records. Online Retail II scenarios ship as
-  files; for M5, whose rules forbid redistribution, code rebuilds every scenario and checks it against our hashes
-  (Appendix~\ref{app:release}).
+  records; M5 scenarios, whose data may not be redistributed, are rebuilt by code (Appendix~\ref{app:release}).
 \item The primary measurement: three information conditions that split each prompted model's gap to the oracle
   into probability, consequence and use parts, with a pre-registered test of information against use
   (\S\ref{sec:setup}).
 \item An evaluation of six prompted models against rule baselines and parse-then-solve, with each model's excess
-  cost split exactly by decision; a 4B reinforcement-learning probe is secondary (\S\ref{sec:setup}). In replenishment the information-vs-use contrast is positive for the five
-  pre-registered models (19 of 20 primary tests reject); in air cargo it keeps that sign only for GPT-6.2 Sol
-  (\S\ref{sec:results}).
+  cost split exactly by decision (\S\ref{sec:results}); a 4B reinforcement-learning probe is secondary.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ episode and whole table. Appendix~\ref{app:checks} checks the oracle by enumerat
 simulation, and tests whether a claim's text and value reveal its truth.
 
 \paragraph{A second domain: air cargo.}
-A freight forwarder's planner has three to six shipments booked on a flight, F0, and writes after the carrier
+Air cargo keeps the recipe and changes the economics. A freight forwarder's planner has three to six shipments booked on a flight, F0, and writes after the carrier
 announces a delay. Each shipment can stay, move to the route's next flight, F1, go by truck, or be expedited, and a
 solver picks the cheapest plan over whole days of the route's recorded delays \citep{bts2026ontime}. The notice is
 current. The basis adds whether deadlines are hard, whether the carrier's confirmation of the booking on F0 stands,
@@ -494,7 +494,7 @@ Prompted models: text & text & $\le3$ previews & no\\
 Can cost alone teach a 4B model the price of information? We train Qwen3-4B-Instruct \citep{qwen3} with LoRA
 \citep{hu2022lora}: a short supervised warm start on 2,000 random, format-valid episodes teaches the tool format, as
 in UserRL \citep{qian2025userrl}, and GRPO \citep{shao2024deepseekmath} then trains on the total cost
-\eqref{eq:reward} alone, with three seeds, each keeping its checkpoint with the lowest validation cost. Imitating the
+\eqref{eq:reward} alone, with three seeds, each keeping its lowest-validation-cost checkpoint. Imitating the
 oracle is the control: it separates what the model can represent from what cost alone teaches it. We keep GRPO's
 per-group standard-deviation normalization, a choice a weak probe may reflect (Appendix~\ref{app:train}); a weak
 result speaks only to this recipe. Comparisons with prompted models are descriptive.
@@ -509,12 +509,12 @@ ordering at once on the basis best in expectation. We report it also from No-ask
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes, No-ask's expected cost gap to the perfect-information order over the hidden types given the
-opening message.
+cost and by stakes, No-ask's expected gap to the perfect-information order over the hidden types given the
+message.
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
-episode}. Each decision $t$, a tool call or the final order, is charged its loss $\Delta_t\ge0$: the oracle's
+episode}. Each decision $t$ (a tool call or the order) is charged its loss $\Delta_t\ge0$: the oracle's
 expected reward from the best next step minus that from the step taken, both followed by optimal play, given what
 the agent knew (Appendix~\ref{app:proofs}).
 
@@ -602,7 +602,7 @@ DeepSeek V4.1 Flash: T/P/F & .167/.135/.278 & $-$55/8/$-$270 & .67/.37/.17 & .34
 \begin{figure}[t]
 \centering
 \includegraphics{figures/fig-parts.pdf}
-\caption{The text-condition gap to the oracle on the main test, as shares: (a) by part, with the use share's 95\%
+\caption{The text gap to the oracle on the main test, as shares: (a) by part, with the use share's 95\%
 interval, and gap $=$ text $-$ oracle; (b) by decision (Proposition~\ref{prop:decomp}). Values:
 Tables~\ref{tab:split} and~\ref{tab:decomp}.}
 \label{fig:parts}
@@ -618,10 +618,10 @@ ordering (Table~\ref{tab:split}). The use part is $1\%$ of the
 text-condition gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for
 Qwen3-4B and Flash, the probability part is the largest, for the frontier models $2.4$--$5.6$ times the text-prior oracle's.
 In text, only Sol costs less than the no-question oracle ($0.117$ against $0.139$) and the track-record rule
-($0.129$); parse-then-solve ($0.127$), in which the same untrained Qwen3-4B only reads the text for the oracle, costs
+($0.129$); parse-then-solve ($0.127$) costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
 % TBD plan: the probe.
-\TBD{: the probe.}
+\TBD{}
 
 \paragraph{Where the loss arises.}
 Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
@@ -645,31 +645,30 @@ table the agent looks up. Given the probabilities, Sonnet asks a
 third as often, orders earlier on wrong bases and costs more; with the table it orders on a basis it had not looked
 up in over half the episodes. Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without
 those episodes its contrast is near zero, as is Opus's. Clustering by route and week changes 10 of the 20 decisions,
-all four of Sol's among them, but not Sonnet's or Qwen3.6-27B's negative contrasts.
+all four of Sol's among them, but not Sonnet's or Qwen3.6-27B's contrasts.
 
 \paragraph{Further results.}
 Choosing a model by the value of information does not beat chance in either domain (Appendix~\ref{app:choice}).
-\TBD{: adopt, check or reject; cost and stakes; transfer.}
+\TBD{: claim actions; stakes; transfer.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
 \label{sec:limits}
 
-Our claims concern how agents price questions and checks for scripted buyers, not real buyers, with orders scored by the SAA model. Their answers are always truthful, precise and complete, checked records
-are always correct, an episode contains at most one false statement, the snapshot is stale only in the field a
-claim concerns, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
+Our claims concern how agents price questions and checks for scripted buyers, not real ones, with orders scored by the SAA model. Their answers are always truthful, precise and complete, checked records
+are always correct, an episode contains at most one false statement, the snapshot is stale only in a claim's
+field, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
 oracle computable. The text condition, like deployment without calibration data, rates prompted models against
 probabilities the text does not state; the other two are idealized, as no real assistant gets exact posteriors or a
 complete outcome table; and the split between the probability and consequence parts depends on the order of adding
-information. Real people answer less cleanly than scripted ones (Appendix~\ref{app:limits}).
+information.
 Requests follow fixed schemas of a few unknowns in two applications, so the results speak only to these small,
-templated problems. Proposition~\ref{prop:decomp} relies on the
-generator's wording carrying no information about the hidden variables, which holds by construction here but not for
-real messages. In air cargo, both error rates are ours, as no public data give them, and the table is looked up
+templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
+variables, true here by construction, not for real messages. In air cargo, both error rates are ours, as no public data give them, and the table is looked up
 rather than given. The phrase banks are templates; the held-out
-bank tests other wording, not free text. The prompted models ran through different interfaces with different controls on tool calls
-(Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider. Further limitations
-are in Appendix~\ref{app:limits}.
+bank tests other wording, not free text. The prompted models ran through interfaces with different tool-call controls
+(Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider. See also
+Appendix~\ref{app:limits}.
 
 \section{Conclusion}
 
@@ -677,7 +676,7 @@ are in Appendix~\ref{app:limits}.
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks and how it uses what it has. In replenishment the pre-registered models lose more for want of information
 than in using it; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
-assistant needs, calibrated rates, a what-if tool or a better model, thus depends on the decision. The measurement
+assistant needs, calibrated rates, a what-if tool or a better model, can thus depend on the decision. The measurement
 needs only an exact solver, finitely many hidden types and scripted people with known rates, and could be built for
 other decisions.
 
