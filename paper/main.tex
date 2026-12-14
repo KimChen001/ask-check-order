@@ -98,8 +98,8 @@ solver computes the order on public retail demand; and the Bayes-optimal policy,
 and check. Each model runs on the text alone, also with the probabilities of the hidden facts, and also with a table
 of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
 infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
-held-out replenishment scenarios, frontier models given the text alone often buy answers worth less than their
-price. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
+held-out replenishment scenarios, frontier models given the text alone lose most on questions and checks the
+oracle would not make. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
 and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
 did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
 added information than it loses in using it; the other models lose mostly in use.
@@ -143,7 +143,7 @@ information \citep{zhang2026terms}; in all three the prompt states the losses. W
 told to the agent, so it must judge how much an answer could change the order. What may be false is the
 requester's own statement of a solver input, and checking it is priced in one schedule with questions about the
 requester's preferences. The second step of the split adds the consequences of each decision, not the truth, and a
-text-prior oracle separates what the text withholds from what a model fails to infer.
+text-prior oracle separates what the text withholds from what a model fails to work out.
 
 Replenishment is a natural place to study this decision. Orders are usually computed by a planning model from
 inventory records and a few parameters, and the weak point is the inputs, not the arithmetic. Records are
@@ -197,9 +197,10 @@ consequence part calls for a what-if tool that reports an order's cost under eve
 the one assumed; a large use part calls for a better model, since more information no longer helps. The text
 condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact
 planner that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
-% 2026-12-14: the rest of the probability part named as inference (outside reviews, owner "可以啊").
-oracle is what the missing rates cost perfect reasoning; the rest of a model's probability part is inference it
-does not do.
+% 2026-12-14: the rest of the probability part named as inference (outside reviews, owner "可以啊"); evening:
+% "inference" narrowed to "does not work out" (outside review of v5: the probabilities also point to what matters).
+oracle is what the missing rates cost perfect reasoning; the rest of a model's probability part is what the model
+does not work out from the text.
 Claims about judgment rest on the use part and its split by decision.
 
 \paragraph{Where the loss arises.}
@@ -219,7 +220,7 @@ oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.34
 \paragraph{Two domains, two diagnoses.}
 The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
 checking both pay; the probabilities and the table remove more than half of each pre-registered model's
-text gap, and in text the frontier models lose most by buying answers worth less than their price, which
+text gap, and in text the frontier models lose most on questions and checks the oracle would not make, which
 points to supplying probabilities. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
 the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
 rather than more information. There the agent looks up
@@ -619,8 +620,8 @@ from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes f
 the negative contrast of DeepSeek V4.1 Flash, added later ($-0.30$): 31 of its 1,000 full-table episodes hit the
 reply limit before ordering. The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B and Flash, the probability part is the largest. For the
-frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is inference the model does not do,
-not missing rates.
+frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
+model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
 % TBD plan: the probe.
@@ -631,8 +632,7 @@ In text, questions and checks the oracle would not make carry most of the gap fo
 Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$). The frontier models ask
 over twice as often as the oracle ($0.47$--$0.61$ per episode against $0.21$), yet only $1$--$3\%$ of their
 questions and checks are one-step valueless, against $4\%$ for Flash, $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
-(Table~\ref{tab:behav}). They ask about facts that matter, but when the answer is worth less than its price or
-less than another step would be.
+(Table~\ref{tab:behav}). They ask about facts that matter, but when another step is worth more.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -662,9 +662,10 @@ Our claims concern how agents price questions and checks for scripted buyers, no
 are always correct, an episode contains at most one false statement, the snapshot is stale only in a claim's
 field, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
-other two are idealized, as no real assistant gets exact posteriors or a complete outcome table; the table also
-lengthens the prompt and does the solver's work, so the consequence part prices the table as delivered, not
-information alone.
+other two are idealized, as no real assistant gets exact posteriors or a complete outcome table. Each added input
+also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
+both parts price the inputs as delivered, not information alone; the table never comes without the probabilities,
+so their interaction is not measured.
 Requests follow fixed schemas of a few unknowns in two applications, so the results speak only to these small,
 templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
 variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The phrase banks are templates; the held-out
