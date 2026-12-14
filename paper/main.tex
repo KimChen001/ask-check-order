@@ -138,9 +138,12 @@ rarely known; asking by uncertainty or information gain \citep{zhang2025clarify,
 also pays for answers that would not change the decision. No benchmark gives the exact value of every question and
 check across a multi-turn interaction in which the requester's own statement may be false. The closest work scores
 checks against an exact optimum \citep{chu2026reliance,lee2026diva} or splits a model's gap to an optimum by adding
-information \citep{zhang2026terms}. Here what may be false is the requester's statement of a solver input, it is
-checked in one priced schedule with questions about the requester's preferences, and the second step of the split
-adds the consequences of each decision, not the truth.
+information \citep{zhang2026terms}; in all three the prompt states the losses. We differ in three ways
+(Table~\ref{tab:related}). The losses come from a solver on public sales data and, in the text condition, are not
+told to the agent, so it must judge how much an answer could change the order. What may be false is the
+requester's own statement of a solver input, and checking it is priced in one schedule with questions about the
+requester's preferences. The second step of the split adds the consequences of each decision, not the truth, and a
+text-prior oracle separates what the text withholds from what a model fails to infer.
 
 Replenishment is a natural place to study this decision. Orders are usually computed by a planning model from
 inventory records and a few parameters, and the weak point is the inputs, not the arithmetic. Records are
@@ -207,8 +210,7 @@ about the hidden facts beyond what it states, no agent reading the text beats th
 \paragraph{Why a scripted task.}
 Exact values need known rates, so the buyers are scripted on purpose, and the wording is drawn from phrase banks.
 The task is small by design: three unknowns and at most one false claim keep
-the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question;
-parse-then-solve, the oracle acting on a parse of the text, shows what reading it costs. The task leaves room to gain: on the training scenarios, in
+the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question. The task leaves room to gain: on the training scenarios, in
 units of the optimal order's expected cost, ordering at once on the basis best in expectation costs $0.156$, the
 oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.349$ (Appendix~\ref{app:rules}).
 
@@ -270,7 +272,7 @@ Ours & yes & solver & yes & posterior; table\\
 Table~\ref{tab:related} compares the closest work. In \citet{chu2026reliance}, a model relies on, verifies at a
 price, or assists a partner whose reliability is latent; models buy tests with zero expected value of information,
 and stating the exact posterior fixes some errors and introduces others. Their prompts state the costs and rules,
-from which the posterior follows; our text condition withholds the generator's rates and is still scored exactly.
+from which the posterior follows.
 \citet{lee2026diva} score the checks of 20 open-weight models (0.6B to 72B) on records and filings against an exact
 dynamic-programming optimum. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
 regret \citep{savage1951} a solver computes, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
@@ -619,8 +621,7 @@ reply limit before ordering. The use part is $1\%$ of the text gap for Opus and 
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B and Flash, the probability part is the largest. For the
 frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is inference the model does not do,
 not missing rates.
-In text, only Sol costs less than the no-question oracle ($0.117$ against $0.139$) and the track-record rule
-($0.129$); parse-then-solve ($0.127$) costs
+In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
 % TBD plan: the probe.
 \TBD{}
@@ -644,8 +645,7 @@ Here most of the value lies in checking, above all checking the booking (Appendi
 Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
 only for GPT-6.2 Sol, so no group statement about the frontier models is allowed. Both error rates are assumed, and
 clustering by route and week changes 10 of the 20 decisions, all four of Sol's among them, but not Sonnet's or
-Qwen3.6-27B's contrasts. For the other models the use part carries most or all of the gap; here it includes which
-cells of the table the agent looks up. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
+Qwen3.6-27B's contrasts. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
 bases and costs more; with the table it orders on a basis it had not looked up in over half the episodes.
 Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without those episodes its contrast is
 near zero, as is Opus's.
@@ -664,8 +664,7 @@ field, unlike real records, and the probabilities of hints, claims and errors ar
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
 other two are idealized, as no real assistant gets exact posteriors or a complete outcome table; the table also
 lengthens the prompt and does the solver's work, so the consequence part prices the table as delivered, not
-information alone; and the split between the probability and consequence parts depends on the order of adding
-information.
+information alone.
 Requests follow fixed schemas of a few unknowns in two applications, so the results speak only to these small,
 templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
 variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The phrase banks are templates; the held-out
