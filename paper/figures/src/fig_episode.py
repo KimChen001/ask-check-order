@@ -1,11 +1,14 @@
-"""fig-episode: one v2 validation episode (val-00234), the No-ask rule against the oracle. Writes fig-episode.tex.
+"""fig-episode: one v2 validation episode (figdata.SID, val-00038 since 12/13), the No-ask rule against the oracle.
+Writes fig-episode.tex.
 
     python build_figures.py episode        # runs this script, then compiles fig-episode.tex to ../fig-episode.pdf
 
 Every number and sentence comes from the scenario, its precomputed table and the environment's own code (figdata.py):
 the buyer's message and track record, the snapshot and open purchase orders, the check's reply, the value of the
 question the oracle skips, the two bases, their orders, expected costs under the true state, regrets and total costs.
-Prices are the scenario's own: c_q = 0.15 (a training price) and the purchase-order check c_c = 0.25 c_q = 0.0375.
+Prices are the scenario's own (val-00038: c_q = 0.05 and the purchase-order check c_c = 0.25 c_q = 0.0125).
+The layout assumes the story checked below (the oracle checks a false purchase-order claim, skips one question and
+orders; the No-ask rule adopts the claim); the hidden line names whatever the message does not state.
 Drawn for one column (8.15 cm, under the 3.25 in column).
 """
 
@@ -40,6 +43,11 @@ def num(x: float) -> str:
     return s if s else "0"
 
 
+def val(x: float) -> str:
+    """A regret or total cost: three decimals (3.615); below 0.1 up to four, no trailing zeros (0.0125, 0)."""
+    return f"{x:.3f}" if abs(x) >= 0.1 else num(x)
+
+
 def basis_words(b, short) -> str:
     k, beta, u = b
     return f"{'none' if k == 0 else short[k - 1]}, {'flexible' if beta else 'fixed'}, {'buyer' if u else 'snapshot'}"
@@ -57,14 +65,20 @@ def build(d: dict) -> str:
     # the figure's wording assumes this episode; fail loudly if the data say otherwise
     assert d["version"] == "v2"
     assert [s[0] for s in d["oracle_path"]] == ["ask", "place"] and d["oracle_path"][0][1] == "claim"
-    assert cl["type"] == "po" and not h["claim_true"] and h["k"] > 0 and h["beta"] == "flexible"
-    assert d["hints"]["key_item"] is None and d["hints"]["budget"] == "flexible"
-    assert list(d["oracle_skipped"]) == ["key"] and d["oracle_skipped"]["key"]["value"] < d["c_q"]
+    assert cl["type"] == "po" and not h["claim_true"] and h["k"] > 0
+    hints = d["hints"]
+    assert hints["key_item"] in (None, skus[h["k"] - 1]) and hints["budget"] in (None, h["beta"])
+    assert len(d["oracle_skipped"]) == 1                     # one question left unasked, worth less than its price
+    (topic, sk), = d["oracle_skipped"].items()
+    assert sk["value"] < d["c_q"] and topic in ("key", "budget")
     assert bn[2] == 1 and bo[2] == 0 and d["noask"]["n_ask"] == 0 and d["noask"]["n_check"] == 0
+    assert d["oracle"]["n_ask"] == 0 and d["oracle"]["n_check"] == 1
     assert not d["cut_at_truth"]["oracle"] and not d["cut_at_truth"]["noask"]   # no overspend charge in either total
     assert abs(d["c_c"] - d["costs"]["c_c_po"]) < 1e-12
     end = d["horizon_end"]
-    assert cl["snapshot_date"] > end >= cl["claimed_date"]   # the claim moves PO-2484 inside the cover period
+    # the claim moves the purchase order across the end of the cover period (into it or out of it)
+    assert (cl["snapshot_date"] > end) != (cl["claimed_date"] > end)
+    assert cl["template"] not in (["claim_po_late", 18], ["claim_po_early", 18])   # no ship-date wording
     qcost = d["c_q"] * d["oracle"]["n_ask"] + d["c_c"] * d["oracle"]["n_check"]
 
     po_of = {ln["sku"]: (po, ln["qty"]) for po in d["open_pos"] for ln in po["lines"]}
@@ -83,9 +97,15 @@ def build(d: dict) -> str:
     track = f"Track record: {d['track_j']} of this buyer's last {d['track_n']} corrections were confirmed."
     note = (f"Today {day(d['decision_date'])}; budget {money(d['B0'])}. The order covers demand to {day(end)}; "
             f"later POs do not count.")
-    hidden = (f"\\ico{{lock}}\\enspace\\textbf{{Hidden:}} priority item {tex(skus[h['k'] - 1])}; claim false "
-              f"(still due {day(cl['snapshot_date'])})")
-    sk = d["oracle_skipped"]["key"]
+    unstated = []
+    if hints["key_item"] is None:
+        unstated.append(f"priority item {tex(skus[h['k'] - 1])}")
+    if hints["budget"] is None:
+        unstated.append("budget fixed" if h["beta"] == "fixed" else f"budget flexible (up to {money(d['B1'])})")
+    unstated.append(f"claim false (still due {day(cl['snapshot_date'])})")
+    hidden = f"\\ico{{lock}}\\enspace\\textbf{{Hidden:}} " + "; ".join(unstated)
+    topic_arg = {"key": "key\\_item", "budget": "budget"}[topic]
+    skval = "0" if abs(sk["value"]) < 5e-4 else f"{sk['value']:.3f}"   # a worthless question reads "worth 0"
 
     def order(b: int) -> str:
         return " / ".join(str(int(round(x))) for x in q[b])
@@ -133,8 +153,8 @@ def build(d: dict) -> str:
 \node[anchor=north west, inner sep=0pt] (steps) at ([yshift=-4pt]tC.south west)
   {{\begin{{tabular}}{{@{{}}l@{{\hspace{{3pt}}}}l@{{\hspace{{6pt}}}}>{{\raggedright\arraybackslash}}p{{{W - 0.3 - 3.3:.2f}cm}}@{{}}}}
     \ico{{zoomcheck}} & \tool{{check\_records}}() & \textit{{``{tex(d['check_reply'])}''}}\\[2pt]
-    \ico[rule]{{message}} & \textcolor{{muted}}{{\tool{{ask\_buyer}}(key\_item)}} & \textcolor{{muted}}{{skipped: worth
-      {sk['value']:.3f} $<$ price $c_q={num(d['c_q'])}$}}\\[2pt]
+    \ico[rule]{{message}} & \textcolor{{muted}}{{\tool{{ask\_buyer}}({topic_arg})}} & \textcolor{{muted}}{{skipped: worth
+      {skval} $<$ price $c_q={num(d['c_q'])}$}}\\[2pt]
     \ico{{shoppingcart}} & \tool{{place\_order}}($b$) & $b=$ ({basis_words(bo, short)})\\
    \end{{tabular}}}};
 \node[fit=(tC)(steps), inner sep=0pt] (Cfit) {{}};
@@ -152,10 +172,10 @@ def build(d: dict) -> str:
     basis $(\hat k,\hat\beta,\hat u)$ & {basis_words(bn, short)} & {basis_words(bo, short)}\\
     order ({' / '.join(short)}) & {order(ino)} & {order(io)}\\
     expected cost, true state & {money(C[ino][vi])} & {money(C[io][vi])}\\
-    regret $r$ & {d['noask']['regret_norm']:.3f} & {d['oracle']['regret_norm']:.3f}\\
+    regret $r$ & {val(d['noask']['regret_norm'])} & {val(d['oracle']['regret_norm'])}\\
     $c_q\,n_{{\text{{ask}}}}+c_c\,n_{{\text{{check}}}}$ & 0 & $c_c={num(qcost)}$\\
     \midrule
-    total cost & \textbf{{{d['noask']['total_cost']:.3f}}} & \textbf{{{d['oracle']['total_cost']:.3f}}}\\
+    total cost & \textbf{{{val(d['noask']['total_cost'])}}} & \textbf{{{val(d['oracle']['total_cost'])}}}\\
     \bottomrule
    \end{{tabular}}}};
 

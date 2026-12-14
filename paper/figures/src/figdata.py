@@ -1,24 +1,27 @@
 """Numbers for fig-episode and fig-table-heatmap, all read from one v2 validation scenario (scenarios-v2/, tables-v2/).
 
-    python figdata.py            # prints the record and writes figdata-val-00234.json next to this file
+    python figdata.py            # prints the record and writes figdata-<SID>.json next to this file
 
 Read only: imports the environment's own code (ia_env, ia_policies, ia_table, ia_gen) and runs the No-ask rule and the
 oracle exactly as ia_eval.py does. No model, no solver call (the table is precomputed), no test split. Validation data
 are development data; the figures use them only to illustrate the environment.
 
-Why val-00234 (12/07, v2 environment). The v1 example, val-00091, no longer shows the story under v2: a stock check now
-costs 1.5 c_q = 0.075, more than the check is worth there (0.034), so the oracle adopts the claim like the No-ask rule.
-A scan of the 500 v2 validation scenarios found 42 where the claim is false and the oracle checks it; ten have three
-items (a 16 x 16 table). val-00234 is the one among them with the most plausible claim:
-  - the buyer has 10 of 10 past corrections confirmed (posterior 0.93 that the claim is true), yet the claim is false:
-    PO-2484 is still due 2014-09-23, after the protection interval ends (2014-09-13), not "as soon as 9/9";
-  - adopting it (the No-ask rule) counts 90 + 60 units that will not arrive in time and orders almost nothing:
-    regret 5.20;
-  - the oracle pays one purchase-order check (0.25 c_q = 0.0375 at the training price c_q = 0.15), learns the true
-    date, and does not ask for the priority item, whose answer is worth less than the 0.15 a question costs; it
-    places (none, flexible, snapshot) with regret 0.085, total cost 0.122;
-  - the budget is stated in the message ("stretch the budget a little": flexible), so it is known;
-  - no overspend charge applies to either order under the true state, and regrets lie in [0, 5.25].
+Why val-00038 (12/13, v2 environment). The 12/07 example, val-00234, used the template claim_po_early[18] ("can ship
+PO-2484 as soon as 9/9"), a ship date that the generator treats as the arrival date (an outside reader found it; see
+the paper's release appendix). The experiment session's scan (outputs/fig2/scan_fig2.py, validation only) kept the
+false purchase-order claims that the oracle checks and the No-ask rule adopts, with three items (a 16 x 16 table),
+neither order cut at the true state, and a claim that names an arrival date: eight qualify. val-00038 keeps the old
+example's point, a claim that is probably true but false and is checked anyway:
+  - the buyer has 7 of 10 past corrections confirmed (posterior 0.67 that the claim is true) and writes "Note PO-2269
+    moved out to Sep 12." (claim_po_late[17]); the snapshot has PO-2269 (50 x FOODS_3_534) due 2014-09-02, inside the
+    cover period that ends 2014-09-07, and the snapshot is right;
+  - adopting the claim (the No-ask rule) orders the 50 units again; with the budget it assumes fixed ($290) nothing
+    is left for the stated priority item FOODS_3_755: regret 3.615;
+  - the oracle pays one purchase-order check (0.25 c_q = 0.0125 at c_q = 0.05), learns the true date, does not ask
+    about the budget, whose answer is then worth 0, and places (FOODS_3_755, fixed, snapshot): regret 0, total 0.0125;
+  - the priority item is stated in the message; the budget is not (it is flexible, up to $377);
+  - no overspend charge applies to either order under the true state; regrets lie in [0, 14.6].
+The alternative val-00469 (early claim, but a 2-of-10 buyer, posterior 0.28) loses that point.
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ IA = SRC.parents[2]                                 # .local/research/interactio
 if str(IA) not in sys.path:
     sys.path.insert(0, str(IA))
 
-SID = "val-00234"
+SID = "val-00038"
 
 
 def load(sid: str = SID) -> dict:

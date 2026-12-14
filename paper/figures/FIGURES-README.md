@@ -1,5 +1,15 @@
 # Method figures
 
+**12/13: Figure 2 and the heatmap moved from val-00234 to val-00038.** val-00234's claim used the template
+claim_po_early[18] ("can ship PO-2484 as soon as 9/9"), a ship date that the generator treats as the arrival date;
+an outside reader found it, and the paper's release appendix now reports it with a check without those scenarios.
+The experiment session's scan (`outputs/fig2/`, validation only) proposed val-00038: a late claim ("Note PO-2269 moved
+out to Sep 12.") from a buyer with 7 of 10 confirmed (posterior 0.67), false, checked by the oracle (c_c 0.0125 at
+c_q 0.05), adopted by the No-ask rule (regret 3.615); the oracle skips the budget question (worth 0) and has regret 0.
+Figure 1's quote and track record follow it. `fig_episode.py` and `fig_table_heatmap.py` now check the story's shape
+rather than val-00234's values; the heatmap's colour scale runs to 15 (largest regret 14.58). The sections below on
+val-00234 are kept as history.
+
 There are four vector PDFs for the paper, plus the sources that make them. `figure1-draft.*` is the earliest draft
 and has not been changed. Only `fig-parts.pdf` shows results: the T1 numbers of all five registered prompted models
 from the frozen primary analysis (12/13), and of DeepSeek V4.1 Flash, added later, from the same frozen code run on
@@ -9,7 +19,7 @@ dashed bar instead.
 | File | Size | What it shows |
 |---|---|---|
 | `fig-overview.pdf` | 6.73 x 2.32 in, full width | Left two-thirds: the environment. It shows the buyer and records, the agent with its four actions, the order assumptions, the exact SAA solver and its table, and the episode's cost = regret + prices paid. Right third: the three information conditions, and one schematic bar of the gap to the oracle split into probability, consequence and use parts |
-| `fig-episode.pdf` | 3.23 x 3.46 in, one column | One v2 validation episode (val-00234): what the agent sees, what is hidden, what the oracle checks, skips and orders, and the No-ask rule against the oracle |
+| `fig-episode.pdf` | 3.23 x 3.46 in, one column | One v2 validation episode (val-00038 since 12/13): what the agent sees, what is hidden, what the oracle checks, skips and orders, and the No-ask rule against the oracle |
 | `fig-table-heatmap.pdf` | 3.08 x 3.03 in, one column | The 16 x 16 regret table of the same scenario. The true type, the No-ask row and the diagonal are marked |
 | `fig-parts.pdf` | 3.01 x 2.26 in, one column | Figure 3. (a) Each prompted model's text-condition gap to the oracle as shares of the use, consequence and probability parts, with the use share's 95% interval and the gap; (b) the same gap by decision (Proposition 1) |
 
@@ -40,8 +50,9 @@ How the scripts get their numbers:
 - `figdata.py` imports the environment's own code (`ia_gen`, `ia_table`, `ia_policies`, `ia_env`), read only.
 - It forces `IA_VERSION=v2`, so it uses `scenarios-v2/` and `tables-v2/`, validation split only.
 - Nothing runs a model, calls an API or the solver, or reads a test window.
-- `python figdata.py` prints the episode's record and writes `src/figdata-val-00234.json`. The old v1 file
-  `figdata-val-00091.json` was removed on 12/07.
+- `python figdata.py` prints the episode's record and writes `src/figdata-<SID>.json` (now `figdata-val-00038.json`).
+  The old v1 file `figdata-val-00091.json` was removed on 12/07; `figdata-val-00234.json` is kept as the record of the
+  12/07–12/13 figures.
 
 Other tools:
 - `python icons.py` regenerates `src/figicons.tex` from the SVGs cached in `src/icons/`. It downloads only icons that

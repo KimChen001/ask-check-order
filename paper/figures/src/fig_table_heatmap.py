@@ -1,4 +1,5 @@
-"""fig-table-heatmap: the regret table of v2 validation scenario val-00234. Writes fig-table-heatmap.tex.
+"""fig-table-heatmap: the regret table of the v2 validation scenario figdata.SID (val-00038 since 12/13).
+Writes fig-table-heatmap.tex.
 
     python build_figures.py heatmap        # runs this script, then compiles fig-table-heatmap.tex
 
@@ -24,8 +25,8 @@ from figdata import SID, load
 
 SRC = Path(__file__).resolve().parent
 CELL = 0.30                                         # cm; 16 cells = 4.80 cm
-RMAX = 5.5                                          # top of the colour scale (largest regret here: 5.250)
-TICKS = [0, 0.1, 0.5, 1, 2, 5]
+RMAX = 15.0                                         # top of the colour scale (largest regret in val-00038: 14.582)
+TICKS = [0, 0.1, 0.5, 1, 2, 5, 10]
 # ColorBrewer Greens, 9 classes (single hue, print- and colour-vision-safe)
 GREENS = ["F7FCF5", "E5F5E0", "C7E9C0", "A1D99B", "74C476", "41AB5D", "238B45", "006D2C", "00441B"]
 
@@ -55,7 +56,9 @@ def build(d: dict) -> str:
     # the figure's labels assume this scenario; fail loudly if the data say otherwise
     assert n == 16 and len(short) == 3
     assert d["version"] == "v2"
-    assert bases[vi] == (2, 1, 0) and bn == (0, 1, 1) and bo == (0, 1, 0)
+    h = d["hidden"]
+    assert bases[vi] == (h["k"], int(h["beta"] == "flexible"), int(h["claim_true"]))
+    assert bn[2] == 1 and bo[2] == 0                # No-ask adopts the claim, the oracle plans on the snapshot
     assert all(r[i][i] == 0 for i in range(n))
     assert max(max(row) for row in r) < RMAX and min(min(row) for row in r) > -0.01
     assert abs(r[ino][vi] - d["noask"]["regret_norm"]) < 1e-9 and abs(r[io][vi] - d["oracle"]["regret_norm"]) < 1e-9
@@ -141,8 +144,11 @@ def build(d: dict) -> str:
 
     key(xa, ys[0], "agtD, line width=0.9pt", "No-ask basis (row)", wide=True)
     key(xb, ys[0], "envD, line width=0.9pt", "true type (column)")
-    key(xa, ys[1], f"hil, line width=1.1pt, fill={colour(r[ino][vi])}", f"No-ask under the truth: $r={r[ino][vi]:.3f}$")
-    key(xb, ys[1], f"ink, line width=1.1pt, fill={colour(r[io][vi])}", f"oracle's basis: $r={r[io][vi]:.3f}$")
+    def rv(x: float) -> str:
+        return "0" if abs(x) < 5e-4 else f"{x:.3f}"
+
+    key(xa, ys[1], f"hil, line width=1.1pt, fill={colour(r[ino][vi])}", f"No-ask under the truth: $r={rv(r[ino][vi])}$")
+    key(xb, ys[1], f"ink, line width=1.1pt, fill={colour(r[io][vi])}", f"oracle's basis: $r={rv(r[io][vi])}$")
     add(f"\\fill[ink] ({xa + s / 2:.3f},{ys[2]:.3f}) circle (0.032);")
     add(f"\\node[anchor=west, inner sep=0pt] at ({xa + s + 0.10:.3f},{ys[2]:.3f}) "
         f"{{basis $=$ truth: the full-information optimum, $r=0$}};")

@@ -3,8 +3,9 @@
 % v4 (12/07, panel request): the left two-thirds is the environment (buyer and records, the agent with its four
 % actions, the exact solver, the episode's cost); the right third is the three information conditions and one
 % schematic bar of the gap to the oracle split into probability, consequence and use parts. No training, no model
-% names. The buyer's sentence and track record are those of v2 validation scenario val-00234 (the scenario of
-% fig-episode and fig-table-heatmap); the order-assumption example is illustrative; the small table grid is a motif and
+% names. The buyer's sentence and track record are those of v2 validation scenario val-00038 (the scenario of
+% fig-episode and fig-table-heatmap since 12/13; before, val-00234, whose "can ship ... as soon as" named a ship
+% date the generator read as the arrival date); the order-assumption example is illustrative; the small table grid is a motif and
 % the bar is schematic: neither is data.
 % Icons: Tabler (MIT), see figicons.tex and icons/LICENSE-tabler.txt.
 \documentclass[10pt,tikz,border=1pt]{standalone}
@@ -40,9 +41,9 @@
 \node[rectangle callout, draw=ink, fill=white, line width=0.5pt, rounded corners=2pt,
       callout absolute pointer={(0.86,4.93)}, text width=2.02cm, align=left, inner sep=2.4pt,
       font=\sixhalf\itshape, anchor=north east] (bubble) at (3.12,5.42)
-  {``\ldots Elmstead Grocers Supply can ship PO-2484 as soon as 9/9.''};
+  {``\ldots PO-2269 moved out to Sep 12.''};
 \node[tag, anchor=north east, align=right] (track) at ([yshift=-2.5pt]bubble.south east)
-  {track record:\\10 of 10 confirmed};
+  {track record:\\7 of 10 confirmed};
 
 % snapshot (seen) and live records (hidden): 3 x 3 grids, the claimed field highlighted in both
 \foreach \gx/\gf in {0.40/envF, 2.10/white} {

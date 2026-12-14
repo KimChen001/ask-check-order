@@ -118,7 +118,7 @@ assumption costs money that is only visible later. The benchmark's messages are 
 requests (Figure~\ref{fig:episode}).
 
 % Method overview, drawn at the text width (figures/src/fig-overview.tex). The buyer's sentence and track record are
-% those of validation scenario val-00234 (v2, 12/07); the rest is schematic. The earlier draft is kept as figures/figure1-draft.*.
+% those of validation scenario val-00038 (v2; val-00234 until 12/13); the rest is schematic. The earlier draft is kept as figures/figure1-draft.*.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-overview.pdf}
@@ -383,19 +383,19 @@ share wording and value distributions. All text comes from phrase banks: about 2
 and, for the phrase-shift test, a separate bank of 10 variants for each of 13 slots, written before any test set by
 another AI agent (Appendix~\ref{app:release} says what it was shown).
 
-% One validation episode (figures/src/fig_episode.py, val-00234, v2): an illustration of the environment, not a result.
-% Numbers from figures/FIGURES-README.md (figures session, 12/07).
+% One validation episode (figures/src/fig_episode.py, val-00038, v2): an illustration of the environment, not a result.
+% 12/13: moved from val-00234, whose claim named a ship date (see the release appendix); numbers from
+% figures/src/figdata-val-00038.json, identical to the experiment session's outputs/fig2 copy.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-episode.pdf}
-\caption{One validation episode (val-00234), an illustration of the environment, not evidence about any method. The
-buyer, whose last 10 corrections were all confirmed, says purchase order PO-2484 can ship as soon as September 9; the
-snapshot has it due September 23, after the order's cover date of September 13, and the snapshot is right. The
-No-ask rule (\S\ref{sec:setup}) adopts the claim, counts 150 units that will arrive too late, and has regret
-$5.199$. Although the claim is probably true (posterior $0.93$), the oracle checks the record, a purchase-order
-lookup ($c_c=0.0375$); it does not ask for the priority item, whose answer is worth $0.022$ here, less than
-$c_q=0.15$; and it orders on the snapshot: regret $0.085$, total cost $0.122$. Expected costs are holding and
-shortage costs under the true state and type, on 20{,}000 held-out samples.}
+\caption{One validation episode (val-00038), an illustration of the environment, not evidence about any method. The
+buyer (7 of 10 past corrections confirmed) says purchase order PO-2269 has moved out to September 12, past the
+order's cover date; the snapshot has it due September 2 and is right. The No-ask rule (\S\ref{sec:setup}) adopts the
+claim and orders the 50 units again, which leaves nothing for the priority item under the budget it assumes fixed:
+regret $3.615$. Although the claim is probably true (posterior $0.67$), the oracle checks the record
+($c_c=0.0125$), skips the budget question, then worth nothing ($c_q=0.05$), and orders on the snapshot: regret $0$,
+total cost $0.0125$. Expected costs are under the true state and type, on 20{,}000 held-out samples.}
 \label{fig:episode}
 \end{figure}
 
@@ -1210,12 +1210,14 @@ table, so this noise is shared by all comparisons.
 \label{app:example}
 Figure~\ref{fig:table} shows the whole table of the scenario in Figure~\ref{fig:episode}, as the environment stores it.
 Rows are the bases the agent can place and columns the possible truths, ordered the same way, so the diagonal is the
-perfect-information optimum. Because the budget never binds in this scenario, the two budget levels give identical rows
-and identical columns, and no answer about the budget can change the order. Adopting the false claim costs most when
-FOODS\_3\_228 would be the priority item. Like Figure~\ref{fig:episode}, it illustrates the environment and is not a
-result.
+perfect-information optimum. On the snapshot, where the purchase order arrives in time, every order spends well under
+the budget, so the two budget levels give identical rows: once the claim is known to be false, no answer about the
+budget can change the order, which is why the oracle does not ask. On the buyer's value the budget binds: under a
+fixed budget, the 50 units ordered again leave nothing for FOODS\_3\_755. Like Figure~\ref{fig:episode}, it
+illustrates the environment and is not a result.
 
-% Outcome table of val-00234 (figures/src/fig_table_heatmap.py, v2).
+% Outcome table of val-00038 (figures/src/fig_table_heatmap.py, v2; val-00234 until 12/13). Ranges in the caption:
+% r[(k,beta,1)][(k,beta,0)] (adopt) and r[(k,beta,0)][(k,beta,1)] (ignore) over the 8 (k,beta) pairs.
 \begin{figure}[h]
 \centering
 \includegraphics{figures/fig-table-heatmap.pdf}
@@ -1223,8 +1225,9 @@ result.
 columns the 16 possible truths; both are ordered by claim, priority item and budget level. Each cell is the
 normalized regret $r$ of that basis' order under that truth, plus $\psi=0.25$ where the order spends over that
 truth's budget (square-root colour scale); the diagonal is the perfect-information optimum. In the true column, the
-No-ask basis, which adopts the claim, has $5.199$ and the oracle's basis $0.085$. Adopting a false early-delivery
-claim costs $1.6$ to $5.3$ under every truth with a false claim; ignoring a true one costs $0.5$ to $1.1$.}
+No-ask basis, which adopts the claim, has $3.615$ and the oracle's basis $0$. A basis that adopts the false delay but
+is right about the priority item and the budget has regret $1.3$ to $3.6$; one that ignores a true delay has $0.24$ to
+$14.6$, most when FOODS\_3\_534, the delayed item, is the priority item.}
 \label{fig:table}
 \end{figure}
 
@@ -1551,12 +1554,16 @@ the agent was shown these runs and rewrote the variants that contained them, unt
 phrases match the training bank by design. The bank was used only to check that
 it renders the same scenarios as the training bank, never to develop or tune a method.
 % 2026-12-13: found by an outside reader of the working paper; counts and the check without these scenarios come from
-% the experiment session. When Figure 2 is replaced by an episode with unambiguous wording, drop "Figure ... shows one".
+% the experiment session (results-shipdate-robustness-2026-12-13.md; frozen ia_eval.py, the 8 ids dropped before
+% scoring). Figure 2 was then moved to val-00038, whose claim has no ship-date wording.
 After the test results were read, we found that two of the 20 training variants for a purchase order said to arrive
 late, and two for one said to arrive early, state a ship date (``can't ship \ldots{} until'', ``can ship \ldots{} as soon
 as'') that the generator uses as the arrival date. A shipment arrives after it ships, so these messages misstate what
-the claim means; Figure~\ref{fig:episode} shows one. \TBD{: share of main-test scenarios with these variants, and the
-primary quantities without them.} The main test's items appear in no training or validation scenario. The main-test and Online Retail
+the claim means. They occur in 8 of the 1,000 main-test scenarios (5 late, 3 early), in at most 2.2\% of each other
+test set, and in none of the phrase-shift test, whose bank has no such wording. Scoring the main test without these 8
+changes no primary decision. The largest change in a mean is Qwen3.6-4B's probability part, from 0.083 to 0.115, not
+significant either way; every other mean moves by less than 0.03. Among the two-way cluster rows, GPT-6.2 Sol's use
+part now rejects (Holm $p$ 0.046 against 0.095), with its mean unchanged. The main test's items appear in no training or validation scenario. The main-test and Online Retail
 II periods served as development data for earlier, separate work by the authors on the same demand series, whose
 results we saw; the supply-side rules come from that work and were set partly on these periods, while everything
 specific to this paper (buyers, prices, $\psi$, tools, rules and training) was set on training and validation
