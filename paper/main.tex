@@ -697,17 +697,20 @@ one, and both cost money in this setting. We therefore report the two errors sep
 The buyers are scripted, so the results do not show how such an agent would treat real people.
 
 \section*{AI Disclosure Statement}
-Language models are part of the method: we train an open-weight model (Qwen3-4B-Instruct), and prompted open and frontier models are evaluated (\S\ref{sec:setup}). Beyond the method, two AI assistants were used
-substantively. Claude Code (Anthropic), working under the authors' direction, helped draft the study design; wrote
-and tested the code (environment, generator and its training phrase bank, solver tables, baselines, oracle,
-evaluation and training scripts) and
-ran the experiments, and a separate Claude Code subagent with a fresh context, given only the setting, the slots
-and formatting rules (no training wording), wrote the held-out phrase bank; proposed and checked derivations, including the multi-step value of information and
-Proposition~\ref{prop:decomp}; searched for related work and checked each reference against its arXiv page, publisher page or an index record (Crossref, Europe PMC, zbMATH Open or OpenReview); and drafted and edited the text. A GPT model (OpenAI) reviewed a draft, and some of its comments led to
-revisions. The Claude models evaluated come from the same developer as the coding assistant; they ran with the same prompt
-and tools as the other prompted models, through Claude Code, which adds a short environment block, prefixes the
-tool names and may run several tool calls from one reply, in one fresh session per episode with no access to project files, notes
-or earlier episodes (Appendix~\ref{app:prompt}). The authors reviewed all content and are responsible for it.
+% 2026-12-14: rewritten with the owner ("这个可以啊，可以啊"): the ideas, design (regret scoring, SAA model) and claims are
+% the authors'; experiments and the literature search were joint; Claude Code wrote the text from the authors' ideas.
+% The Claude Code interface details moved out of this statement are all in Appendix A (app:prompt).
+Language models are part of the method: we train an open-weight model (Qwen3-4B-Instruct) and evaluate prompted open
+and frontier models (\S\ref{sec:setup}). Beyond the method, AI assistants were used substantively. The authors posed
+the research question, chose the two domains, designed the study, including the regret-based scoring and the SAA
+ordering model, and decided what the paper claims. Claude Code (Anthropic), working with the authors, worked out and
+checked derivations from their ideas, including Proposition~\ref{prop:decomp}; wrote and tested the code; ran the
+experiments together with the authors; wrote the held-out phrase bank in a separate session that saw no training
+wording (\S\ref{sec:env}); checked every reference that the authors and it found against a primary record; and wrote
+and edited the text from the authors' ideas and decisions. A GPT model (OpenAI) and Claude Opus 5.5 (through the
+P-Accept tool) reviewed drafts, and some of their comments led to revisions. The Claude models evaluated come from
+the same developer as the coding assistant and ran through Claude Code with the same prompt and tools
+(Appendix~\ref{app:prompt}). The authors checked the results and the text and are responsible for all content.
 
 \bibliographystyle{icml2027}
 \bibliography{refs}
