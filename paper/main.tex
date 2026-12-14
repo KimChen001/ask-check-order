@@ -1328,8 +1328,8 @@ Each seed keeps the checkpoint with the lowest mean total cost on the first 100 
 validations its training job ran. Two points the plan left open were settled before any test run: only checkpoints
 with a recorded validation are candidates (for seed 2, steps 180 and 280 have none, as a time limit or a requeue
 overwrote their logs), and ties go to the earliest step. Ties are common: across seeds and steps the validation cost
-repeats exactly at $0.2147$ and at $0.2271$, so many checkpoints score identically on all 100 scenarios. Seed 2 keeps
-step 40 and seed 3 step 240 of 310, both at $0.2147$. \TBD{: seed 1's checkpoint, GPU hours and validation curves.}
+repeats exactly at $0.2147$ and at $0.2271$, so many checkpoints score identically on all 100 scenarios. Seeds 1, 2 and 3 keep
+steps 80, 40 and 240 of 310, all at $0.2147$. \TBD{: GPU hours and validation curves.}
 
 \paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle instead of reinforcement
 learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control of \S\ref{sec:setup}: if imitation reaches a
