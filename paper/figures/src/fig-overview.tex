@@ -137,14 +137,15 @@
 % ================================================================== right third: three information conditions
 \draw[grp, fill=white] (11.85,0.00) rectangle (17.00,5.80);
 \node[grptitle] at (11.99,5.67) {Three information conditions};
-\cond{4.66}{0.76}{\iconf[ink]{message}{12.31,5.04}{0.34}}{(1) Text only}{the message, the snapshot and the prices}
-\cond{3.80}{0.76}{\icon[ink]{scale}{12.31,4.18}{0.36}}{(2) + probabilities}{of the hidden facts, given the message}
-\cond{2.75}{0.95}{\iconf[ink]{table}{12.31,3.22}{0.34}}{(3) + outcome table}{what each order would cost under each
+\cond{4.66}{0.76}{\iconf[ink]{message}{12.31,5.04}{0.34}}{(T) Text only}{the message, the snapshot and the prices}
+\cond{3.80}{0.76}{\icon[ink]{scale}{12.31,4.18}{0.36}}{(P) + probabilities}{of the hidden facts, given the message}
+\cond{2.75}{0.95}{\iconf[ink]{table}{12.31,3.22}{0.34}}{(F) + outcome table}{what each order would cost under each
   truth; the truth stays hidden}
 \draw[arr] (14.30,2.75) -- (14.30,1.67);
 \node[lab, anchor=west, align=left] at (14.38,2.24) {each model's cost gap\\to the oracle};
 
-% one schematic bar on a cost axis: oracle at 0, condition (1) at the right end
+% one schematic bar on a cost axis: the oracle's mean cost m_O at the left, the text condition's m_T at the right;
+% the ticks are the mean costs of Equation (1) in the paper
 \fill[agtF] (12.45,1.25) rectangle (13.65,1.63);
 \fill[solF] (13.65,1.25) rectangle (15.15,1.63);
 \fill[envF] (15.15,1.25) rectangle (16.65,1.63);
@@ -153,7 +154,7 @@
 \node[font=\sixhalf, inner sep=0pt] at (13.05,1.44) {use};
 \node[font=\sixhalf, inner sep=0pt] at (14.40,1.44) {consequence};
 \node[font=\sixhalf, inner sep=0pt] at (15.90,1.44) {probability};
-\foreach \x/\t in {12.45/{oracle (0)},13.65/{(3)},15.15/{(2)},16.65/{(1)}} {
+\foreach \x/\t in {12.45/{$m_O$},13.65/{$m_F$},15.15/{$m_P$},16.65/{$m_T$}} {
   \draw[ink, line width=0.5pt] (\x,1.63) -- (\x,1.71);
   \node[anchor=south, inner sep=0pt, font=\sixpt] at (\x,1.74) {\t};
 }
