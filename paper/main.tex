@@ -932,14 +932,16 @@ Table~\ref{tab:more} reports references that the main text leaves out. \emph{Ask
 unknown, then orders on what it learned. \emph{Solver impact} and \emph{Minimax regret} (above) ask by
 solver-computed scores and use no probabilities; parse-then-solve also runs with Minimax regret deciding in
 place of the oracle. The \emph{hedged} oracles may also order off a basis, on the posterior mixture
-of the truths (below). Each prompted model also runs in the text condition without the ask and check tools, and
-one-shot models write order quantities with no tools (\TBD{}).
+of the truths (below). Two references in the analysis plan were not run, for cost: prompted models without the
+ask and check tools, and one-shot models that write order quantities with no tools; the no-question oracle prices
+ordering without questions.
 
 \begin{table}[h]
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Further references on the main test (M5, 1,000 scenarios); total cost and gap closed as in
-Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. Entries marked ? await
-runs still in progress.}
+Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. The hedged rows are exact
+expectations over the hidden variables at each scenario's opening message; on that basis the oracle costs 0.087 and
+the no-question oracle 0.139, and their questions and checks per episode are 0.21 and 0.25.}
 \label{tab:more}
 \begin{tabular}{llllcccc}
 \toprule
@@ -949,10 +951,8 @@ Ask-all & structured & none & no & 0.371 & $-$452 & 1.25 & 0.61\\
 Solver impact & structured & table & no & 0.153 & $-$28 & 0.38 & 0.17\\
 Minimax regret & structured & table & no & 0.147 & $-$15 & 0.66 & 0.34\\
 Parse-then-solve, Minimax regret & text, parsed & table & no & 0.184 & $-$87 & 0.57 & 0.31\\
-Hedged no-question oracle & structured & table & yes & \q & \q & 0 & 0\\
-Hedged oracle & structured & table & yes & \q & \q & \q & \q\\
-Prompted models, no ask or check & text & $\le3$ previews & no & \q & \q & 0 & 0\\
-One-shot models & text & none & no & \q & \q & 0 & 0\\
+Hedged no-question oracle & structured & table & yes & 0.133 & 12 & 0 & 0\\
+Hedged oracle & structured & table & yes & 0.084 & 106 & 0.20 & 0.23\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1102,12 +1102,12 @@ probability divided by its optimal cost, so that before any cut the objective is
 solved within the snapshot's spend $B_0$, one assuming a fixed budget. Every candidate is scored as the environment
 scores an order, cut to the true budget and charged $\psi$. Among orders that spend at most $B_0$ the mixture order is
 exact; above $B_0$ the cut makes the problem non-separable, so the hedged references are feasible, not Bayes-optimal, and never worse than ordering on
-the best basis. On 500 validation scenarios, in expectation over the hidden variables, hedging lowers the cost of
-ordering without questions from $0.136$ to $0.129$ and the oracle's from $0.084$ to $0.081$. Hedging alone thus
-closes $14\%$ of the gap between the two oracles, and with both hedged the value of asking and checking is $0.048$,
-against $0.052$ when both commit to a basis: the restriction to bases enlarges it by about 8\%. The hedged oracle
-asks as often (0.43 questions per episode, against 0.44) and takes a different first action in 6 of 500 scenarios.
-Hedging matters most when the claim concerns a purchase order's date.
+the best basis. On the 1,000 main-test scenarios, in expectation over the hidden variables, hedging lowers the cost
+of ordering without questions from $0.139$ to $0.133$ and the oracle's from $0.087$ to $0.084$. Hedging alone thus
+closes $12\%$ of the gap between the two oracles, and with both hedged the value of asking and checking is $0.049$,
+against $0.052$ when both commit to a basis: the restriction to bases enlarges it by about 7\%. The hedged oracle
+asks and checks about as often ($0.43$ per episode, against $0.45$) and takes a different first action in 29 of
+1,000 scenarios. On validation, hedging mattered most when the claim concerned a purchase order's date.
 
 % Ladder numbers: experiment status note 12/04 04:50, ia_decomp.py ladder, outputs/ladder-v2-train-20261204-043810.json
 % (on ORCD). The ladder conditions on each scenario's drawn opening message; ia_rules.py's exact means average over
