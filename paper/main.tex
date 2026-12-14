@@ -658,14 +658,14 @@ Choosing a model by the value of information does not beat chance in either doma
 Our claims concern how agents price questions and checks for scripted buyers, not real ones, with orders scored by the SAA model. Their answers are always truthful, precise and complete, checked records
 are always correct, an episode contains at most one false statement, the snapshot is stale only in a claim's
 field, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
-oracle computable. The text condition, like deployment without calibration data, rates prompted models against
-probabilities the text does not state; the other two are idealized, as no real assistant gets exact posteriors or a
-complete outcome table; and the split between the probability and consequence parts depends on the order of adding
+oracle computable. The text condition rates prompted models against probabilities the text does not state; the
+other two are idealized, as no real assistant gets exact posteriors or a complete outcome table; the table also
+lengthens the prompt and does the solver's work, so the consequence part prices the table as delivered, not
+information alone; and the split between the probability and consequence parts depends on the order of adding
 information.
 Requests follow fixed schemas of a few unknowns in two applications, so the results speak only to these small,
 templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
-variables, true here by construction, not for real messages. In air cargo, both error rates are ours, as no public data give them, and the table is looked up
-rather than given. The phrase banks are templates; the held-out
+variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The phrase banks are templates; the held-out
 bank tests other wording, not free text. The prompted models ran through interfaces with different tool-call controls
 (Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider. See also
 Appendix~\ref{app:limits}.
@@ -1549,7 +1549,14 @@ fresh context, given the setting, the slots and formatting rules but no training
 found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
 the agent was shown these runs and rewrote the variants that contained them, until none remained. Empty closing
 phrases match the training bank by design. The bank was used only to check that
-it renders the same scenarios as the training bank, never to develop or tune a method. The main test's items appear in no training or validation scenario. The main-test and Online Retail
+it renders the same scenarios as the training bank, never to develop or tune a method.
+% 2026-12-13: found by an outside reader of the working paper; counts and the check without these scenarios come from
+% the experiment session. When Figure 2 is replaced by an episode with unambiguous wording, drop "Figure ... shows one".
+After the test results were read, we found that two of the 20 training variants for a purchase order said to arrive
+late, and two for one said to arrive early, state a ship date (``can't ship \ldots{} until'', ``can ship \ldots{} as soon
+as'') that the generator uses as the arrival date. A shipment arrives after it ships, so these messages misstate what
+the claim means; Figure~\ref{fig:episode} shows one. \TBD{: share of main-test scenarios with these variants, and the
+primary quantities without them.} The main test's items appear in no training or validation scenario. The main-test and Online Retail
 II periods served as development data for earlier, separate work by the authors on the same demand series, whose
 results we saw; the supply-side rules come from that work and were set partly on these periods, while everything
 specific to this paper (buyers, prices, $\psi$, tools, rules and training) was set on training and validation
