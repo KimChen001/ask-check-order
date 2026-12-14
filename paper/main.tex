@@ -99,10 +99,10 @@ and check. Each model runs on the text alone, also with the probabilities of the
 of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
 infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
 held-out replenishment scenarios, frontier models given the text alone often buy answers worth less than their
-price. There, the probabilities and the table are worth more than what each of five pre-registered models still
-loses with them, and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
-did worse with the table as replies hit its length limit. In air cargo, information outweighs use only for GPT-6.2
-Sol; for the other models most of the loss is in use.
+price. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
+and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
+did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
+added information than it loses in using it; the other models lose mostly in use.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -124,10 +124,9 @@ requests (Figure~\ref{fig:episode}).
 \includegraphics[width=\textwidth]{figures/fig-overview.pdf}
 \caption{The benchmark. Left: the agent reads the buyer's message and last night's records; in each turn it asks the
 buyer, checks a record, previews a plan for free, or orders on the assumptions it chose (its basis), and a solver
-computes the order; the episode's cost is the order's regret plus the prices paid. Right: each prompted model runs on
-the text alone, with the probabilities of the hidden facts, and with these and the full table of what every order
-would cost under every truth (the truth stays hidden); its gap to the Bayes-optimal oracle splits into a probability,
-a consequence and a use part (schematic, no results). Every cost is a look-up in a table solved in advance.}
+computes the order; the episode's cost is the order's regret plus the prices paid. Right: three runs, on the text alone,
+with the hidden facts' probabilities, and also with what every order would cost under every truth (the truth stays
+hidden), split each model's gap to the Bayes-optimal oracle into the three parts of Equation~\eqref{eq:split}; schematic, no results. Every cost is a look-up in a table solved in advance.}
 \label{fig:overview}
 \end{figure*}
 
@@ -153,10 +152,7 @@ use when the two disagree. We model record error as a stale snapshot; a check re
 
 Replenishment is also a setting where the value of a question can be computed rather than judged. This holds
 whenever an agent supplies the inputs of an optimization model, a solver makes the decision, and the unknowns have
-few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). To ask whether a model's
-diagnosis belongs to the model or to the decision, we build a second with the same recipe and other economics. A
-delay that a buyer can only report in replenishment is the decision itself in air cargo, where a forwarder re-plans
-shipments after a carrier's delay notice (\S\ref{sec:env}). The agent never writes
+few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). The agent never writes
 order quantities. It chooses only the \emph{basis} of the order, the assumptions it rests on: which item, if any, is
 the priority (its shortages cost more), whether the budget is fixed or may stretch, and whether to use the buyer's
 number or the records'. A sample-average-approximation (SAA) model of holding and shortage cost turns the basis into
@@ -166,22 +162,30 @@ which are stated in the prompt on the same scale. Buyers' preferences, hints and
 distributions over a few values, and true and false claims share wording and values, so the Bayes-optimal
 ask--check--order policy, the \emph{oracle}, which knows these distributions but not the hidden facts, follows by
 backward induction. With at most $(n+1)\cdot2\cdot2=28$ bases for $n\le6$ items,
-every order is solved in advance and every cost is a table look-up.
+every order is solved in advance and every cost is a table look-up. To ask whether a model's diagnosis belongs to
+the model or to the decision, we build a second environment with the same recipe and other economics: a delay that
+a buyer can only report in replenishment is the decision itself in air cargo, where a forwarder re-plans shipments
+after a carrier's delay notice (\S\ref{sec:env}).
 
 \paragraph{Three information conditions.}
-The oracle knows the generator's probabilities and the whole outcome table, what each basis's order would cost under
-each possible truth. A language agent reads the text and may preview at most three bases, each showing what that
-basis's order would cost \emph{if that basis were true} (Table~\ref{tab:info}). We run each prompted model three
-times: on the text alone (\emph{text}); also with each hidden fact's probability given the opening message
-(\emph{probabilities}); and also with the whole outcome table (\emph{full table}), the truth staying hidden. Its
-text-condition gap to the oracle then splits into a \emph{probability part}, what the probabilities are worth to it; a
-\emph{consequence part}, what the table adds, the value of an ideal what-if tool, including the computation it does
-for the model; and a \emph{use
-part}, the gap left when it has everything the oracle uses and must still decide what to buy, when to stop and
-which basis to order on. \emph{Information} is thus what the oracle uses that the agent's tools do not return, and
-\emph{use} is everything else. How the first two parts divide depends on the order in which information is added;
-how information divides from use does not, and our headline test asks whether the probabilities and the table
-remove more than half of a model's text gap (\S\ref{sec:setup}).
+The oracle knows the generator's probabilities and the whole \emph{outcome table}: what each basis's order would
+cost under each possible truth. A language agent reads only the text and may preview at most three bases, each
+showing what that basis's order would cost \emph{if that basis were true} (Table~\ref{tab:info}). We run each
+prompted model three times: on the text alone (\emph{text}, T); also with each hidden fact's probability given the
+opening message (\emph{probabilities}, P); and also with the whole outcome table (\emph{full table}, F), the truth
+staying hidden. With $m$ a method's mean total cost and O the oracle, a model's gap in text splits into three parts:
+\begin{equation}
+\underbrace{m_T-m_O}_{\text{text gap}}=\underbrace{m_T-m_P}_{\text{probability}}+\underbrace{m_P-m_F}_{\text{consequence}}
++\underbrace{m_F-m_O}_{\text{use}}.
+\label{eq:split}
+\end{equation}
+The \emph{probability part} is what the probabilities are worth to the model. The \emph{consequence part} is what the
+table adds: the value of an ideal what-if tool, including the computation it does for the model. The \emph{use part}
+is what the model still loses with everything the oracle uses, in choosing what to buy, when to stop and which basis
+to order on. \emph{Information} is thus what the oracle uses that the agent's tools do not return, and \emph{use} is
+everything else. How the first two parts divide depends on the order in which information is added; how
+information divides from use does not. Our headline test asks whether the probabilities and the table remove more
+than half of a model's text gap, that is, whether the first two parts together exceed the third (\S\ref{sec:setup}).
 
 \paragraph{What the split is for.}
 Each part points to a different remedy for an assistant built around a solver. A large probability part calls for
@@ -196,8 +200,7 @@ does not do.
 Claims about judgment rest on the use part and its split by decision.
 
 \paragraph{Where the loss arises.}
-The oracle's policy is a schedule, which fact to buy first and when to stop, so each decision is scored against the
-best next step, and an agent's expected excess cost over the oracle splits exactly into needless or mistimed
+The oracle's policy is a schedule, so each decision can be scored against the best next step, and an agent's expected excess cost over the oracle splits exactly into needless or mistimed
 questions and checks, early orders and wrong bases (Proposition~\ref{prop:decomp}). As the wording carries nothing
 about the hidden facts beyond what it states, no agent reading the text beats the oracle in expectation.
 
@@ -214,7 +217,7 @@ oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.34
 \paragraph{Two domains, two diagnoses.}
 The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
 checking both pay; the probabilities and the table remove more than half of each pre-registered model's
-text-condition gap, and in text the frontier models lose most by buying answers worth less than their price, which
+text gap, and in text the frontier models lose most by buying answers worth less than their price, which
 points to supplying probabilities. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
 the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
 rather than more information. There the agent looks up
@@ -228,7 +231,7 @@ clustering by route and week changes half of the 20 test decisions.
 \item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
   question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 4,000 training, 500 validation
   and 1,000 main test scenarios on public M5 sales, and four shifted test sets; and a second domain, air cargo, with 500 test scenarios on public U.S. flight
-  records; M5 scenarios, whose data may not be redistributed, are rebuilt by code (Appendix~\ref{app:release}).
+  records; M5 scenarios are rebuilt by code (Appendix~\ref{app:release}).
 \item The primary measurement: three information conditions that split each prompted model's gap to the oracle
   into probability, consequence and use parts, with a pre-registered test of information against use
   (\S\ref{sec:setup}).
@@ -459,9 +462,8 @@ scored under the true generator and shows what the probabilities the text leaves
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, three frontier
-models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and DeepSeek V4.1 Flash, added later (below). They see the text only (\emph{text}); on the main and air-cargo tests each also runs with each unknown's posterior
-given the opening message (\emph{probabilities}) and with these and the whole outcome table (\emph{full table}), all
-that the oracle uses, the truth staying hidden. The prompted models ran
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and DeepSeek V4.1 Flash, added later (below). Each runs in the text condition on every test set and, on the main and air-cargo tests, also in the
+probabilities and full-table conditions, which together give all that the oracle uses. The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
 within a model, where the interface cancels, and rankings across models are descriptive.
 
@@ -504,14 +506,14 @@ result speaks only to this recipe. Comparisons with prompted models are descript
 The primary metric, $m$, scores each episode by its expected total cost given what the agent knew when it
 ordered, which removes the luck of the hidden draw and leaves the mean unchanged (a Rao--Blackwellization, below);
 every episode counts, failures at their cost. The share of the gap closed is
-$(m_{\text{nq}}-m)/(m_{\text{nq}}-m_{\text{oracle}})$, where $m_{\text{nq}}$ is the no-question oracle's cost; the
+$(m_{\text{nq}}-m)/(m_{\text{nq}}-m_O)$, where $m_{\text{nq}}$ is the no-question oracle's cost; the
 denominator is the net value of optimal asking and checking, and the share is negative when a method does worse than
 ordering at once on the basis best in expectation. We report it also from No-ask, which uses no probabilities.
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes, No-ask's expected gap to the perfect-information order over the hidden types given the
-message.
+cost and by stakes (No-ask's expected gap to the perfect-information order over the hidden types given the
+message).
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
@@ -537,13 +539,10 @@ given what the agent knew when it ordered keeps the mean without raising the var
 
 \paragraph{Statistics.}
 All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
-\emph{Primary.} For each prompted model, four quantities: the three parts of its text-condition gap
-$m_{\text{text}}-m_{\text{oracle}}$, namely the \emph{probability part} $m_{\text{text}}-m_{\text{prob}}$, the
-\emph{consequence part} $m_{\text{prob}}-m_{\text{table}}$ and the \emph{use part} $m_{\text{table}}-m_{\text{oracle}}$;
-and the \emph{information-vs-use contrast}, the first two parts minus the third,
-$m_{\text{text}}-2m_{\text{table}}+m_{\text{oracle}}$. The contrast is positive when the probabilities and the table
+\emph{Primary.} For each prompted model, four quantities: the three parts of its text gap \eqref{eq:split} and the
+\emph{information-vs-use contrast}, the first two parts minus the third, $m_T-2m_F+m_O$. The contrast is positive when the probabilities and the table
 together are worth more to the model than what it still loses with them, that is, when they remove more than half
-of its text-condition gap; unlike the first two parts, it does not depend on the order in which information is
+of its text gap; unlike the first two parts, it does not depend on the order in which information is
 added. Each quantity is tested against zero by a two-sided paired
 $z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
 unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of the gap is descriptive. A
@@ -568,9 +567,8 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 
 \begin{table}[t]
 \centering\tabfont
-\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Gap closed (\%): no-question oracle 0, oracle 100. T/P/F: text, probabilities,
-full table. Qwen3-4B's gap closed is $-$2470/$-$2309/$-$707. Further references are in
-Table~\ref{tab:more}; spend per episode in Table~\ref{tab:spend}. Entries marked ? await runs still in progress.}
+\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. More
+references: Table~\ref{tab:more}; spend: Table~\ref{tab:spend}. ?: runs still in progress.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcccc}
@@ -578,21 +576,23 @@ Table~\ref{tab:more}; spend per episode in Table~\ref{tab:spend}. Entries marked
 Method & Total cost & Closed & Asks & Checks\\
 \midrule
 No-ask (rule) & 0.306 & $-$325 & 0 & 0\\
-Fixed / track-record rule & 0.202/0.129 & $-$123/19 & .57/.49 & .39/.35\\
+Fixed rule & 0.202 & $-$123 & 0.57 & 0.39\\
+Track-record rule & 0.129 & 19 & 0.49 & 0.35\\
 No-question oracle & 0.139 & 0 & 0 & 0\\
 Oracle & 0.088 & 100 & 0.21 & 0.25\\
 Text-prior oracle & 0.094 & 87 & 0.37 & 0.25\\
 Parse-then-solve & 0.127 & 24 & 0.20 & 0.23\\
 \midrule
-Qwen3-4B, prompted: T/P/F & 1.410/1.327/.503 & $\ll0$ & 1.73/.94/1.06 & .98/.61/.48\\
-Qwen3-4B, warm start & \q & \q & \q & \q\\
-Qwen3-4B, probe & \q & \q & \q & \q\\
+\multicolumn{5}{l}{\emph{Prompted models: text\,/\,probabilities\,/\,full table}}\\
+Qwen3-4B & 1.410/1.327/.503 & $\ll0$ & 1.73/.94/1.06 & .98/.61/.48\\
+Qwen3.6-27B & .365/.214/.135 & $-$439/$-$146/7 & 1.15/.52/.13 & .48/.35/.27\\
+Claude Opus 5.5 & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
+Claude Sonnet 5.5 & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
+GPT-6.2 Sol & .117/.101/.088 & 42/73/100 & .47/.24/.22 & .34/.34/.25\\
+DeepSeek V4.1 Flash & .167/.135/.278 & $-$55/8/$-$270 & .67/.37/.17 & .34/.33/.22\\
 \midrule
-Qwen3.6-27B: T/P/F & .365/.214/.135 & $-$439/$-$146/7 & 1.15/.52/.13 & .48/.35/.27\\
-Claude Opus 5.5: T/P/F & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
-Claude Sonnet 5.5: T/P/F & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
-GPT-6.2 Sol: T/P/F & .117/.101/.088 & 42/73/100 & .47/.24/.22 & .34/.34/.25\\
-DeepSeek V4.1 Flash: T/P/F & .167/.135/.278 & $-$55/8/$-$270 & .67/.37/.17 & .34/.33/.22\\
+Qwen3-4B, warm start & \q & \q & \q & \q\\
+Qwen3-4B, trained probe & \q & \q & \q & \q\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -610,14 +610,15 @@ Tables~\ref{tab:split} and~\ref{tab:decomp}.}
 \end{figure}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}. After Holm's correction, 19 of the 20
-primary tests reject, all but Qwen3-4B's probability part. All five information-vs-use contrasts are positive, from
-$0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B, so for each frontier model the probabilities and the table are worth
-more than what it still loses with them; Qwen3-4B's comes from failures to order. So does the negative contrast of
-DeepSeek V4.1 Flash, added later ($-0.30$): 31 of its 1,000 full-table episodes hit the reply limit before
-ordering (Table~\ref{tab:split}). The use part is $1\%$ of the
-text-condition gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for
-Qwen3-4B and Flash, the probability part is the largest, for the frontier models $2.4$--$5.6$ times the text-prior oracle's, so mostly inference, not missing rates.
+For every pre-registered model, the probabilities and the table remove more than half of the text gap
+(Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}). After Holm's correction, 19 of the 20
+primary tests reject, all but Qwen3-4B's probability part, and all five information-vs-use contrasts are positive,
+from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
+the negative contrast of DeepSeek V4.1 Flash, added later ($-0.30$): 31 of its 1,000 full-table episodes hit the
+reply limit before ordering. The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
+Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B and Flash, the probability part is the largest. For the
+frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is inference the model does not do,
+not missing rates.
 In text, only Sol costs less than the no-question oracle ($0.117$ against $0.139$) and the track-record rule
 ($0.129$); parse-then-solve ($0.127$) costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
@@ -625,12 +626,12 @@ less than the other five. Given the probabilities, all three frontier models cos
 \TBD{}
 
 \paragraph{Where the loss arises.}
-Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}. In text, questions and checks the oracle would not make carry
-most of the gap for five models ($63$--$82\%$); for Qwen3-4B, failures do ($56\%$). The frontier models ask
+In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
+Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$). The frontier models ask
 over twice as often as the oracle ($0.47$--$0.61$ per episode against $0.21$), yet only $1$--$3\%$ of their
 questions and checks are one-step valueless, against $4\%$ for Flash, $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
-(Table~\ref{tab:behav}): they ask about what matters, when the answer is worth less than its price or than another
-step.
+(Table~\ref{tab:behav}). They ask about facts that matter, but when the answer is worth less than its price or
+less than another step would be.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -639,8 +640,8 @@ step.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
 \paragraph{Air cargo: the loss lies elsewhere.}
-Appendix~\ref{app:cargo}, Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}. Here most of the value lies in
-checking, above all the booking. Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
+Here most of the value lies in checking, above all checking the booking (Appendix~\ref{app:cargo},
+Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
 only for GPT-6.2 Sol, so no group statement about the frontier models is allowed. Both error rates are assumed, and
 clustering by route and week changes 10 of the 20 decisions, all four of Sol's among them, but not Sonnet's or
 Qwen3.6-27B's contrasts. For the other models the use part carries most or all of the gap; here it includes which
@@ -1007,7 +1008,7 @@ Parse-then-solve & -- & 0.20 & 0.23 & 0.024 & 0.253 & 0.332 & 0.000 & --\\
 \begin{table}[h]
 \centering\small
 \caption{Three-part split of each prompted model's text-condition gap on the main test: mean $[95\%$ paired
-bootstrap interval$]$, unadjusted. Contrast: $m_{\text{text}}-2m_{\text{table}}+m_{\text{oracle}}$. The text-prior
+bootstrap interval$]$, unadjusted. Contrast: $m_T-2m_F+m_O$. The text-prior
 oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.0078]$. With Holm's correction over
 these 20 tests, all reject except Qwen3-4B's probability part (Holm $p=0.54$); under the two-way cluster bootstrap
 all agree except GPT-6.2 Sol's use part (Holm $p=0.095$). On the 791 scenarios where Qwen3-4B ordered in all three
