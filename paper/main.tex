@@ -1757,7 +1757,16 @@ whose recorded arguments are empty; the record holds the parsed call, so it cann
 parser left them empty. Scored as failures, as the plan requires, these make its consequence part negative.
 Qwen3-4B places no plan in $19\%$, $16\%$ and $11\%$ of its text, probabilities and full-table episodes, nearly all
 by replying without a tool call. DeepSeek V4.1 Flash ends 11 full-table episodes without a plan, mostly on an
-argument of \texttt{?} or an empty one. Choosing a model by the value of information (Appendix~\ref{app:choice})
+argument of \texttt{?} or an empty one.
+% 2026-12-14: size check made after the results by the cargo-build session (cargo-c5-build-notes-2026-12-13.md,
+% section 3, in the d67f5b3c notes; c5/explore/cgm_size_c4.py): each c4 test quantity's per-scenario differences,
+% centred to mean 0, resampled 500 at a time with replacement, 20,000 draws; mean over the 20 quantities.
+A few episodes carry much of these means: for each tested quantity, the six scenarios with the largest differences
+hold 34--56\% of the summed absolute differences, and most of them end without a plan. Without those six, Opus's
+contrast is $0.021$ instead of $-0.010$. A check made after the results shows what this does to the scenario test:
+resampling each quantity's differences, centred at zero, it rejects 6.4\% of the time at level 0.05, and 1.0\% at
+$0.05/24\approx0.002$, near the first Holm step, five times the nominal rate. Decisions near that threshold therefore
+rest on a few failed episodes. Choosing a model by the value of information (Appendix~\ref{app:choice})
 rejects in none of its four tests; the pairs share Sol's 150 scenarios, 30 of them in $H$.
 
 \begin{table}[h]
