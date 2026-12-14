@@ -96,8 +96,8 @@ than it costs, but the value of a fact is rarely known. We build a benchmark in 
 replenishment order but may omit a preference or misstate a stock count or due date; the agent asks, checks a record or orders; a
 solver computes the order on public retail demand; and the Bayes-optimal policy, the oracle, prices every question
 and check. Each model runs on the text alone, also with the probabilities of the hidden facts, and also with a table
-of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks and how it
-uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
+of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
+infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
 held-out replenishment scenarios, frontier models given the text alone often buy answers worth less than their
 price. There, the probabilities and the table are worth more than what each of five pre-registered models still
 loses with them, and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
@@ -185,12 +185,14 @@ remove more than half of a model's text gap (\S\ref{sec:setup}).
 
 \paragraph{What the split is for.}
 Each part points to a different remedy for an assistant built around a solver. A large probability part calls for
-calibrated rates, such as how often a buyer's corrections hold; a large
+probabilities computed from calibrated rates, such as how often a buyer's corrections hold; a large
 consequence part calls for a what-if tool that reports an order's cost under every possible truth, not only under
 the one assumed; a large use part calls for a better model, since more information no longer helps. The text
 condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact
 planner that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
-oracle is what the missing rates cost perfect reasoning, and each model's probability part is read against it.
+% 2026-12-14: the rest of the probability part named as inference (outside reviews, owner "可以啊").
+oracle is what the missing rates cost perfect reasoning; the rest of a model's probability part is inference it
+does not do.
 Claims about judgment rest on the use part and its split by decision.
 
 \paragraph{Where the loss arises.}
@@ -213,7 +215,7 @@ oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.34
 The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
 checking both pay; the probabilities and the table remove more than half of each pre-registered model's
 text-condition gap, and in text the frontier models lose most by buying answers worth less than their price, which
-points to calibrated rates. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
+points to supplying probabilities. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
 the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
 rather than more information. There the agent looks up
 the table's cells, at most 60, rather than reading it whole, so its use part includes which cells it reads; our runs
@@ -407,8 +409,8 @@ MILP in \eqref{eq:saa} is separable across items except for the budget row, so w
 a branch-and-bound over per-item Pareto (spend, cost) points and the linear-relaxation bound of the multiple-choice
 knapsack. On 706 audited training solves, HiGHS \citep{huangfu2018highs} never found a cheaper order beyond
 floating-point round-off ($2\times10^{-16}$ relative); where it differed, it stopped within its own optimality gap.
-Figures~\ref{fig:episode} and~\ref{fig:table} (Appendix~\ref{app:example}) show one validation scenario's
-episode and whole table. Appendix~\ref{app:checks} checks the oracle by enumerating all questioning trees and by
+Figures~\ref{fig:episode} and~\ref{fig:table} (Appendix~\ref{app:example}) show one validation
+episode and its table. Appendix~\ref{app:checks} checks the oracle by enumeration and by
 simulation, and tests whether a claim's text and value reveal its truth.
 
 \paragraph{A second domain: air cargo.}
@@ -525,13 +527,13 @@ and of the oracle.
 \end{proposition}
 
 The identity is the performance-difference lemma \citep{kakade2002approximately}, with the knowledge state as the
-state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as a diagnostic, not as a new result. The generator
+state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as a diagnostic, not a new result. The generator
 meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. Splitting
 the final order's loss at the value of ordering at once, our convention, gives four exact components of the expected
 excess cost: questions and checks the oracle would not make in that state, orders placed too early, wrong bases
 (including claims adopted or rejected against the evidence), and failures. Replacing each episode's regret by its expectation
-given what the agent knew when it ordered keeps the mean total cost without raising its variance
-(Corollary~\ref{cor:rb}); it is the primary metric, as a few high-regret episodes can dominate the realized cost.
+given what the agent knew when it ordered keeps the mean without raising the variance
+(Corollary~\ref{cor:rb}); it is the primary metric, as a few bad episodes can dominate realized cost.
 
 \paragraph{Statistics.}
 All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
@@ -615,7 +617,7 @@ more than what it still loses with them; Qwen3-4B's comes from failures to order
 DeepSeek V4.1 Flash, added later ($-0.30$): 31 of its 1,000 full-table episodes hit the reply limit before
 ordering (Table~\ref{tab:split}). The use part is $1\%$ of the
 text-condition gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for
-Qwen3-4B and Flash, the probability part is the largest, for the frontier models $2.4$--$5.6$ times the text-prior oracle's.
+Qwen3-4B and Flash, the probability part is the largest, for the frontier models $2.4$--$5.6$ times the text-prior oracle's, so mostly inference, not missing rates.
 In text, only Sol costs less than the no-question oracle ($0.117$ against $0.139$) and the track-record rule
 ($0.129$); parse-then-solve ($0.127$) costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
@@ -674,9 +676,9 @@ Appendix~\ref{app:limits}.
 
 % 2026-12-13: written with the owner's approval ("可以，改"); no probe result is claimed here.
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
-it lacks and how it uses what it has. In replenishment the pre-registered models lose more for want of information
-than in using it; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
-assistant needs, calibrated rates, a what-if tool or a better model, can thus depend on the decision. The measurement
+it lacks or fails to infer and how it uses what it has. In replenishment the pre-registered models gain more from the
+probabilities and the table than they lose in using them, for the frontier models mostly by inference they do not do; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
+assistant needs, computed probabilities, a what-if tool or a better model, can thus depend on the decision. The measurement
 needs only an exact solver, finitely many hidden types and scripted people with known rates, and could be built for
 other decisions, such as which stated number to verify before re-planning transport.
 
