@@ -1179,6 +1179,52 @@ decision-analysis terms \citep{howard1966}, $\mathrm{VOI}_1$ is the expected val
 alone, given $K$. The definitions ignore the question's price; whether a question with positive value was worth its
 price shows in the total cost.
 
+% 2026-12-14 evening: exploratory, added after an outside review of v5 asked whether the questions-and-checks loss
+% comes from answers worth less than their price or from good questions asked at the wrong time. Experiment session
+% note voi-classes-and-open-cells-2026-12-14.md, part 1: outputs/voiclass/classify_qc.py (sha 79844f54), frozen
+% modules imported unchanged; API models from outputs/voiclass/voiclass-TPF-api.json; Qwen rows from the printed
+% summary of voiclass-TPF-qwen.json (sha e4056883, on ORCD). Loss sums equal tab:decomp's questions-and-checks column
+% to 4 decimals for all six models; the one-step valueless share equals tab:behav in all 18 runs.
+\paragraph{Questions and checks by value class.}
+This split was added after the results were read; it is exploratory, outside the registered families, and has no
+test. Each question or check that an agent pays for, at price $p$, falls in one of four classes by the oracle's values
+at the state $K$ where it is made, with $\Delta=V(K)-Q(K,u)$ the step's loss in Proposition~\ref{prop:decomp} and
+$Q(K,u)=\E_w[V(K\cup\{u{=}w\})]-p$: (a) \emph{valueless}, $\mathrm{VOI}_\infty(K,u)=0$; (b) \emph{below its price},
+$0<\mathrm{VOI}_\infty(K,u)<p$; (c) \emph{worth its price but not the best step}, $\mathrm{VOI}_\infty(K,u)\ge p$ and
+$\Delta>0$, a question asked at the wrong time or in place of a better one; (d) \emph{the oracle's step}, $\Delta=0$.
+As $\Delta=0$ forces $\mathrm{VOI}_\infty(K,u)\ge p$, the classes are disjoint and cover every paid step, and the
+losses of a model's steps sum to its questions-and-checks part in Table~\ref{tab:decomp}, which the split reproduces
+to four decimals. Table~\ref{tab:voiclass} gives the text condition.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Questions and checks in the text condition by value class (exploratory), main test. Steps: paid questions
+and checks per episode. Shares of steps in classes (a)--(d) and of their loss in classes (a)--(c); class (d) has
+none. Interval: 95\% scenario-bootstrap interval for class (b)'s share of the loss.}
+\label{tab:voiclass}
+\begin{tabular}{lccccc}
+\toprule
+Model & Steps & Steps (a)\,/\,(b)\,/\,(c)\,/\,(d) & Loss (a)\,/\,(b)\,/\,(c) & (b) interval\\
+\midrule
+Qwen3-4B & 2.71 & .47\,/\,.38\,/\,.01\,/\,.15 & .504\,/\,.495\,/\,.001 & [.469, .521]\\
+Qwen3.6-27B & 1.63 & .18\,/\,.57\,/\,.02\,/\,.24 & .243\,/\,.756\,/\,.001 & [.726, .785]\\
+Claude Opus 5.5 & 0.86 & .01\,/\,.51\,/\,.02\,/\,.47 & .005\,/\,.992\,/\,.003 & [.986, .997]\\
+Claude Sonnet 5.5 & 0.86 & .02\,/\,.53\,/\,.02\,/\,.43 & .030\,/\,.968\,/\,.002 & [.949, .983]\\
+GPT-6.2 Sol & 0.81 & .01\,/\,.42\,/\,.03\,/\,.54 & .029\,/\,.963\,/\,.007 & [.940, .982]\\
+DeepSeek V4.1 Flash & 1.01 & .04\,/\,.52\,/\,.02\,/\,.42 & .038\,/\,.959\,/\,.003 & [.943, .973]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the three frontier models and DeepSeek V4.1 Flash, answers worth less than their price carry $96$--$99\%$ of the
+loss at questions and checks. At $88$--$94\%$ of those steps the oracle would have ordered instead, and the question
+about the priority item carries $52$--$82\%$ of that loss. Steps worth their price but taken when another step was
+better carry under $1\%$, and about half of each frontier model's steps are the oracle's own. About half of
+Qwen3-4B's loss lies in valueless steps, mostly repeated questions and checks when no claim was made. Given the
+probabilities, class (b) still carries $87$--$98\%$ of the smaller loss ($67\%$ for Qwen3-4B); given the table as
+well, $96$--$97\%$ of the steps of Opus, Sol and Flash are the oracle's own ($88\%$ for Sonnet, $69\%$ for
+Qwen3.6-27B).
+
 \section{Checks of the Environment}
 \label{app:checks}
 (i) On the final generator, for the 262 of the first 500 validation scenarios with $n\le4$ (126 with $n=4$), we
