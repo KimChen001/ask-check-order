@@ -1760,7 +1760,8 @@ rarely record a buyer's type, and we do not test partial or noisy labels.
 \section{Documentation and Release}
 \label{app:release}
 % Added 2026-12-05 (iteration 36), after S3 run10 (6 reviewers: no datasheet or release plan). It only gathers what
-% the paper states elsewhere; the owner's decisions are \TBD. Nothing here is released yet.
+% the paper states elsewhere. Owner 2026-12-05: MIT license, release list in release-plan.md; owner 2026-12-15
+% ("公开"): code and test environment released at submission as anonymous material. Nothing here is released yet.
 This appendix documents the benchmark in the terms of the minimum-quality checklist of
 \citet{reuel2024betterbench} and the construct-validity recommendations of \citet{bean2025measuring}: what is
 measured, data and licenses, release, contamination and gaming, and statistics; open items are marked.
@@ -1774,13 +1775,16 @@ opening claim (\S\ref{sec:setting}--\ref{sec:env}, \S\ref{sec:limits}).
 
 \paragraph{Data and licenses.} Demand comes from M5 \citep{makridakis2022m5}, whose competition rules forbid
 redistributing the data, and from Online Retail II \citep{chen2012onlineretail}, released under CC BY 4.0. Supply-side
-quantities, buyers, claims and messages are generated (\S\ref{sec:env}, Appendix~\ref{app:params}).
+quantities, buyers, claims and messages are generated (\S\ref{sec:env}, Appendix~\ref{app:params}). Air-cargo
+delays come from the Bureau of Transportation Statistics' public on-time records \citep{bts2026ontime}; space,
+prices, fees and error rates there are our assumptions (Appendix~\ref{app:cargo}).
 
 \paragraph{Release.} % Owner 2026-12-05: MIT license; release list in release-plan.md.
 Code and scripts that rebuild every scenario and outcome table from the public data will be
 released under the MIT license, together with the oracle, the rule baselines, the agent transcripts of the test runs
 and a hash of every test scenario, so that a rebuilt scenario can be checked against ours; users supply their own copy
-of M5, whose data we may not redistribute. Online Retail II scenarios and tables will be released as files. The
+of M5, whose data we may not redistribute. Online Retail II and air-cargo scenarios and tables will be released as
+files. The
 generator and the tables carry one version number, fixed at the freeze. During review the material is provided as
 anonymous supplementary material; afterwards it will be kept in a public repository with an archival DOI and
 maintained by the authors. The prompt and tool schemas are printed in Appendix~\ref{app:prompt}. \TBD{: whether the
