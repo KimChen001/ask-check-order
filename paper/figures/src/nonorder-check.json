@@ -1,0 +1,124 @@
+{
+ "note": "Write nonorder-check.json: does restricting the oracle's terminal actions to orders on a basis cost anything?\n(Appendix app:proofs: \"it attains V* on every state where ending without an order is not better than the best basis,\nwhich we check on every test scenario\".)",
+ "splits": {
+  "test-main": {
+   "dominated": 999,
+   "max_V_star_minus_oracle": 0.0,
+   "not_dominated": [
+    {
+     "V_star_K0": -0.01479845187494735,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.05,
+     "oracle_value_K0": -0.01479845187494735,
+     "scenario_id": "test-main-00865",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    }
+   ],
+   "scenarios": 1000,
+   "tables_sha256": "7afc2172f4813692becf9f89e465272f242f6f88c642e5bdb5b2255daa2fc758"
+  },
+  "test-phrase": {
+   "dominated": 500,
+   "max_V_star_minus_oracle": 0.0,
+   "not_dominated": [],
+   "scenarios": 500,
+   "tables_sha256": "deee56a7ac0172579c9f2cfc14c9fc1a1904809c96d04bd6e26ec72d769cad1a"
+  },
+  "test-price": {
+   "dominated": 6993,
+   "max_V_star_minus_oracle": 0.0002133045245170124,
+   "not_dominated": [
+    {
+     "V_star_K0": -0.007085147350430337,
+     "V_star_minus_oracle": 0.0002133045245170124,
+     "c_q": 0.02,
+     "oracle_value_K0": -0.007298451874947349,
+     "scenario_id": "test-price-06055",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.01479845187494735,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.05,
+     "oracle_value_K0": -0.01479845187494735,
+     "scenario_id": "test-price-06056",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.027298451874947352,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.1,
+     "oracle_value_K0": -0.027298451874947352,
+     "scenario_id": "test-price-06057",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.03979845187494735,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.15,
+     "oracle_value_K0": -0.03979845187494735,
+     "scenario_id": "test-price-06058",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.06479845187494736,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.25,
+     "oracle_value_K0": -0.06479845187494736,
+     "scenario_id": "test-price-06059",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.10229845187494736,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.4,
+     "oracle_value_K0": -0.10229845187494736,
+     "scenario_id": "test-price-06060",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    },
+    {
+     "V_star_K0": -0.11075231874025415,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.6,
+     "oracle_value_K0": -0.11075231874025415,
+     "scenario_id": "test-price-06061",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 9
+    }
+   ],
+   "scenarios": 7000,
+   "tables_sha256": "6027c1374745220887621b1c8b74e63cd2d5a25ebb8f0dad98f15f60cfaf3cd5"
+  },
+  "test-shift": {
+   "dominated": 499,
+   "max_V_star_minus_oracle": 0.0,
+   "not_dominated": [
+    {
+     "V_star_K0": -0.0,
+     "V_star_minus_oracle": 0.0,
+     "c_q": 0.05,
+     "oracle_value_K0": -0.0,
+     "scenario_id": "test-shift-00220",
+     "states": 54,
+     "states_where_no_order_beats_best_basis": 12
+    }
+   ],
+   "scenarios": 500,
+   "tables_sha256": "d128da5ee410bee13aa6c8b5dc6df1e092807703a1e9bd1e59089cd0b12c144d"
+  },
+  "uci-test": {
+   "dominated": 500,
+   "max_V_star_minus_oracle": 0.0,
+   "not_dominated": [],
+   "scenarios": 500,
+   "tables_sha256": "0b2687287d73e006f9419ec72f7354cc8ea46fdb805dcb7cd4507c02223b42c9"
+  }
+ }
+}

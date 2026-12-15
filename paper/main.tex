@@ -1156,14 +1156,15 @@ benchmark, not an evaluated method; the test sets' values will be reported with 
 best basis costs $0.156$, the EVPI about the three unknowns for the normalized objective, up to scoring noise; the oracle costs $0.093$, so the net value of optimal
 asking and checking is $0.063$, about two fifths of the EVPI. It falls from $0.109$ at $c_q=0.05$ to $0.026$ at
 $c_q=0.40$, where a question is worth almost nothing and a check is still worth $0.025$. The No-ask rule's fixed
-defaults lose a further $0.193$.
+defaults lose a further $0.193$. The text-prior oracle's costs on the main test, by question price, are in
+Table~\ref{tab:byprice}.
 
 \begin{table}[h]
 \centering
 \caption{Expected total cost of the oracle restricted in turn, and of the No-ask rule, on the 4,000 training
-scenarios, by question price, and of the text-prior oracle, which knows only what the text states. Columns hold
-different scenarios, so the EVPI differs slightly across them.}
-% Text-prior oracle row: needs the training tables (ORCD); the experiment session computes it at freeze prep (12/07).
+scenarios, by question price. Columns hold different scenarios, so the EVPI differs slightly across them.}
+% 2026-12-14: the text-prior oracle's training row (needs the training tables on ORCD) is replaced by a pointer to its
+% main-test costs by price (Table byprice).
 \label{tab:ladder}
 \begin{tabular}{lcccc}
 \toprule
@@ -1173,7 +1174,6 @@ No-question oracle (EVPI) & 0.156 & 0.162 & 0.155 & 0.151\\
 Oracle, asking only & 0.134 & 0.111 & 0.139 & 0.150\\
 Oracle, checking only & 0.115 & 0.103 & 0.116 & 0.126\\
 Oracle & 0.093 & 0.053 & 0.100 & 0.125\\
-Text-prior oracle & \TBD & \TBD & \TBD & \TBD\\
 No-ask rule & 0.349 & 0.357 & 0.352 & 0.338\\
 \bottomrule
 \end{tabular}
@@ -1593,9 +1593,16 @@ Q^*(K,b)&=-\E\big[r(b,H)\mid K\big],\qquad
 Q^*(K,\varnothing)=-\E\big[r_\varnothing(H)\mid K\big],
 \end{align*}
 where learning a value already known leaves $K$ unchanged. The oracle restricts the terminal actions to orders on a
-basis; it attains $V^*$ on every state where ending without an order is not better than the best basis, which we
-check on every test scenario \TBD{}. Its expected total cost is then $\E[C^*]=-\E[V^*(K_0)]$ and it never makes more
-than four calls, so the call limit does not bind it.
+basis; it attains $V^*$ on every state where ending without an order is not better than the best basis. We checked
+every test scenario: the 2,500 main, phrase-shift, rate-shift and Online Retail II scenarios and the 7,000 price
+replays.
+% 2026-12-14, writing session: paper/figures/src/nonorder_check.py -> nonorder-check.json (frozen ia_policies).
+In all but nine, one basis costs no more than ending without an order in every situation, so ending without an order
+is better than the best basis in no state. In the other nine (one main-test scenario, one rate-shift scenario and
+seven price replays of the first), it is better in 9 or 12 of 54 knowledge states, yet the oracle's value at the
+opening state equals $V^*(K_0)$, except in the replay at $c_q=0.02$, where its expected cost is $0.0002$ higher.
+Its expected total cost is then $\E[C^*]=-\E[V^*(K_0)]$, and it never makes more than four calls, so the call limit
+does not bind it.
 
 Number an episode's decisions $t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, the final
 decision to end the episode. Let $K_t$ be what the agent knows before decision $t$ and $a_t$ the decision. The loss
