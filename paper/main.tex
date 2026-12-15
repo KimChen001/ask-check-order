@@ -374,13 +374,13 @@ $0.25\,c_q$ when it is a system lookup (an order's due date, or a check with no 
 \label{sec:env}
 
 \paragraph{Demand and supply.}
-Demand comes from public data: M5 daily Walmart sales \citep{makridakis2022m5}, every store--item series with sales
+Demand comes from public data: M5 daily Walmart sales \citep{makridakis2022m5}, every store--item series selling
 on at least 80\% of the open days of a one-year selection period (2,354 series of 625 items), for training,
 validation and the main test; and Online Retail II \citep{chen2012onlineretail} as a transfer test. Items are split
-by a hash of the item id: 139 items (527 series) appear only in the main test. Supply-side quantities are assumptions: lead times from $\{7,14,28\}$ days with weekly review,
+by item-id hash: 139 items (527 series) appear only in the main test. Supply-side quantities are assumed: lead times from $\{7,14,28\}$ days with weekly review,
 minimum orders of $\{0,0.5,1,2\}$ weeks of mean demand, on-hand stock of 3 to 12 days of demand, open orders with due
 dates, holding cost $h_i$, base shortage cost $\pi_{0,i}=5h_i$, and a nominal budget $B_0$ of $0.6$, $0.8$ or $1.5$
-times the spend of the snapshot's unconstrained optimal order. Shelf prices serve as unit costs.
+times the spend of the snapshot's unconstrained optimal order. Shelf prices are unit costs.
 
 \paragraph{Scripted buyers.}
 A priority item exists with probability $0.5$ (uniform over the items, $\kappa=4$), and the budget is flexible with
@@ -445,8 +445,7 @@ budget $0.2$, claim-error rates as in training); and
 500 from Online Retail II (a new store, not a new period; Appendix~\ref{app:params}); a fourth replays the main test at question prices not used in training,
 $c_q\in\{0.02,0.10,0.25,0.60\}$. All test sets are generated once, after the method
 and analysis plan were frozen and hashed (Appendix~\ref{app:release}). The main-test and Online Retail II periods were development data
-for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}
-says what was set on them). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
+for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
 items, dates and scenarios, not future demand.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -611,8 +610,7 @@ For every pre-registered model, the probabilities and the table remove more than
 (Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}). After Holm's correction, 19 of the 20
 primary tests reject, all but Qwen3-4B's probability part, and all five information-vs-use contrasts are positive,
 from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
-the negative contrast of DeepSeek V4.1 Flash, added later ($-0.30$): 31 of its 1,000 full-table episodes hit the
-reply limit before ordering. The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
+the negative contrast of DeepSeek V4.1 Flash, added later ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B and Flash, the probability part is the largest. For the
 frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
 model does not work out from the text.
@@ -626,10 +624,11 @@ oracle, yet only $1$--$3\%$ of their questions and checks are one-step valueless
 Table~\ref{tab:behav}). The four API models ask more often than the oracle and the text-prior oracle at every price
 (Figure~\ref{fig:parts}(b)), $0.06$--$0.25$ times per episode at $c_q=0.40$, where the oracle never asks. In two
 exploratory splits, chosen after the results were read (Appendix~\ref{app:voi}), $42$--$53\%$ of their paid questions
-and checks in text could change the order but are worth less than their price, and these carry nearly all of their
-question-and-check loss; in the $621$ scenarios in which nothing is worth its price, they pay for a question or check
+and checks in text could change the order but are worth less than their price, carrying nearly all of their
+question-and-check loss; in the $621$ scenarios in which nothing is worth its price, they pay
 in $32$--$50\%$, the text-prior oracle in $17\%$, and with the probabilities and the table in $12$--$25\%$ and under
-$3\%$. Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
+$3\%$. A test fixed before any Online Retail II run confirms them for Opus and Sonnet
+(Appendix~\ref{app:followup}). Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
 oracle, $92\%$), and the Minimax-regret rule, which buys any fact whose worst case could save more than its price,
 as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
 models know which facts matter, not what they are worth.
@@ -1329,12 +1328,34 @@ DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
 \section{Follow-up Runs}
 \label{app:followup}
 
-Three runs were added after the main results were read, each to answer a question they raise. Each run's plan and
-reading rule were fixed before its first episode, and each was analysed as planned. All use the first 300 main-test
-scenarios, 195 of them with $V_s=0$, paired with the main runs of the same models. Intervals are 95\% two-way cluster
+Four runs were added after the main results were read, each to answer a question they raise. Each run's plan and
+reading rule were fixed before its first episode, and each was analysed as planned. The first uses the Online
+Retail II test; the other three use the first 300 main-test scenarios, 195 of them with $V_s=0$, paired with the
+main runs of the same models. Intervals are 95\% two-way cluster
 bootstrap intervals over store-item series and decision weeks unless marked. Pay rates at $V_s=0$ are standardized
 to the main test's mix of prices (113, 214 and 294 of its 621 such scenarios at $c_q=0.05$, $0.15$ and $0.40$), so
 they differ slightly from Table~\ref{tab:restraint}.
+
+% 2026-12-15 (writing session): uci-test confirmation. Plan uci-confirmation-plan-2026-12-14.md (54bc182b) +
+% clarifications (bc09262c); analyze_uci.py aa5786d8, hashed 12/14 23:35 before any uci-test episode existed; output
+% outputs/uciconf/uci-analysis-20261215-112941.json (bb7aa2ae); runs opus-uci, sonnet-uci, opus-uci-P, sonnet-uci-P,
+% 500 each, none left out. Every number below checked against the output file.
+\paragraph{Confirmation on Online Retail II.}
+The patterns of Appendix~\ref{app:voi} were found on the main test after its results were read, so a test was fixed
+before any run on the 500 Online Retail II scenarios: its hypotheses, bounds and analysis code were hashed first, and
+Claude Opus 5.5 and Claude Sonnet 5.5 then ran there in text and with the probabilities. Each model has four
+hypotheses, with Holm's correction over all eight; one is confirmed only if its Holm-adjusted cluster $p$-value is
+below $0.05$, its estimate lies on the claimed side and its scenario-bootstrap interval clears the bound. (U1) Fewer
+than one in ten of their questions and checks in text is one-step valueless: the shares are $0.014$ and $0.020$
+(main test, $0.012$ and $0.025$). (U2) In text they pay in scenarios with $V_s=0$ (355 here) more often than the
+text-prior oracle: $0.488$ and $0.421$ against $0.171$, differences $0.318$ $[0.257, 0.381]$ and $0.250$
+$[0.189, 0.313]$. (U3) In text they take more steps worth less than their price per episode than the text-prior
+oracle, weighted to the main test's prices: $0.308$ $[0.247, 0.370]$ and $0.260$ $[0.192, 0.331]$ more. (UP) With
+the probabilities they still pay in scenarios with $V_s=0$ at more than half their main-test rate: $0.289$
+$[0.235, 0.345]$ against $0.108$, and $0.160$ $[0.114, 0.208]$ against $0.062$. All eight are confirmed, each with a
+Holm-adjusted $p$-value below $10^{-4}$; the statement covers these two models only. In text both cost more than
+ordering at once ($0.114$ and $0.104$ against $0.084$); with the probabilities they cost about the same ($0.082$
+and $0.085$).
 
 \paragraph{The table without the probabilities.}
 Claude Opus 5.5 also ran with the outcome table but without the probabilities (condition C). Its cost, $0.094$,
