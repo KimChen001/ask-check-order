@@ -629,7 +629,7 @@ question-and-check loss; in the $621$ scenarios in which nothing is worth its pr
 in $32$--$50\%$, the text-prior oracle in $17\%$, and with the probabilities and the table in $12$--$25\%$ and under
 $3\%$. Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
 oracle, $92\%$), and the Minimax-regret rule, which buys any fact whose worst case could save more than its price,
-as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet costs more than never asking ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
+as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
 models know which facts matter, not what they are worth.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
@@ -1270,12 +1270,14 @@ Qwen3.6-27B).
 A second exploratory split, also chosen after the results were read and without a test, sorts the test scenarios by
 $V_s$, the value of the chance to ask and check at the opening message (Appendix~\ref{app:choice}), which was
 fixed before any run. In the 621 scenarios with $V_s=0$ the oracle orders at once; in the other 379 it pays for at
-least one question or check. Table~\ref{tab:restraint} gives the share of scenarios in which each method pays. In
+least one question or check. Most scenarios with $V_s=0$ have the highest question price (294 of the 348 at
+$c_q=0.40$, against 113 of the 329 at $0.05$), so this split overlaps the split by price (Table~\ref{tab:byprice}). Table~\ref{tab:restraint} gives the share of scenarios in which each method pays. In
 text, the four API models pay in $32$--$50\%$ of the scenarios with $V_s=0$, the text-prior oracle in $17\%$; at
 $c_q=0.40$, in $14$--$31\%$ against $2\%$. With the probabilities they pay in $12$--$25\%$, and with the table in
 under $3\%$. Where something is worth its price, they pay in $91$--$99\%$ in text; with the probabilities, Sonnet
 pays in only $71\%$. The Minimax-regret rule pays in half of the scenarios with $V_s=0$, and Solver impact in $85\%$
-of them at $c_q=0.05$ but in none at $c_q=0.40$. The prompt asks the agent to ask or check only when the answer
+of them at $c_q=0.05$ but in none at $c_q=0.40$. Over all 1,000 scenarios the Minimax-regret rule is no cheaper than
+ordering at once: its paired cost difference from the no-question oracle is $0.008$ $[-0.003, 0.018]$. The prompt asks the agent to ask or check only when the answer
 could change the order by more than it costs (Appendix~\ref{app:prompt}); read literally, this allows every purchase
 the Minimax-regret rule makes. The rule is the same in all three conditions, and with the probabilities and the
 table the same models pay in under $3\%$ of the scenarios with $V_s=0$.
