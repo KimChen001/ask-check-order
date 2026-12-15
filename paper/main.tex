@@ -277,8 +277,9 @@ Table~\ref{tab:related} compares the closest work. In \citet{chu2026reliance}, a
 price, or assists a partner whose reliability is latent; models buy tests with zero expected value of information,
 and stating the exact posterior fixes some errors and introduces others. Their prompts state the costs and rules,
 from which the posterior follows.
-\citet{lee2026diva} score the checks of 20 open-weight models (0.6B to 72B) on records and filings against an exact
-dynamic-programming optimum. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
+\citet{lee2026diva} score the checks of 20 open-weight models on records and filings against an exact
+dynamic-programming optimum; their DIVA has the model state a small decision model and values each check by its
+imagined outcomes, net of its price, much as our parse-then-solve baseline does with exact backward induction. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
 regret \citep{savage1951} a solver computes, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
 reduction in recommendation regret.\looseness=-1
 
