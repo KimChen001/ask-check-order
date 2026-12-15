@@ -869,7 +869,8 @@ prose or wrote the call as text. This model is named only by its provider's alia
 snapshot, so an update behind the alias between its runs could not be detected, and the dates of its runs are reported
 (December 8 and 13, 2026). DeepSeek V4.1 Flash runs through its provider's own chat API
 (\texttt{deepseek-flash}) with the provider's default thinking and no sampling settings, with replies of up to
-32,768 tokens and statelessly; it too has only an alias, and its runs took place on December 13, 2026. It and the
+32,768 tokens and statelessly; it too has only an alias, and the runs reported here took place on December 13, 2026,
+the day before its provider replaced the model behind the alias with V4.1-Flash-1214. It and the
 open models run with automatic tool choice, and Claude Code offers no such setting. A reply that ends without a tool
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
@@ -1325,7 +1326,9 @@ DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
 % outputs/uciconf/tev-analysis-20261214-234421.json (93e73864); lookup plan flookup-control-plan (approved 12/14, run
 % 12/14), outputs/lookup/L-analysis-20261214-135828.json; the T-2L+O contrast is post hoc,
 % outputs/lookup/contrast-TLO-20261214-232955.json. Every number below checked against these files. TBD: Qwen3.6-27B L
-% (ORCD) and the Holm-4 decisions.
+% (ORCD) and the Holm-4 decisions. Flash's L run (dsf41-test-L, 12/14 09:51-13:26 EST) came after DeepSeek's 12/14
+% change log switched deepseek-flash to V4.1-Flash-1214 (reported live 12:06 UTC); set aside, counted as not
+% rejected; owner 12/15 "去掉，不再跑" (no further Flash runs).
 \section{Follow-up Runs}
 \label{app:followup}
 
@@ -1389,12 +1392,13 @@ three days earlier, so any change in the served models over those days is inside
 
 \paragraph{The table behind a lookup tool.}
 In air cargo the agent looks up the table's cells; in replenishment it reads the table whole. To see whether the
-full-table result depends on this, Opus, Sonnet and DeepSeek V4.1 Flash reran it with the table behind air cargo's
+full-table result depends on this, Opus and Sonnet reran it with the table behind air cargo's
 tool, \texttt{lookup\_loss(basis, situation)}, which returns one cell to three decimals, free, at most 60 times and
 outside the call limit (condition L). The planned test compares L with the full table on the scenario bootstrap,
-with Holm's correction over four models; Qwen3.6-27B's run is \TBD{}. With lookup, Opus costs $0.0016$ more
-$[0.0004, 0.0030]$ and Sonnet $0.015$ more $[0.006, 0.026]$, while Flash costs $0.168$ less $[0.053, 0.304]$ and
-fails in $0.7\%$ of episodes against $3.7\%$; the cluster intervals also exclude zero. Opus looks up $9.1$ cells per
+with Holm's correction over four models; Qwen3.6-27B's run is \TBD{}. DeepSeek V4.1 Flash ran L on December 14, the
+day its provider replaced the model behind \texttt{deepseek-flash} with V4.1-Flash-1214, so it may not be the model of
+its full-table run: its run is not compared, and its test counts as not rejected. With lookup, Opus costs $0.0016$
+more $[0.0004, 0.0030]$ and Sonnet $0.015$ more $[0.006, 0.026]$; the cluster intervals also exclude zero. Opus looks up $9.1$ cells per
 episode and none in $5\%$ of episodes; Sonnet looks up $1.7$ and none in $40\%$, and its use part rises from $0.008$
 to $0.023$. Part of what the full table adds is thus its presentation, mostly for Sonnet. A contrast chosen after
 these results were read, information against use with L in place of the full table ($T-2L+O$), stays positive for
