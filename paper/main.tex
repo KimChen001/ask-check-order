@@ -99,9 +99,10 @@ and check. Each model runs on the text alone, also with the probabilities of the
 of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
 infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
 held-out replenishment scenarios, frontier models given the text alone know which facts matter but not what they
-are worth: they rarely ask what cannot change the order, yet lose most on questions and checks the oracle would not
-make, and at every price they ask more often than an exact planner without the rates the text omits. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
-and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
+are worth: they rarely ask what cannot change the order, yet pay for facts not worth their price more often than an exact
+planner without the rates the text omits, and these carry most of their gap. A test fixed in advance on a second
+retailer confirms the first two for Claude Opus 5.5 and Claude Sonnet 5.5. On those 1,000 scenarios, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
+and with both, Opus and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
 did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
 added information than it loses in using it; the other models lose mostly in use.
 \end{abstract}
