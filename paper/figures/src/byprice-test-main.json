@@ -1,0 +1,281 @@
+{
+ "by_c_q": {
+  "B5 | 0.05": {
+   "asks_per_ep": 0.48632218844984804,
+   "checks_per_ep": 0.3799392097264438,
+   "episodes": 329,
+   "rb_cost_mean": 0.051841722939245084
+  },
+  "B5 | 0.15": {
+   "asks_per_ep": 0.15479876160990713,
+   "checks_per_ep": 0.20743034055727555,
+   "episodes": 323,
+   "rb_cost_mean": 0.0939416462505484
+  },
+  "B5 | 0.4": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.15517241379310345,
+   "episodes": 348,
+   "rb_cost_mean": 0.1153437013402696
+  },
+  "OracleNoAsk | 0.05": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.0,
+   "episodes": 329,
+   "rb_cost_mean": 0.13941019669911653
+  },
+  "OracleNoAsk | 0.15": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.0,
+   "episodes": 323,
+   "rb_cost_mean": 0.13704055869854173
+  },
+  "OracleNoAsk | 0.4": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.0,
+   "episodes": 348,
+   "rb_cost_mean": 0.14039723954198485
+  },
+  "OracleTextPrior | 0.05": {
+   "asks_per_ep": 0.7811550151975684,
+   "checks_per_ep": 0.39209726443769,
+   "episodes": 329,
+   "rb_cost_mean": 0.05736863015132013
+  },
+  "OracleTextPrior | 0.15": {
+   "asks_per_ep": 0.34055727554179566,
+   "checks_per_ep": 0.21671826625386997,
+   "episodes": 323,
+   "rb_cost_mean": 0.10436736083638683
+  },
+  "OracleTextPrior | 0.4": {
+   "asks_per_ep": 0.014367816091954023,
+   "checks_per_ep": 0.15517241379310345,
+   "episodes": 348,
+   "rb_cost_mean": 0.11921216817456823
+  },
+  "dsf41-test | 0.05": {
+   "asks_per_ep": 1.0212765957446808,
+   "checks_per_ep": 0.44376899696048633,
+   "episodes": 329,
+   "rb_cost_mean": 0.07335203824529102
+  },
+  "dsf41-test | 0.15": {
+   "asks_per_ep": 0.8111455108359134,
+   "checks_per_ep": 0.3219814241486068,
+   "episodes": 323,
+   "rb_cost_mean": 0.16168279190697277
+  },
+  "dsf41-test | 0.4": {
+   "asks_per_ep": 0.20977011494252873,
+   "checks_per_ep": 0.2557471264367816,
+   "episodes": 348,
+   "rb_cost_mean": 0.26123767237262
+  },
+  "dsf41-test-F | 0.05": {
+   "asks_per_ep": 0.40425531914893614,
+   "checks_per_ep": 0.3282674772036474,
+   "episodes": 329,
+   "rb_cost_mean": 0.3828655611911992
+  },
+  "dsf41-test-F | 0.15": {
+   "asks_per_ep": 0.1021671826625387,
+   "checks_per_ep": 0.18885448916408668,
+   "episodes": 323,
+   "rb_cost_mean": 0.30616352080311215
+  },
+  "dsf41-test-F | 0.4": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.14942528735632185,
+   "episodes": 348,
+   "rb_cost_mean": 0.15276359497046518
+  },
+  "dsf41-test-P | 0.05": {
+   "asks_per_ep": 0.7416413373860182,
+   "checks_per_ep": 0.44984802431610943,
+   "episodes": 329,
+   "rb_cost_mean": 0.09116343313153537
+  },
+  "dsf41-test-P | 0.15": {
+   "asks_per_ep": 0.3684210526315789,
+   "checks_per_ep": 0.29721362229102166,
+   "episodes": 323,
+   "rb_cost_mean": 0.14166507210953583
+  },
+  "dsf41-test-P | 0.4": {
+   "asks_per_ep": 0.020114942528735632,
+   "checks_per_ep": 0.23275862068965517,
+   "episodes": 348,
+   "rb_cost_mean": 0.16976212294675605
+  },
+  "opus-test | 0.05": {
+   "asks_per_ep": 0.878419452887538,
+   "checks_per_ep": 0.4012158054711246,
+   "episodes": 329,
+   "rb_cost_mean": 0.06930003266693581
+  },
+  "opus-test | 0.15": {
+   "asks_per_ep": 0.6470588235294118,
+   "checks_per_ep": 0.29411764705882354,
+   "episodes": 323,
+   "rb_cost_mean": 0.14973798794744878
+  },
+  "opus-test | 0.4": {
+   "asks_per_ep": 0.15229885057471265,
+   "checks_per_ep": 0.22701149425287356,
+   "episodes": 348,
+   "rb_cost_mean": 0.20091167966166115
+  },
+  "opus-test-F | 0.05": {
+   "asks_per_ep": 0.46504559270516715,
+   "checks_per_ep": 0.3799392097264438,
+   "episodes": 329,
+   "rb_cost_mean": 0.052302686867406856
+  },
+  "opus-test-F | 0.15": {
+   "asks_per_ep": 0.14241486068111456,
+   "checks_per_ep": 0.20743034055727555,
+   "episodes": 323,
+   "rb_cost_mean": 0.09459419355140153
+  },
+  "opus-test-F | 0.4": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.15517241379310345,
+   "episodes": 348,
+   "rb_cost_mean": 0.1154764939025349
+  },
+  "opus-test-P | 0.05": {
+   "asks_per_ep": 0.6352583586626139,
+   "checks_per_ep": 0.44376899696048633,
+   "episodes": 329,
+   "rb_cost_mean": 0.05971357291204557
+  },
+  "opus-test-P | 0.15": {
+   "asks_per_ep": 0.3065015479876161,
+   "checks_per_ep": 0.29411764705882354,
+   "episodes": 323,
+   "rb_cost_mean": 0.11014924125310789
+  },
+  "opus-test-P | 0.4": {
+   "asks_per_ep": 0.020114942528735632,
+   "checks_per_ep": 0.23850574712643677,
+   "episodes": 348,
+   "rb_cost_mean": 0.144393446314146
+  },
+  "psol62q-test | 0.05": {
+   "asks_per_ep": 0.9057750759878419,
+   "checks_per_ep": 0.48328267477203646,
+   "episodes": 329,
+   "rb_cost_mean": 0.0658864711747444
+  },
+  "psol62q-test | 0.15": {
+   "asks_per_ep": 0.46439628482972134,
+   "checks_per_ep": 0.30959752321981426,
+   "episodes": 323,
+   "rb_cost_mean": 0.12201203458195127
+  },
+  "psol62q-test | 0.4": {
+   "asks_per_ep": 0.05747126436781609,
+   "checks_per_ep": 0.22701149425287356,
+   "episodes": 348,
+   "rb_cost_mean": 0.16155949422892196
+  },
+  "psol62q-test-F | 0.05": {
+   "asks_per_ep": 0.48936170212765956,
+   "checks_per_ep": 0.3799392097264438,
+   "episodes": 329,
+   "rb_cost_mean": 0.052206914538114144
+  },
+  "psol62q-test-F | 0.15": {
+   "asks_per_ep": 0.17027863777089783,
+   "checks_per_ep": 0.21052631578947367,
+   "episodes": 323,
+   "rb_cost_mean": 0.09421258764811365
+  },
+  "psol62q-test-F | 0.4": {
+   "asks_per_ep": 0.0028735632183908046,
+   "checks_per_ep": 0.15517241379310345,
+   "episodes": 348,
+   "rb_cost_mean": 0.11547526136433692
+  },
+  "psol62q-test-P | 0.05": {
+   "asks_per_ep": 0.48328267477203646,
+   "checks_per_ep": 0.48024316109422494,
+   "episodes": 329,
+   "rb_cost_mean": 0.05767077803723612
+  },
+  "psol62q-test-P | 0.15": {
+   "asks_per_ep": 0.21052631578947367,
+   "checks_per_ep": 0.29411764705882354,
+   "episodes": 323,
+   "rb_cost_mean": 0.10190121188766955
+  },
+  "psol62q-test-P | 0.4": {
+   "asks_per_ep": 0.034482758620689655,
+   "checks_per_ep": 0.2442528735632184,
+   "episodes": 348,
+   "rb_cost_mean": 0.14237837750793855
+  },
+  "sonnet-test | 0.05": {
+   "asks_per_ep": 0.9331306990881459,
+   "checks_per_ep": 0.3069908814589666,
+   "episodes": 329,
+   "rb_cost_mean": 0.0788531739724784
+  },
+  "sonnet-test | 0.15": {
+   "asks_per_ep": 0.6811145510835913,
+   "checks_per_ep": 0.22291021671826625,
+   "episodes": 323,
+   "rb_cost_mean": 0.15808537031858508
+  },
+  "sonnet-test | 0.4": {
+   "asks_per_ep": 0.25,
+   "checks_per_ep": 0.22126436781609196,
+   "episodes": 348,
+   "rb_cost_mean": 0.23535427720484373
+  },
+  "sonnet-test-F | 0.05": {
+   "asks_per_ep": 0.3465045592705167,
+   "checks_per_ep": 0.3009118541033435,
+   "episodes": 329,
+   "rb_cost_mean": 0.06503768121492501
+  },
+  "sonnet-test-F | 0.15": {
+   "asks_per_ep": 0.08978328173374613,
+   "checks_per_ep": 0.16718266253869968,
+   "episodes": 323,
+   "rb_cost_mean": 0.0999997550136463
+  },
+  "sonnet-test-F | 0.4": {
+   "asks_per_ep": 0.0028735632183908046,
+   "checks_per_ep": 0.14367816091954022,
+   "episodes": 348,
+   "rb_cost_mean": 0.12232288218051887
+  },
+  "sonnet-test-P | 0.05": {
+   "asks_per_ep": 0.2917933130699088,
+   "checks_per_ep": 0.2553191489361702,
+   "episodes": 329,
+   "rb_cost_mean": 0.08568660987938762
+  },
+  "sonnet-test-P | 0.15": {
+   "asks_per_ep": 0.17956656346749225,
+   "checks_per_ep": 0.17337461300309598,
+   "episodes": 323,
+   "rb_cost_mean": 0.11509005797983286
+  },
+  "sonnet-test-P | 0.4": {
+   "asks_per_ep": 0.05459770114942529,
+   "checks_per_ep": 0.20402298850574713,
+   "episodes": 348,
+   "rb_cost_mean": 0.16368476340143057
+  }
+ },
+ "note": "Questions and checks per episode by question price c_q, main test (planned descriptive split). B5 is the oracle.",
+ "sources": {
+  "eval-runs-v2-test-main-20261211-213612.json": "805cac2ac061325ae865985a8dcb7d1167f83ec43ebda6578aa839758950e2a4",
+  "eval-runs-v2-test-main-20261213-094512.json": "155088e8a4b04d12d5c94335603f8b2ca870b5ad4ad01e4029dcdc7b0f4ee43d",
+  "runs/psol62q-test{,-P,-F}/*.json (3000 files)": "6955d53d8da8eb808139b2d1bcac5a99693fe8ae7cee1dbd04da00f60951f115"
+ },
+ "split": "test-main"
+}

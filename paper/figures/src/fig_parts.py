@@ -121,6 +121,109 @@ def axis(y: float) -> list[str]:
     return out
 
 
+# (b) since 2026-12-14: questions per episode by question price, from byprice-test-main.json (written by byprice.py;
+# the planned split by question cost). The decision split moved to Table decomp. Series in fixed categorical order,
+# colours from the dataviz reference palette (validated: lightness, chroma, CVD and normal-vision separation pass;
+# contrast against white is below 3:1 for three of them, so identity is also carried by marker shape and the legend,
+# and the values are tabulated in the appendix).
+PRICE_FILE = SRC / "byprice-test-main.json"
+PRICES = [0.05, 0.15, 0.4]
+PRICE_MODELS = [("Claude Opus 5.5", "opus-test", "sOpus", "257DE0", "circle"),
+                ("Claude Sonnet 5.5", "sonnet-test", "sSon", "F47230", "square"),
+                ("GPT-6.2 Sol", "psol62q-test", "sSol", "00B894", "triangle"),
+                ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "F2A600", "diamond")]
+CONDS = [("", "Text (T)"), ("-P", "+ probabilities (P)"), ("-F", "+ outcome table (F)")]
+PX0, PW, PGAP, PH = 0.55, 2.13, 0.22, 1.25   # first panel's left edge, panel width, gap, plot height (cm)
+XMAX, YMAX = 0.45, 1.10
+
+
+def marker(shape: str, x: float, y: float, fill: str, draw: str) -> str:
+    """One marker with a thin white ring so that coinciding points stay visible."""
+    ring = "line width=0.35pt, draw=white"
+    if shape == "circle":
+        return (f"\\filldraw[fill={fill}, {ring}] ({x:.3f},{y:.3f}) circle (0.055);"
+                f"\\draw[{draw}, line width=0.3pt] ({x:.3f},{y:.3f}) circle (0.045);")
+    if shape == "square":
+        return (f"\\filldraw[fill={fill}, {ring}] ({x - 0.05:.3f},{y - 0.05:.3f}) rectangle ++(0.10,0.10);"
+                f"\\draw[{draw}, line width=0.3pt] ({x - 0.042:.3f},{y - 0.042:.3f}) rectangle ++(0.084,0.084);")
+    if shape == "triangle":
+        pts = f"({x:.3f},{y + 0.065:.3f}) -- ({x - 0.058:.3f},{y - 0.040:.3f}) -- ({x + 0.058:.3f},{y - 0.040:.3f}) -- cycle"
+        return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
+    pts = f"({x:.3f},{y + 0.065:.3f}) -- ({x - 0.055:.3f},{y:.3f}) -- ({x:.3f},{y - 0.065:.3f}) -- ({x + 0.055:.3f},{y:.3f}) -- cycle"
+    return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
+
+
+def price_panels(y_top: float, by: dict) -> tuple[list[str], float]:
+    """Three panels (T, P, F): questions per episode against c_q; the oracle in each, the text-prior oracle in T."""
+    out = []
+    # legend in two rows: the two references and Opus, then the other three models (fixed order)
+    entries = [("Oracle", None), ("Text-prior oracle", None)] + [(m[0], m) for m in PRICE_MODELS]
+    rows = [entries[:3], entries[3:]]
+    y = y_top
+    for r, row in enumerate(rows):
+        prev = None
+        for j, (name, m) in enumerate(row):
+            tag = f"pl{r}{j}"
+            at = f"(0,{y:.3f})" if prev is None else f"($({prev}.east)+(0.22,0)$)"
+            out.append(f"\\coordinate ({tag}) at {at};")
+            out.append(f"\\begin{{scope}}[shift={{({tag})}}]")
+            if name == "Oracle":
+                out.append("\\draw[ink, line width=0.7pt, dash pattern=on 2pt off 1.2pt] (0,0) -- (0.42,0);")
+                out.append("\\filldraw[fill=white, draw=ink, line width=0.45pt] (0.21,0) circle (0.045);")
+            elif m is None:
+                out.append("\\draw[muted, line width=0.7pt, dash pattern=on 0.7pt off 0.9pt] (0,0) -- (0.42,0);")
+                out.append("\\fill[muted] (0.21,0) circle (0.035);")
+            else:
+                out.append(f"\\draw[{m[2]}, line width=0.7pt] (0,0) -- (0.42,0);")
+                out.append(marker(m[4], 0.21, 0.0, m[2], "ink"))
+            out.append("\\end{scope}")
+            out.append(f"\\node[anchor=west, inner sep=0pt, font=\\sixhalf] ({tag}t) at ($({tag})+(0.48,0)$) {{{name}}};")
+            prev = f"{tag}t"
+        y -= 0.25
+    yt = y - 0.04                                  # baseline of the panel titles
+    yb = yt - 0.20 - PH                            # plot bottom
+    sx = lambda px, c: px + c / XMAX * PW
+    sy = lambda v: yb + v / YMAX * PH
+    for k, (suffix, title) in enumerate(CONDS):
+        px = PX0 + k * (PW + PGAP)
+        out.append(f"\\node[anchor=base, inner sep=0pt, font=\\sixhalf] at ({px + PW / 2:.3f},{yt - 0.10:.3f}) {{{title}}};")
+        for g in (0.5, 1.0):                       # recessive grid
+            out.append(f"\\draw[rule!45, line width=0.3pt] ({px:.3f},{sy(g):.3f}) -- ({px + PW:.3f},{sy(g):.3f});")
+        out.append(f"\\draw[rule, line width=0.4pt] ({px:.3f},{yb:.3f}) -- ({px + PW:.3f},{yb:.3f});")
+        for c in PRICES:
+            xx = sx(px, c)
+            out.append(f"\\draw[rule, line width=0.4pt] ({xx:.3f},{yb:.3f}) -- ({xx:.3f},{yb - 0.05:.3f});")
+            out.append(f"\\node[anchor=north, inner sep=0pt, font=\\sixpt, text=muted] at ({xx:.3f},{yb - 0.08:.3f}) "
+                       f"{{{('%.2f' % c)[1:]}}};")
+        if k == 0:
+            for v in (0, 0.5, 1.0):
+                out.append(f"\\node[anchor=east, inner sep=0pt, font=\\sixpt, text=muted] at ({px - 0.06:.3f},{sy(v):.3f}) "
+                           f"{{{v:.1f}}};")
+        # references first, so the models draw on top of them
+        ora = [by[f"B5 | {c}"]["asks_per_ep"] for c in PRICES]
+        path = " -- ".join(f"({sx(px, c):.3f},{sy(v):.3f})" for c, v in zip(PRICES, ora))
+        out.append(f"\\draw[ink, line width=0.7pt, dash pattern=on 2pt off 1.2pt] {path};")
+        if suffix == "":
+            tpo = [by[f"OracleTextPrior | {c}"]["asks_per_ep"] for c in PRICES]
+            path = " -- ".join(f"({sx(px, c):.3f},{sy(v):.3f})" for c, v in zip(PRICES, tpo))
+            out.append(f"\\draw[muted, line width=0.7pt, dash pattern=on 0.7pt off 0.9pt] {path};")
+            for c, v in zip(PRICES, tpo):
+                out.append(f"\\fill[muted] ({sx(px, c):.3f},{sy(v):.3f}) circle (0.035);")
+        for label, tag, col, hexcol, shape in PRICE_MODELS:
+            vals = [by[f"{tag}{suffix} | {c}"]["asks_per_ep"] for c in PRICES]
+            path = " -- ".join(f"({sx(px, c):.3f},{sy(v):.3f})" for c, v in zip(PRICES, vals))
+            out.append(f"\\draw[{col}, line width=0.7pt] {path};")
+        for label, tag, col, hexcol, shape in PRICE_MODELS:
+            vals = [by[f"{tag}{suffix} | {c}"]["asks_per_ep"] for c in PRICES]
+            for c, v in zip(PRICES, vals):
+                out.append(marker(shape, sx(px, c), sy(v), col, "ink"))
+        for c, v in zip(PRICES, ora):              # the oracle's open circles on top
+            out.append(f"\\filldraw[fill=white, draw=ink, line width=0.45pt] ({sx(px, c):.3f},{sy(v):.3f}) circle (0.045);")
+    out.append(f"\\node[anchor=north, inner sep=0pt, font=\\sixhalf, text=ink] at "
+               f"({PX0 + 1.5 * PW + PGAP:.3f},{yb - 0.27:.3f}) {{question price $c_q$}};")
+    return out, yb - 0.45
+
+
 def main() -> None:
     paths = [Path(a) for a in sys.argv[1:]] or DEFAULT
     # Per model: (shares dict with "ratio" and "ci95" per part, gap T-O, decision parts' means), or None.
@@ -160,10 +263,14 @@ def main() -> None:
         tot = sum(pm[p] for p, _, _ in PARTS_B)
         rows_b.append((label, [pm[p] / tot for p, _, _ in PARTS_B]))
 
+    raw = PRICE_FILE.read_bytes()
+    provenance.append((PRICE_FILE.name, hashlib.sha256(raw).hexdigest()))
+    by = json.loads(raw.decode("utf-8"))["by_c_q"]
     L = [f"% Generated by fig_parts.py from {name}, sha256 {sha}" for name, sha in provenance]
     L += ["% Do not edit by hand; rerun fig_parts.py.",
          "\\documentclass[border=1pt]{standalone}", "\\input{figstyle}", "\\usetikzlibrary{patterns,calc}",
          *[f"\\definecolor{{{k}}}{{HTML}}{{{v}}}" for k, v in COLOURS.items()],
+         *[f"\\definecolor{{{m[2]}}}{{HTML}}{{{m[3]}}}" for m in PRICE_MODELS],
          "\\begin{document}", "\\begin{tikzpicture}"]
     y = 0.0
     L.append(f"\\node[anchor=north west, inner sep=0pt, font=\\footnotesize] at (0,{y:.3f}) "
@@ -175,15 +282,12 @@ def main() -> None:
     out, ybot = bars(y, rows_a, PARTS_A, whisker=whisk, right=gaps)
     L += out
     L += axis(ybot - 0.05)
-    y = ybot - 0.45
+    y = ybot - 0.40
     L.append(f"\\node[anchor=north west, inner sep=0pt, font=\\footnotesize] at (0,{y:.3f}) "
-             f"{{(b) The same gap by decision (Proposition~1)}};")
-    y -= 0.40
-    L += legend(y - 0.10, PARTS_B, "lb")
-    y -= 0.30
-    out, ybot = bars(y, rows_b, PARTS_B)
+             f"{{(b) Questions per episode by question price}};")
+    y -= 0.45
+    out, ybot = price_panels(y, by)
     L += out
-    L += axis(ybot - 0.05)
     L += ["\\end{tikzpicture}", "\\end{document}", ""]
     (SRC / "fig-parts.tex").write_text("\n".join(L), encoding="utf-8")
     print("wrote", SRC / "fig-parts.tex", "from", ", ".join(f"{n} {h[:12]}" for n, h in provenance))

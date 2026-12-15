@@ -98,8 +98,9 @@ solver computes the order on public retail demand; and the Bayes-optimal policy,
 and check. Each model runs on the text alone, also with the probabilities of the hidden facts, and also with a table
 of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
 infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
-held-out replenishment scenarios, frontier models given the text alone lose most on questions and checks the
-oracle would not make. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
+held-out replenishment scenarios, frontier models given the text alone know which facts matter but not what they
+are worth: they rarely ask what cannot change the order, yet lose most on questions and checks the oracle would not
+make, and at every price they ask more often than an exact planner without the rates the text omits. There, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
 and with both, Claude Opus 5.5 and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
 did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
 added information than it loses in using it; the other models lose mostly in use.
@@ -135,10 +136,11 @@ what it costs. Language-model agents appear to judge this poorly: in 43 planning
 decision-relevant facts, frontier models uncovered facts that change the optimal plan only slightly more often
 than facts that do not \citep{tang2026ask2decide}. Measuring this judgment needs the value of each fact, which is
 rarely known; asking by uncertainty or information gain \citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm}
-also pays for answers that would not change the decision. No benchmark gives the exact value of every question and
+also pays for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi}
+rests on the model's own probabilities. No benchmark gives the exact value of every question and
 check across a multi-turn interaction in which the requester's own statement may be false. The closest work scores
 checks against an exact optimum \citep{chu2026reliance,lee2026diva} or splits a model's gap to an optimum by adding
-information \citep{zhang2026terms}; in all three the prompt states the losses. We differ in three ways
+information \citep{zhang2026terms}; in all three the agent knows its own payoffs. We differ in three ways
 (Table~\ref{tab:related}). The losses come from a solver on public sales data and, in the text condition, are not
 told to the agent, so it must judge how much an answer could change the order. What may be false is the
 requester's own statement of a solver input, and checking it is priced in one schedule with questions about the
@@ -164,11 +166,9 @@ regret, relative to the order the true assumptions give, plus the prices of the 
 which are stated in the prompt on the same scale. Buyers' preferences, hints and claims are drawn from known
 distributions over a few values, and true and false claims share wording and values, so the Bayes-optimal
 ask--check--order policy, the \emph{oracle}, which knows these distributions but not the hidden facts, follows by
-backward induction. With at most $(n+1)\cdot2\cdot2=28$ bases for $n\le6$ items,
-every order is solved in advance and every cost is a table look-up. To ask whether a model's diagnosis belongs to
-the model or to the decision, we build a second environment with the same recipe and other economics: a delay that
-a buyer can only report in replenishment is the decision itself in air cargo, where a forwarder re-plans shipments
-after a carrier's delay notice (\S\ref{sec:env}).
+backward induction. To ask whether a model's diagnosis belongs to
+the model or to the decision, a second environment applies the same recipe to air cargo, where a forwarder re-plans
+shipments after a carrier's delay notice (\S\ref{sec:env}).
 
 \paragraph{Three information conditions.}
 The oracle knows the generator's probabilities and the whole \emph{outcome table}: what each basis's order would
@@ -191,12 +191,10 @@ information divides from use does not. Our headline test asks whether the probab
 than half of a model's text gap, that is, whether the first two parts together exceed the third (\S\ref{sec:setup}).
 
 \paragraph{What the split is for.}
-Each part points to a different remedy for an assistant built around a solver. A large probability part calls for
-probabilities computed from calibrated rates, such as how often a buyer's corrections hold; a large
-consequence part calls for a what-if tool that reports an order's cost under every possible truth, not only under
-the one assumed; a large use part calls for a better model, since more information no longer helps. The text
+Each part points to a different remedy for an assistant built around a solver: probabilities computed from
+calibrated rates, a what-if tool that reports an order's cost under every possible truth, or a better model. The text
 condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact
-planner that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
+planner with the table that knows only what the text states, the \emph{text-prior oracle}, measures that part: its excess over the
 % 2026-12-14: the rest of the probability part named as inference (outside reviews, owner "可以啊"); evening:
 % "inference" narrowed to "does not work out" (outside review of v5: the probabilities also point to what matters).
 oracle is what the missing rates cost perfect reasoning; the rest of a model's probability part is what the model
@@ -206,14 +204,17 @@ Claims about judgment rest on the use part and its split by decision.
 \paragraph{Where the loss arises.}
 The oracle's policy is a schedule, so each decision can be scored against the best next step, and an agent's expected excess cost over the oracle splits exactly into needless or mistimed
 questions and checks, early orders and wrong bases (Proposition~\ref{prop:decomp}). As the wording carries nothing
-about the hidden facts beyond what it states, no agent reading the text beats the oracle in expectation.
+about the hidden facts beyond what it states, no agent reading the text beats the oracle in expectation. In text,
+the frontier models rarely ask what cannot change the order, yet an exploratory split puts most of their gap on
+questions and checks that could change it but are worth less than their price; counts of what they ask miss this
+(\S\ref{sec:results}).
 
 \paragraph{Why a scripted task.}
 Exact values need known rates, so the buyers are scripted on purpose, and the wording is drawn from phrase banks.
 The task is small by design: three unknowns and at most one false claim keep
-the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question. The task leaves room to gain: on the training scenarios, in
-units of the optimal order's expected cost, ordering at once on the basis best in expectation costs $0.156$, the
-oracle $0.093$ and the No-ask rule, which takes the message at face value, $0.349$ (Appendix~\ref{app:rules}).
+the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question. The task leaves room to gain: in units of the optimal
+order's expected cost, ordering at once on the basis best in expectation costs $0.139$ on the main test and the
+oracle $0.088$ (Table~\ref{tab:main}).
 
 % 2026-12-13: added with the owner's approval ("可以，改") of the four points: the front half was replenishment
 % only; the air-cargo table is looked up, not given; failures to order count as use; the cargo claims stay modest.
@@ -239,7 +240,8 @@ clustering by route and week changes half of the 20 test decisions.
   into probability, consequence and use parts, with a pre-registered test of information against use
   (\S\ref{sec:setup}).
 \item An evaluation of six prompted models against rule baselines and parse-then-solve, with each model's excess
-  cost split exactly by decision (\S\ref{sec:results}); a 4B reinforcement-learning probe is secondary.
+  cost split exactly by decision: given the text alone, frontier models know which facts matter, not what they
+  are worth (\S\ref{sec:results}). A 4B reinforcement-learning probe is secondary.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -252,7 +254,7 @@ clustering by route and week changes half of the 20 test decisions.
 \begin{table}[t]
 \centering\tabfont
 \caption{The closest benchmarks. \emph{Optimum}: choices are scored against a Bayes-optimal policy. \emph{Losses}:
-stated in the prompt, or computed by a solver. \emph{False claim}: the requester's own statement may be false.
+stated in the prompt, implied by the agent's own payoff, or computed by a solver. \emph{False claim}: the requester's own statement may be false.
 \emph{Added}: information given in further conditions on the same scenarios.}
 \label{tab:related}
 \setlength{\tabcolsep}{2pt}
@@ -262,7 +264,7 @@ stated in the prompt, or computed by a solver. \emph{False claim}: the requester
 \midrule
 \citet{chu2026reliance} & yes & stated & no & posterior\\
 DIVA \citep{lee2026diva} & yes & stated & no & --\\
-TERMS-Bench & yes & stated & no & posterior; type\\
+TERMS-Bench & yes & payoff & no & posterior; type\\
 Ask2Decide & no & solver & no & all facts\\
 Ours & yes & solver & yes & posterior; table\\
 \bottomrule
@@ -291,7 +293,9 @@ optimal policy; it is a precedent for our probabilities condition.
 Using the buyer's number unchecked resembles sycophancy \citep{sharma2023sycophancy}, and here it has a computable
 price; since claims are usually true, checking or rejecting every claim is costly too. Models often let wrong but
 coherent evidence override what they know \citep{xie2024chameleon,wu2024clasheval}, and how readily agents concede to
-users who push back has been measured \citep{basta2026correction}. In \citet{li2026clarifyverify}, an agent routes its
+users who push back has been measured \citep{basta2026correction}. \citet{zhao2026agentssee} vary whether lookups
+show a second matching record or one that refutes the user, and score whether the agent acts anyway; nothing is
+priced. In \citet{li2026clarifyverify}, an agent routes its
 uncertainty to acting, asking the user or checking the environment; here questions and checks are priced in the same
 unit as the order's regret. With a priced check, the choice among adopting, checking and rejecting a claim has a
 two-threshold optimum \citep{pauker1980threshold,kiyani2026cheap}.
@@ -403,7 +407,7 @@ order's cover date; the snapshot has it due September 2 and is right. The No-ask
 claim and orders the 50 units again, which leaves nothing for the priority item under the budget it assumes fixed:
 regret $3.615$. Although the claim is probably true (posterior $0.67$), the oracle checks the record
 ($c_c=0.0125$), skips the budget question, then worth nothing ($c_q=0.05$), and orders on the snapshot: regret $0$,
-total cost $0.0125$. Expected costs are under the true state and type, on 20{,}000 held-out samples.}
+total cost $0.0125$.}
 \label{fig:episode}
 \end{figure}
 
@@ -439,7 +443,7 @@ budget $0.2$, claim-error rates as in training); and
 % 2026-12-07 (experiment session): the shifted set changes only the two rates the text never states; rho stays at the
 % v2 set. Wired into ia_gen (V2_SHIFT_PARAMS) at freeze prep, 12/08.
 500 from Online Retail II (a new store, not a new period; Appendix~\ref{app:params}); a fourth replays the main test at question prices not used in training,
-$c_q\in\{0.02,0.10,0.25,0.60\}$ (two interpolate, two extrapolate). All test sets are generated once, after the method
+$c_q\in\{0.02,0.10,0.25,0.60\}$. All test sets are generated once, after the method
 and analysis plan were frozen and hashed (Appendix~\ref{app:release}). The main-test and Online Retail II periods were development data
 for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}
 says what was set on them). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
@@ -453,22 +457,22 @@ items, dates and scenarios, not future demand.
 They fall into three groups (Table~\ref{tab:info}).
 \emph{Rule baselines} read the opening message in structured form, which favors them. \emph{No-ask} fills hints
 where given, adopts the claim, assumes a fixed budget and no priority item, and orders. Two \emph{simple rules} are
-fitted on training scenarios for each question price: the best \emph{fixed rule} (which unknowns to ask, whether to
-check, and the defaults for the rest) and a \emph{track-record rule}, which also adopts, checks or rejects the claim
+fitted on training scenarios for each question price: the best \emph{fixed rule} and a \emph{track-record rule}, which also adopts, checks or rejects the claim
 by its track record $j$ and so can express the two-threshold rule of Appendix~\ref{app:rules}.
 \emph{Oracles.} The \emph{oracle} knows the generator's probabilities and solves the ask--check--order problem by
 backward induction over at most 72 knowledge states; it is optimal among policies that order on a basis. The
 \emph{no-question oracle} orders at once on the basis best in expectation. The \emph{text-prior oracle}
 runs the same backward induction on what the text states: stated facts are used as given, the stated track record
 is treated as data under a uniform prior on the buyer's accuracy, and each unknown without a hint is uniform. It is
-scored under the true generator and shows what the probabilities the text leaves out cost an exact planner. In \emph{parse-then-solve}, the untrained Qwen3-4B only
+scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3-4B only
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, three frontier
-models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and DeepSeek V4.1 Flash, added later (below). Each runs in the text condition on every test set and, on the main and air-cargo tests, also in the
-probabilities and full-table conditions, which together give all that the oracle uses. The prompted models ran
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and DeepSeek V4.1 Flash, added later (below). Each runs in all three conditions on the main and air-cargo tests. The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
-within a model, where the interface cancels, and rankings across models are descriptive.
+within a model, where the interface cancels, and rankings across models are descriptive. A secondary
+\emph{probe} asks whether cost alone can teach a 4B model the price of information: Qwen3-4B trained by
+reinforcement learning on the total cost \eqref{eq:reward} alone (Appendix~\ref{app:train}).
 
 \begin{table}[t]
 \centering\tabfont
@@ -496,18 +500,10 @@ Prompted models: text & text & $\le3$ previews & no\\
 \end{tabular}
 \end{table}
 
-\paragraph{A trained probe.}
-Can cost alone teach a 4B model the price of information? We train Qwen3-4B-Instruct \citep{qwen3} with LoRA
-\citep{hu2022lora}: a short supervised warm start on 2,000 random, format-valid episodes teaches the tool format, as
-in UserRL \citep{qian2025userrl}, and GRPO \citep{shao2024deepseekmath} then trains on the total cost
-\eqref{eq:reward} alone, with three seeds, each keeping its lowest-validation-cost checkpoint. Imitating the
-oracle is the control: it separates what the model can represent from what cost alone teaches it. We keep GRPO's
-per-group standard-deviation normalization, a choice a weak probe may reflect (Appendix~\ref{app:train}); a weak
-result speaks only to this recipe. Comparisons with prompted models are descriptive.
-
 \paragraph{Metrics.}
 The primary metric, $m$, scores each episode by its expected total cost given what the agent knew when it
-ordered, which removes the luck of the hidden draw and leaves the mean unchanged (a Rao--Blackwellization, below);
+ordered, which removes the luck of the hidden draw, keeps the mean and does not raise the variance (a
+Rao--Blackwellization; Corollary~\ref{cor:rb});
 every episode counts, failures at their cost. The share of the gap closed is
 $(m_{\text{nq}}-m)/(m_{\text{nq}}-m_O)$, where $m_{\text{nq}}$ is the no-question oracle's cost; the
 denominator is the net value of optimal asking and checking, and the share is negative when a method does worse than
@@ -515,8 +511,7 @@ ordering at once on the basis best in expectation. We report it also from No-ask
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes (No-ask's expected gap to the perfect-information order over the hidden types given the
-message).
+cost and by stakes (No-ask's expected gap, given the message, to the perfect-information order).
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
@@ -536,42 +531,14 @@ state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as 
 meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. Splitting
 the final order's loss at the value of ordering at once, our convention, gives four exact components of the expected
 excess cost: questions and checks the oracle would not make in that state, orders placed too early, wrong bases
-(including claims adopted or rejected against the evidence), and failures. Replacing each episode's regret by its expectation
-given what the agent knew when it ordered keeps the mean without raising the variance
-(Corollary~\ref{cor:rb}); it is the primary metric, as a few bad episodes can dominate realized cost.
+(including claims adopted or rejected against the evidence), and failures.
 
-\paragraph{Statistics.}
-All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
-\emph{Primary.} For each prompted model, four quantities: the three parts of its text gap \eqref{eq:split} and the
-\emph{information-vs-use contrast}, the first two parts minus the third, $m_T-2m_F+m_O$. The contrast is positive when the probabilities and the table
-together are worth more to the model than what it still loses with them, that is, when they remove more than half
-of its text gap; unlike the first two parts, it does not depend on the order in which information is
-added. Each quantity is tested against zero by a two-sided paired
-$z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
-unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of the gap is descriptive. A
-statement about the frontier models as a group requires all three of their contrasts to reject with the same sign.
-Air cargo has its own family of the same 20 tests, Holm-corrected separately, under the same rules; whether a model's
-contrast has the same sign in both domains is reported per model, without a test (Appendix~\ref{app:cargo}).
-DeepSeek V4.1 Flash, added after these analyses were read, has its own Holm family of four in each domain.
-\emph{Reading rules}, fixed before testing: (i) the probability and consequence parts hold for this order of adding
-information only; (ii) the consequence part is the value of an ideal what-if tool, computation included; (iii) with a
-large use part, the first two parts also reflect how the model uses information; (iv) the probability part prices
-probabilities the text does not state, so it is read next to the text-prior oracle's, and conclusions about judging
-the value of information rest on the other two conditions; (v) the use part is split within an episode
-(Proposition~\ref{prop:decomp}) only if its test rejects.
-\emph{Secondary} tests, of the probe and of the trend of questions at unseen prices, are in
-Appendix~\ref{app:release}; a second family asks whether a strong model's advantage lies where information is worth
-most (Appendix~\ref{app:choice}). The primary quantities changed twice on validation runs, before any test set was
-generated, so the test checks a pattern seen on validation (Appendix~\ref{app:release}).
-
-% ---------------------------------------------------------------------------------------------------------------
-\section{Results}
-\label{sec:results}
-
+% 2026-12-14: Table main is defined here, before the Results heading, so that it can float to the top of the
+% Results page (placement only).
 \begin{table}[t]
 \centering\tabfont
 \caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. More
-references: Table~\ref{tab:more}; spend: Table~\ref{tab:spend}. ?: runs still in progress.}
+references: Table~\ref{tab:more}; spend: Table~\ref{tab:spend}.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcccc}
@@ -593,22 +560,47 @@ Claude Opus 5.5 & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
 Claude Sonnet 5.5 & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
 GPT-6.2 Sol & .117/.101/.088 & 42/73/100 & .47/.24/.22 & .34/.34/.25\\
 DeepSeek V4.1 Flash & .167/.135/.278 & $-$55/8/$-$270 & .67/.37/.17 & .34/.33/.22\\
-\midrule
-Qwen3-4B, warm start & \q & \q & \q & \q\\
-Qwen3-4B, trained probe & \q & \q & \q & \q\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
+\paragraph{Statistics.}
+All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
+\emph{Primary.} For each prompted model, four quantities: the three parts of its text gap \eqref{eq:split} and the
+\emph{information-vs-use contrast}, the first two parts minus the third, $m_T-2m_F+m_O$. It is positive when the probabilities and the table remove more
+than half of the text gap and, unlike the first two parts, does not depend on the order in which information is
+added. Each quantity is tested against zero by a two-sided paired
+$z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
+unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of the gap is descriptive. A
+statement about the frontier models as a group requires all three of their contrasts to reject with the same sign.
+Air cargo has its own family of the same 20 tests, Holm-corrected separately, under the same rules; whether a model's
+contrast has the same sign in both domains is reported per model, without a test (Appendix~\ref{app:cargo}).
+DeepSeek V4.1 Flash, added after these analyses were read, has its own Holm family of four in each domain.
+\emph{Reading rules}, fixed before testing: (i) the probability and consequence parts hold for this order of adding
+information only; (ii) the consequence part is the value of an ideal what-if tool, computation included; (iii) with a
+large use part, the first two parts also reflect how the model uses information; (iv) the probability part prices
+probabilities the text does not state, so it is read next to the text-prior oracle's, and conclusions about judging
+the value of information rest on the other two conditions; (v) the use part is split within an episode
+(Proposition~\ref{prop:decomp}) only if its test rejects.
+\emph{Secondary} tests, of the probe and of the trend of questions at unseen prices, are in
+Appendix~\ref{app:release}; a second family asks whether a strong model's advantage lies where information is worth
+most (Appendix~\ref{app:choice}). The primary quantities changed twice on validation runs, before any test set was
+generated, so the test checks a pattern seen on validation (Appendix~\ref{app:release}).
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
 % 2026-12-13: built by figures/src/fig_parts.py from results-T1-primary-2026-12-13.json (the frozen T1 analysis
 % with all five models) and results-T1-flash-2026-12-13.json (DeepSeek V4.1 Flash, added later); both files' SHA-256
-% are in figures/src/fig-parts.tex.
+% are in figures/src/fig-parts.tex. 2026-12-14: panel (b) is now the planned split by question price, from
+% figures/src/byprice-test-main.json (byprice.py: frozen evaluations of 12/11 and 12/13; Sol recomputed from its
+% local runs with ia_eval unchanged, Opus recomputed as a check); the decision split stays in Table decomp.
 \begin{figure}[t]
 \centering
 \includegraphics{figures/fig-parts.pdf}
-\caption{The text gap to the oracle on the main test, as shares: (a) by part, with the use share's 95\%
-interval, and gap $=$ text $-$ oracle; (b) by decision (Proposition~\ref{prop:decomp}). Values:
-Tables~\ref{tab:split} and~\ref{tab:decomp}.}
+\caption{Main test. (a) Text gap to the oracle by part, as shares, with the use share's 95\% interval; gap $=$
+text $-$ oracle (Table~\ref{tab:split}). (b) Questions per episode by question price: four API models, the oracle
+and, in text, the text-prior oracle (Table~\ref{tab:byprice}).}
 \label{fig:parts}
 \end{figure}
 
@@ -624,15 +616,21 @@ frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it 
 model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other five. Given the probabilities, all three frontier models cost less than both.
-% TBD plan: the probe.
-\TBD{}
 
 \paragraph{Where the loss arises.}
 In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
-Figure~\ref{fig:parts}(b), Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$). The frontier models ask
-over twice as often as the oracle ($0.47$--$0.61$ per episode against $0.21$), yet only $1$--$3\%$ of their
-questions and checks are one-step valueless, against $4\%$ for Flash, $18\%$ for Qwen3.6-27B and $48\%$ for Qwen3-4B
-(Table~\ref{tab:behav}). They ask about facts that matter, but when another step is worth more.
+Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$). The frontier models ask over twice as often as the
+oracle, yet only $1$--$3\%$ of their questions and checks are one-step valueless ($4$--$48\%$ for the other models;
+Table~\ref{tab:behav}). The four API models ask more often than the oracle and the text-prior oracle at every price
+(Figure~\ref{fig:parts}(b)), $0.06$--$0.25$ times per episode at $c_q=0.40$, where the oracle never asks. In two
+exploratory splits, chosen after the results were read (Appendix~\ref{app:voi}), $42$--$53\%$ of their paid questions
+and checks in text could change the order but are worth less than their price, and these carry nearly all of their
+question-and-check loss; in the $621$ scenarios in which nothing is worth its price, they pay for a question or check
+in $32$--$50\%$, the text-prior oracle in $17\%$, and with the probabilities and the table in $12$--$25\%$ and under
+$3\%$. Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
+oracle, $92\%$), and the Minimax-regret rule, which buys any fact whose worst case could save more than its price,
+as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet costs more than never asking ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
+models know which facts matter, not what they are worth.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -643,16 +641,13 @@ questions and checks are one-step valueless, against $4\%$ for Flash, $18\%$ for
 \paragraph{Air cargo: the loss lies elsewhere.}
 Here most of the value lies in checking, above all checking the booking (Appendix~\ref{app:cargo},
 Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
-only for GPT-6.2 Sol, so no group statement about the frontier models is allowed. Both error rates are assumed, and
-clustering by route and week changes 10 of the 20 decisions, all four of Sol's among them, but not Sonnet's or
-Qwen3.6-27B's contrasts. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
+only for GPT-6.2 Sol, so no group statement about the frontier models is allowed, and clustering by route and week
+changes all four of Sol's decisions. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
 bases and costs more; with the table it orders on a basis it had not looked up in over half the episodes.
 Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without those episodes its contrast is
-near zero, as is Opus's.
-
-\paragraph{Further results.}
-Choosing a model by the value of information does not beat chance in either domain (Appendix~\ref{app:choice}).
-\TBD{: claim actions; stakes; transfer.}
+near zero, as is Opus's. In neither domain does choosing a model by the value of information beat chance
+(Appendix~\ref{app:choice}).
+% TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -666,10 +661,9 @@ other two are idealized, as no real assistant gets exact posteriors or a complet
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
 both parts price the inputs as delivered, not information alone; the table never comes without the probabilities,
 so their interaction is not measured.
-Requests follow fixed schemas of a few unknowns in two applications, so the results speak only to these small,
-templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
-variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The phrase banks are templates; the held-out
-bank tests other wording, not free text. The prompted models ran through interfaces with different tool-call controls
+Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
+bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
+variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The prompted models ran through interfaces with different tool-call controls
 (Appendix~\ref{app:prompt}), and two of the three frontier models come from one provider. See also
 Appendix~\ref{app:limits}.
 
@@ -1056,6 +1050,47 @@ DeepSeek V4.1 Flash & 0.0797 & 0.0793 & 0.0519 & 0.0006 & 0.0117 & 0.0151\\
 \end{tabular}
 \end{table}
 
+% 2026-12-14: planned split by question price (Section 5, Metrics), from figures/src/byprice-test-main.json (sha256
+% 64d93b15..., written by figures/src/byprice.py from the frozen evaluations of 12/11 and 12/13 and, for GPT-6.2 Sol,
+% its local run records through the unchanged ia_eval). TBD: the two Qwen models' rows, whose runs are on ORCD.
+\paragraph{By question price.}
+Table~\ref{tab:byprice} splits the main test by question price, as planned (\S\ref{sec:setup}), and
+Figure~\ref{fig:parts}(b) plots its questions. In text, the four API models ask more often than the oracle and the
+text-prior oracle at every price; with the table, their questions fall to about the oracle's or below.
+
+\begin{table}[h]
+\centering\small
+\caption{Questions and checks per episode and total cost (Rao--Blackwellized) by question price $c_q$ on the main
+test: 329, 323 and 348 scenarios. A check costs $1.5\,c_q$ or $0.25\,c_q$ (\S\ref{sec:setting}). Planned and
+descriptive; Figure~\ref{fig:parts}(b) plots the questions.}
+\label{tab:byprice}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccccccc}
+\toprule
+ & & \multicolumn{3}{c}{$c_q=0.05$} & \multicolumn{3}{c}{$c_q=0.15$} & \multicolumn{3}{c}{$c_q=0.40$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Method & Cond. & Asks & Checks & Cost & Asks & Checks & Cost & Asks & Checks & Cost\\
+\midrule
+Oracle & -- & 0.49 & 0.38 & 0.052 & 0.15 & 0.21 & 0.094 & 0 & 0.16 & 0.115\\
+Text-prior oracle & -- & 0.78 & 0.39 & 0.057 & 0.34 & 0.22 & 0.104 & 0.01 & 0.16 & 0.119\\
+No-question oracle & -- & 0 & 0 & 0.139 & 0 & 0 & 0.137 & 0 & 0 & 0.140\\
+\midrule
+Claude Opus 5.5 & T & 0.88 & 0.40 & 0.069 & 0.65 & 0.29 & 0.150 & 0.15 & 0.23 & 0.201\\
+ & P & 0.64 & 0.44 & 0.060 & 0.31 & 0.29 & 0.110 & 0.02 & 0.24 & 0.144\\
+ & F & 0.47 & 0.38 & 0.052 & 0.14 & 0.21 & 0.095 & 0 & 0.16 & 0.115\\
+Claude Sonnet 5.5 & T & 0.93 & 0.31 & 0.079 & 0.68 & 0.22 & 0.158 & 0.25 & 0.22 & 0.235\\
+ & P & 0.29 & 0.26 & 0.086 & 0.18 & 0.17 & 0.115 & 0.05 & 0.20 & 0.164\\
+ & F & 0.35 & 0.30 & 0.065 & 0.09 & 0.17 & 0.100 & 0.00 & 0.14 & 0.122\\
+GPT-6.2 Sol & T & 0.91 & 0.48 & 0.066 & 0.46 & 0.31 & 0.122 & 0.06 & 0.23 & 0.162\\
+ & P & 0.48 & 0.48 & 0.058 & 0.21 & 0.29 & 0.102 & 0.03 & 0.24 & 0.142\\
+ & F & 0.49 & 0.38 & 0.052 & 0.17 & 0.21 & 0.094 & 0.00 & 0.16 & 0.115\\
+DeepSeek V4.1 Flash & T & 1.02 & 0.44 & 0.073 & 0.81 & 0.32 & 0.162 & 0.21 & 0.26 & 0.261\\
+ & P & 0.74 & 0.45 & 0.091 & 0.37 & 0.30 & 0.142 & 0.02 & 0.23 & 0.170\\
+ & F & 0.40 & 0.33 & 0.383 & 0.10 & 0.19 & 0.306 & 0 & 0.15 & 0.153\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{The oracle.}
 Given the opening message the three unknowns are independent, and their posteriors follow from the generator's rules.
 A hinted priority item or budget level is known. Otherwise the priority item is none with probability
@@ -1219,11 +1254,65 @@ DeepSeek V4.1 Flash & 1.01 & .04\,/\,.52\,/\,.02\,/\,.42 & .038\,/\,.959\,/\,.00
 For the three frontier models and DeepSeek V4.1 Flash, answers worth less than their price carry $96$--$99\%$ of the
 loss at questions and checks. At $88$--$94\%$ of those steps the oracle would have ordered instead, and the question
 about the priority item carries $52$--$82\%$ of that loss. Steps worth their price but taken when another step was
-better carry under $1\%$, and about half of each frontier model's steps are the oracle's own. About half of
+better carry under $1\%$, and about half of each frontier model's steps are the oracle's own. The share of class
+(b) is thus high by arithmetic once valueless and mistimed steps are rare; what separates the models is how many
+class-(b) steps they take, which the next split compares with the text-prior oracle. About half of
 Qwen3-4B's loss lies in valueless steps, mostly repeated questions and checks when no claim was made. Given the
 probabilities, class (b) still carries $87$--$98\%$ of the smaller loss ($67\%$ for Qwen3-4B); given the table as
 well, $96$--$97\%$ of the steps of Opus, Sol and Flash are the oracle's own ($88\%$ for Sonnet, $69\%$ for
 Qwen3.6-27B).
+
+% 2026-12-14: exploratory (chosen after the results were read), from figures/src/restraint-test-main.json (sha256
+% 17e1527b..., written by figures/src/restraint.py): V_s from the freeze file outputs/route-H-test-main.json
+% (f934a7b2), per-episode rows from the frozen evaluations of 12/11 and 12/13 and Sol's local runs; Opus recomputed
+% as a path check. An independent recomputation in the writing session gave the same values. TBD: Qwen rows (ORCD).
+\paragraph{Scenarios in which nothing is worth its price.}
+A second exploratory split, also chosen after the results were read and without a test, sorts the test scenarios by
+$V_s$, the value of the chance to ask and check at the opening message (Appendix~\ref{app:choice}), which was
+fixed before any run. In the 621 scenarios with $V_s=0$ the oracle orders at once; in the other 379 it pays for at
+least one question or check. Table~\ref{tab:restraint} gives the share of scenarios in which each method pays. In
+text, the four API models pay in $32$--$50\%$ of the scenarios with $V_s=0$, the text-prior oracle in $17\%$; at
+$c_q=0.40$, in $14$--$31\%$ against $2\%$. With the probabilities they pay in $12$--$25\%$, and with the table in
+under $3\%$. Where something is worth its price, they pay in $91$--$99\%$ in text; with the probabilities, Sonnet
+pays in only $71\%$. The Minimax-regret rule pays in half of the scenarios with $V_s=0$, and Solver impact in $85\%$
+of them at $c_q=0.05$ but in none at $c_q=0.40$. The prompt asks the agent to ask or check only when the answer
+could change the order by more than it costs (Appendix~\ref{app:prompt}); read literally, this allows every purchase
+the Minimax-regret rule makes. The rule is the same in all three conditions, and with the probabilities and the
+table the same models pay in under $3\%$ of the scenarios with $V_s=0$.
+
+\begin{table}[h]
+\centering\small
+\caption{Share of scenarios in which a method pays for at least one question or check on the main test, by whether
+the chance to ask and check is worth anything at the opening message (exploratory). $V_s=0$: overall and by question
+price; the no-question oracle never pays.}
+\label{tab:restraint}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{4}{c}{$V_s=0$} & $V_s>0$\\
+\cmidrule(lr){3-6}
+Method & Cond. & All (621) & $c_q=0.05$ (113) & $0.15$ (214) & $0.40$ (294) & (379)\\
+\midrule
+Oracle & -- & 0 & 0 & 0 & 0 & 1.000\\
+Text-prior oracle & -- & .166 & .496 & .192 & .020 & .987\\
+Minimax regret & -- & .501 & .735 & .603 & .337 & 1.000\\
+Solver impact & -- & .192 & .850 & .107 & 0 & .615\\
+\midrule
+Claude Opus 5.5 & T & .430 & .655 & .589 & .228 & .966\\
+ & P & .216 & .354 & .266 & .126 & .968\\
+ & F & .006 & .009 & .009 & .003 & .982\\
+Claude Sonnet 5.5 & T & .444 & .699 & .537 & .279 & .910\\
+ & P & .124 & .115 & .121 & .129 & .710\\
+ & F & .023 & .018 & .023 & .024 & .799\\
+GPT-6.2 Sol & T & .322 & .708 & .374 & .136 & .992\\
+ & P & .179 & .257 & .192 & .139 & .971\\
+ & F & .010 & 0 & .023 & .003 & .997\\
+DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
+ & P & .248 & .496 & .290 & .122 & .963\\
+ & F & .005 & .009 & .005 & .003 & .871\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Checks of the Environment}
 \label{app:checks}
@@ -1335,6 +1424,17 @@ SAA samples; scoring samples & $N=200$; $N'=20{,}000$, 7-day block bootstrap of 
 
 \section{Training Details and Compute}
 \label{app:train}
+% 2026-12-14: moved here from the Setup section to make room; the text is unchanged.
+\paragraph{The probe.}
+Can cost alone teach a 4B model the price of information? We train Qwen3-4B-Instruct \citep{qwen3} with LoRA
+\citep{hu2022lora}: a short supervised warm start on 2,000 random, format-valid episodes teaches the tool format, as
+in UserRL \citep{qian2025userrl}, and GRPO \citep{shao2024deepseekmath} then trains on the total cost
+\eqref{eq:reward} alone, with three seeds, each keeping its lowest-validation-cost checkpoint. Imitating the
+oracle is the control: it separates what the model can represent from what cost alone teaches it. We keep GRPO's
+per-group standard-deviation normalization, a choice a weak probe may reflect (below); a weak
+result speaks only to this recipe. Comparisons with prompted models are descriptive.
+% TBD: the probe's rows (warm start, trained probe) on the main test, as in Table main, when its test runs finish.
+
 \paragraph{Warm start.} The 2,000 trajectories come from a random legal policy on 1,000 training scenarios: each
 unknown is asked or checked with probability $1/2$ in random order, answers and hints are filled into the basis faithfully, 0 to 3 previews of bases guessed the same way as the
 order are inserted at random points, and anything else is guessed at random: the priority item as none with
@@ -1561,8 +1661,9 @@ rarely record a buyer's type, and we do not test partial or noisy labels.
 \label{app:release}
 % Added 2026-12-05 (iteration 36), after S3 run10 (6 reviewers: no datasheet or release plan). It only gathers what
 % the paper states elsewhere; the owner's decisions are \TBD. Nothing here is released yet.
-This appendix lists, for the minimum-quality checklist of \citet{reuel2024betterbench} and the construct-validity
-recommendations of \citet{bean2025measuring}, where the paper documents each item; open items are marked.
+This appendix documents the benchmark in the terms of the minimum-quality checklist of
+\citet{reuel2024betterbench} and the construct-validity recommendations of \citet{bean2025measuring}: what is
+measured, data and licenses, release, contamination and gaming, and statistics; open items are marked.
 
 \paragraph{What is measured.} Whether an agent pays for a fact only when the fact can change its order by more than
 it costs. The score is an episode's total cost, normalized regret plus any overspend charge and question and check costs
@@ -1613,7 +1714,7 @@ late, and two for one said to arrive early, state a ship date (``can't ship \ldo
 as'') that the generator uses as the arrival date. A shipment arrives after it ships, so these messages misstate what
 the claim means. They occur in 8 of the 1,000 main-test scenarios (5 late, 3 early), in at most 2.2\% of each other
 test set, and in none of the phrase-shift test, whose bank has no such wording. Scoring the main test without these 8
-changes no primary decision. The largest change in a mean is Qwen3.6-4B's probability part, from 0.083 to 0.115, not
+changes no primary decision. The largest change in a mean is Qwen3-4B's probability part, from 0.083 to 0.115, not
 significant either way; every other mean moves by less than 0.03. Among the two-way cluster rows, GPT-6.2 Sol's use
 part now rejects (Holm $p$ 0.046 against 0.095), with its mean unchanged. The main test's items appear in no training or validation scenario. The main-test and Online Retail
 II periods served as development data for earlier, separate work by the authors on the same demand series, whose
@@ -1993,7 +2094,7 @@ so no frontier model is cheaper than it.
 
 % 2026-12-13: from results-T1-primary-2026-12-13 (ia_route 43733942, H from the freeze file f934a7b2).
 \paragraph{Result on the main test.}
-The strong model $b$ is GPT-6.2 Sol; $H$ holds 250 of the 1,000 scenarios, and $V_s>0$ in $37.9\%$ of them. With
+The strong model $b$ is GPT-6.2 Sol; $H$ holds 250 of the 1,000 scenarios, and $V_s>0$ in $37.9\%$ of all 1,000. With
 Qwen3-4B as $a$, $D$ is $-0.030$ $[-0.124, 0.057]$ in the text condition and $-0.123$ $[-0.244, -0.013]$ with the
 probabilities (unadjusted $p=0.048$, Holm $p=0.14$); with Qwen3.6-27B, $0.003$ $[-0.048, 0.034]$ and $0.015$
 $[0.008, 0.027]$ (Holm $p=0.012$). Only the last rejects, and in the direction where choosing by value costs more
