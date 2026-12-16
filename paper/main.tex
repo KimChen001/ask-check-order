@@ -1875,6 +1875,18 @@ checks the environment itself.
 % development evidence. Update the freeze line when cargo's plan is frozen.
 % 2026-12-11: version c4 (owner 12/10 "方案一"): the notice is current; statement 1 is the booking confirmation.
 % Numbers from cargo-build-report-2026-12.md §10 (validation, development evidence). Emirates release checked 12/11.
+% 2026-12-15 22:55 EST: version c5 FROZEN (experiment session; record cargo-c5-freeze-record-2026-12-15.md and §7 of
+% the frozen plan, d67f5b3c notes). This commit is the timestamp. SHA-256 (recomputed in the writing session, all match):
+%   plan cargo-plan-c5-FROZEN-2026-12-15.md      0e38b255311ee93bb9ade697c67056376505866637091d693fc5d2908e33e5e2
+%   manifest freeze-c5/manifest.json             afc70950da4b6557404cc822985d39bc44f149745ce2a32b23c03ee7fac1852b
+%   code tar cargo-code-c5.tar (34 files)        060e3ae787d61f409f078099dc337d37ab01629c7da1742c376fafc2f97b4978
+%   confirmation routes (30)                     5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d109c15
+%   exploration routes                           08bbd8d14aa411a59d5ed4b22a384ba2fd6f12bf5a86ecbf007168ac5ab9b686
+%   route pool                                   d61de21bb2708a06862b0be1cef07954d75ffb86e3ce138ac991eb97165a7383
+%   split rule split-rule-c5.txt                 4a7209e59ee0f459b709d136532ee86a979ccaa034b5a1329cf4a42626077fc8
+% Settings: N = 500 per model x T/P/F; 10 confirmation routes per band; RB cost cap 1.0; Holm 5 x 4 = 20; models
+% Opus, Sonnet, Sol, Qwen 4B, Qwen 27B (Flash out). Confirmation routes' 2025 records not read before hashing.
+% Only planned code change after the freeze: TEST_UNLOCKED = True (logged). The text below is still c4 until c5 results.
 \section{The Air-Cargo Domain}
 \label{app:cargo}
 
