@@ -1695,6 +1695,8 @@ Warm start & 0.316 & 0.18 & 0.00 & 0.308 & 0.358 & 0.168\\
 Imitating the oracle & 0.173 & 0.11 & 0.27 & 0.176 & 0.157 & 0.100\\
 No-ask (rule) & 0.306 & 0 & 0 & 0.319 & 0.292 & 0.144\\
 Track-record rule & 0.129 & 0.49 & 0.35 & 0.131 & 0.167 & 0.103\\
+Parse-then-solve & 0.127 & 0.20 & 0.23 & 0.126 & 0.162 & 0.100\\
+Parse-then-solve, Minimax regret & 0.184 & 0.57 & 0.31 & 0.212 & 0.197 & 0.141\\
 No-question oracle & 0.139 & 0 & 0 & 0.142 & 0.164 & 0.084\\
 Oracle & 0.088 & 0.21 & 0.25 & 0.086 & 0.095 & 0.065\\
 \bottomrule
@@ -1721,6 +1723,13 @@ asks or checks.
 % T2/T3 scenario prior/T3 train prior/T4 RB: 0.176/0.157/0.171/0.100; paired imit - seed -0.119 (0.030), -0.223
 % (0.030), -0.121 (0.025), -0.044 (0.011). Under the training rates the shifted set gives imit 0.171 against Track
 % 0.127 and no-question oracle 0.141 (not in the text, like the probe's). Val (dev evidence, not reported): 0.196.
+% Parse-then-solve on T2-T4: runs of job 32737255 (12/12, 500 per split per decider, 0 failures), first scored 12/17
+% 08:08-08:10 by the frozen ia_eval 775dbc03 (code hashes = freeze; ia_r1.py 337ba79b); tags r1-oracle-4b-<split>
+% (expected cost) and r1-minimax-4b-<split>. RB (se): T2 0.126 (0.009) / 0.212 (0.016); T3 0.162 (0.011) / 0.197
+% (0.015); T4 0.100 (0.006) / 0.141 (0.008). Under the training rates T3 gives 0.131 / 0.182. Outputs
+% eval-runs-v2-test-phrase-20261217-080852.json, eval-runs-v2-test-shift-20261217-080922.json,
+% eval-runs-v2-trainprior-test-shift-20261217-080955.json, eval-runs-v2-uci-test-20261217-081010.json; T1 from
+% eval-runs-v2-test-main-20261212-135931.json (Tables main and more).
 (ii) The imitation control uses the warm start's recipe (one supervised epoch, LoRA rank 32, merged), but its data
 are the oracle's actions in one episode on each of the 4,000 training scenarios, and no reinforcement learning
 follows. It took 57 minutes on one A100 GPU, and its final model is used without selection, while each probe seed
@@ -1729,10 +1738,11 @@ actions, not the oracle's information. Its digest was committed before its first
 often as the oracle and asks half as often ($0.27$ and $0.11$ times per episode on the main test, against $0.25$ and
 $0.21$), and it costs less than the probe on every test set (Table~\ref{tab:probetest}): $0.173$ on the main test,
 $0.104$ below each seed (standard error $0.020$). Its gap to the oracle, about $0.08$, is under half the probe's and
-lies mostly in wrong bases ($0.065$; questions $0.005$, early orders $0.016$). It still costs more than the track-record rule on the main and
-reworded tests, and more than the no-question oracle on the main, reworded and Online Retail II tests. With shifted
-rates it costs $0.157$, against $0.380$ for the probe, which saw the same training rates, and $0.095$ for the oracle
-given the new rates. The 4B model can thus represent much of the oracle's policy; in this recipe, cost alone did not
+lies mostly in wrong bases ($0.065$; questions $0.005$, early orders $0.016$). It still costs more than
+parse-then-solve and the track-record rule on the main and reworded tests, and more than the no-question oracle on
+the main, reworded and Online Retail II tests; on Online Retail II it ties parse-then-solve. With shifted rates it costs $0.157$,
+about level with parse-then-solve ($0.162$; $0.197$ with Minimax regret), whose rates are as stale, against $0.380$
+for the probe, which saw the same training rates, and $0.095$ for the oracle given the new rates. The 4B model can thus represent much of the oracle's policy; in this recipe, cost alone did not
 teach it. These comparisons are descriptive, and the two models differ in data, compute and selection as stated.
 
 % 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d);
