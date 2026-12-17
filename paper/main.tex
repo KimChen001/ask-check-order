@@ -226,8 +226,8 @@ oracle $0.088$ (Table~\ref{tab:main}).
 % only; the air-cargo table is looked up, not given; failures to order count as use; the cargo claims stay modest.
 \paragraph{Two domains, two diagnoses.}
 The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
-checking both pay; the probabilities and the table remove more than half of each pre-registered model's
-text gap, and in text the frontier models lose most on questions and checks the oracle would not make, which
+checking both pay; the probabilities and the table remove more than half of the text gap for every model but
+one, and in text the frontier models lose most on questions and checks the oracle would not make, which
 points to supplying probabilities. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
 the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
 rather than more information. There the agent looks up
@@ -686,9 +686,11 @@ Appendix~\ref{app:limits}.
 \section{Conclusion}
 
 % 2026-12-13: written with the owner's approval ("可以，改"); no probe result is claimed here.
+% 2026-12-17: owner "那两段已批准的也改掉 pre-registered": "the pre-registered models" -> "every model but one" (Flash),
+% here and in "Two domains, two diagnoses".
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
-it lacks or fails to infer and how it uses what it has. In replenishment the pre-registered models gain more from the
-probabilities and the table than they lose in using them, for the frontier models mostly by what they do not work out; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
+it lacks or fails to infer and how it uses what it has. In replenishment every model but one gains more from the
+probabilities and the table than it loses in using them, for the frontier models mostly by what they do not work out; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
 assistant needs, computed probabilities, a what-if tool or a better model, can thus depend on the decision. The measurement
 needs only an exact solver, finitely many hidden types and scripted people with known rates, and could be built for
 other decisions, such as which stated number to verify before re-planning transport.
@@ -710,17 +712,12 @@ The buyers are scripted, so the results do not show how such an agent would trea
 % 2026-12-14: rewritten with the owner ("这个可以啊，可以啊"): the ideas, design (regret scoring, SAA model) and claims are
 % the authors'; experiments and the literature search were joint; Claude Code wrote the text from the authors' ideas.
 % The Claude Code interface details moved out of this statement are all in Appendix A (app:prompt).
-Language models are part of the method: we train an open-weight model (Qwen3-4B-Instruct) and evaluate prompted open
-and frontier models (\S\ref{sec:setup}). Beyond the method, AI assistants were used substantively. The authors posed
-the research question, chose the two domains, designed the study, including the regret-based scoring and the SAA
-ordering model, and decided what the paper claims. Claude Code (Anthropic), working with the authors, worked out and
-checked derivations from their ideas, including Proposition~\ref{prop:decomp}; wrote and tested the code; ran the
-experiments together with the authors; wrote the held-out phrase bank in a separate session that saw no training
-wording (\S\ref{sec:env}); checked every reference that the authors and it found against a primary record; and wrote
-and edited the text from the authors' ideas and decisions. A GPT model (OpenAI) and Claude Opus 5.5 (through the
-P-Accept tool) reviewed drafts, and some of their comments led to revisions. The Claude models evaluated come from
-the same developer as the coding assistant and ran through Claude Code with the same prompt and tools
-(Appendix~\ref{app:prompt}). The authors checked the results and the text and are responsible for all content.
+% 2026-12-17: shortened at the owner's request ("写辅助了这个文本的润色"); kept to what is true and to what the paper
+% itself states elsewhere (the phrase bank in Section env and Appendix release, the prompt in Appendix prompt).
+Language models are part of the method: we train Qwen3-4B-Instruct and evaluate prompted open and frontier models
+(\S\ref{sec:setup}). The authors designed the study and decided what the paper claims. An AI assistant (Claude Code,
+Anthropic) helped with coding, analysis and writing, including polishing the text, and generated the held-out phrase
+bank (\S\ref{sec:env}). The authors checked all results and text and are responsible for the content.
 
 \bibliographystyle{icml2027}
 \bibliography{refs}
