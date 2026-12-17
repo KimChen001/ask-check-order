@@ -1864,6 +1864,8 @@ scenarios on December 3, were left out of the hashed data and copied unchanged t
 %   s3 step 240: adapter_model.safetensors 211b604dc82d83c26a9450346c3f8633d2bd6ffa5838713373ec7da232fb19a8
 %                adapter_config.json       eb7f0868133de1a0f123dd3020b3444273d90918924ca37d1d97b970f8159341
 %   warm start (warm4b-v2, shared by all seeds): model.safetensors 2e260f51152c0d03dfa41b9ed20027590e86c2c6fa99085580a89961dfc887af (recorded 12/13)
+%   trained-agent test analysis, written after the freeze (frozen code has no H1-H3 routine) and hashed before any
+%   trained-agent test outcome was computed (12/17): ia_h123.py sha256 9fcf635e7f85bee10f67e1d27178ffd04430849ab635c6f3f388c4046a290bdb
 hashed before any test run of the trained agent, on December 13 (seeds 2 and 3) and 14 (seed 1); the SHA-256 digests
 of the three adapters begin \texttt{08cd580a41a6} (seed 1), \texttt{2d92b67625e1} (seed 2) and \texttt{211b604dc82d}
 (seed 3), and the full digests will be included in the release. The phrase bank of the phrase-shift test was written before then by an AI agent with a
