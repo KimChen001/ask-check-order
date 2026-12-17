@@ -1950,6 +1950,18 @@ scenarios on December 3, were left out of the hashed data and copied unchanged t
 %   trained-agent test outcome was computed (12/17): ia_h123.py sha256 9fcf635e7f85bee10f67e1d27178ffd04430849ab635c6f3f388c4046a290bdb
 %   unseen-price (T5) analysis, also new (frozen rule_for has no rule at unseen prices; nearest trained price on a log
 %   scale, as planned), hashed 12/17 04:01 before any T5 outcome: ia_t5.py sha256 f7b1bb2e21c49bfd96c20373cb4245fc439f274247f5dacaca38a3a1d5c54a56
+%   imitation control (ablation ii), Qwen3-4B-ia-imitate-v2, merged; job 33406441 (A100-80GB, completed 12/17 07:30);
+%   committed here before any test episode of it was run (12/17). Recipe of the v2 warm start (Qwen3-4B-Instruct-2507,
+%   ia_sft.py LoRA r32, one epoch, 250 steps); only the trajectories differ: the deterministic oracle (B5) on all 4,000
+%   v2 training scenarios, one each:
+%                model.safetensors          a903c6b40b3433f0736db47313a1080fb3b3111b735d7d0f39402ee8f8d27955
+%                adapter_model.safetensors  e4e29d54b108d6572ce0a74858917b34e3d55004fa0371ab29e538aa2b6ecb1f
+%                imitate.jsonl (data)       19b3e2577508b24140693c573dc54fa294f25480908ab1dcc9edd9ed1888b54a
+%                config.json                55c50dc2ee4f83823cae45904e100b32355eb76938043aaa80cb95a84d0cb08b
+%                tokenizer.json             be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506
+%                tokenizer_config.json      3d1614cb194c7710b666fb6ba7b4a8fecff340889ff8db4bf6592ca249fa299f
+%                chat_template.jinja        64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326
+%                generation_config.json     6283917e52ca41c3bf6d465df45ed68146ff0e3e7aa61513053d98e84b7c7688
 hashed before any test run of the trained agent, on December 13 (seeds 2 and 3) and 14 (seed 1); the SHA-256 digests
 of the three adapters begin \texttt{08cd580a41a6} (seed 1), \texttt{2d92b67625e1} (seed 2) and \texttt{211b604dc82d}
 (seed 3), and the full digests will be included in the release. The phrase bank of the phrase-shift test was written before then by an AI agent with a
