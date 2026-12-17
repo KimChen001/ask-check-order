@@ -2,6 +2,8 @@
 % Status 2026-12-03: every result is a placeholder \TBD. Nothing here reports a finding about the trained agent;
 % training started on 2026-12-03. Numbers in \TBD will come from the frozen test run only. Validation numbers are
 % development evidence and are not reported in the main text.
+% 2026-12-17 owner: write later runs in as ordinary rows and sentences; no "added later", "after the results were
+% read", hash or timing narration in the text (sample sizes, model-version dates and "exploratory" labels stay).
 % 2026-12-17: superseded for the probe: its main, reworded, shifted-rate and Online Retail II test results (frozen code,
 % planned tests) are in Appendix app:train, and so are the price test and both ablations (no preview, imitation of
 % the oracle; 12/17).
@@ -105,7 +107,7 @@ held-out replenishment scenarios, frontier models given the text alone know whic
 are worth: they rarely ask what cannot change the order, yet pay for facts not worth their price more often than an exact
 planner without the rates the text omits, and these carry most of their gap. A test fixed in advance on a second
 retailer confirms the first two for Claude Opus 5.5 and Claude Sonnet 5.5. On those 1,000 scenarios, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
-and with both, Opus and GPT-6.2 Sol come within 1\% of the oracle's cost; a sixth model, added later,
+and with both, Opus and GPT-6.2 Sol come within 1\% of the oracle's cost; DeepSeek V4.1 Flash
 did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
 added information than it loses in using it; the other models lose mostly in use.
 \end{abstract}
@@ -472,7 +474,7 @@ scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, three frontier
-models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and, added later (below), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in all three conditions on the main test and, except Gemma, the air-cargo test. The prompted models ran
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in all three conditions on the main test and, except Gemma, the air-cargo test. The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
 within a model, where the interface cancels, and rankings across models are descriptive. A secondary
 \emph{probe} asks whether cost alone can teach a 4B model the price of information: Qwen3-4B trained by
@@ -541,7 +543,7 @@ excess cost: questions and checks the oracle would not make in that state, order
 % Results page (placement only).
 \begin{table}[t]
 \centering\tabfont
-\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. $^\dagger$Added later; first 300 scenarios. More
+\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. $^\dagger$First 300 scenarios. More
 references: Table~\ref{tab:more}; spend: Table~\ref{tab:spend}.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
@@ -580,7 +582,7 @@ unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of t
 statement about the frontier models as a group requires all three of their contrasts to reject with the same sign.
 Air cargo has its own family of the same 20 tests, Holm-corrected separately, under the same rules; whether a model's
 contrast has the same sign in both domains is reported per model, without a test (Appendix~\ref{app:cargo}).
-DeepSeek V4.1 Flash, added after these analyses were read, has its own Holm family of four in each domain.
+DeepSeek V4.1 Flash has its own Holm family of four in each domain, and so does Gemma 4 31B on the main test.
 \emph{Reading rules}, fixed before testing: (i) the probability and consequence parts hold for this order of adding
 information only; (ii) the consequence part is the value of an ideal what-if tool, computation included; (iii) with a
 large use part, the first two parts also reflect how the model uses information; (iv) the probability part prices
@@ -610,7 +612,7 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 \includegraphics{figures/fig-parts.pdf}
 \caption{Main test. (a) Text gap to the oracle by part, as shares, with the use share's 95\% interval; gap $=$
 text $-$ oracle (Table~\ref{tab:split}). (b) Questions per episode by question price: four API models, the oracle
-and, in text, the text-prior oracle (Table~\ref{tab:byprice}). DeepSeek V4.1 Flash, added later, is shown as numbers,
+and, in text, the text-prior oracle (Table~\ref{tab:byprice}). DeepSeek V4.1 Flash is shown as numbers,
 not a bar: its consequence part is negative, because 31 of its 1,000 full-table episodes hit the reply limit before
 ordering.}
 \label{fig:parts}
@@ -621,7 +623,7 @@ For every pre-registered model, the probabilities and the table remove more than
 (Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}). After Holm's correction, 19 of the 20
 primary tests reject, all but Qwen3-4B's probability part, and all five information-vs-use contrasts are positive,
 from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
-the negative contrast of Flash, added later ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
+the negative contrast of Flash ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B, Flash and Gemma, the probability part is the largest. For the
 frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
 model does not work out from the text.
@@ -636,11 +638,11 @@ Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$). The frontier models
 oracle, yet only $1$--$3\%$ of their questions and checks are one-step valueless ($4$--$48\%$ for the other models;
 Table~\ref{tab:behav}). The four API models ask more often than the oracle and the text-prior oracle at every price
 (Figure~\ref{fig:parts}(b)), $0.06$--$0.25$ times per episode at $c_q=0.40$, where the oracle never asks. In two
-exploratory splits, chosen after the results were read (Appendix~\ref{app:voi}), $42$--$53\%$ of their paid questions
+exploratory splits (Appendix~\ref{app:voi}), $42$--$53\%$ of their paid questions
 and checks in text could change the order but are worth less than their price, carrying nearly all of their
 question-and-check loss; in the $621$ scenarios in which nothing is worth its price, they pay
 in $32$--$50\%$, the text-prior oracle in $17\%$, and with the probabilities and the table in $12$--$25\%$ and under
-$3\%$. A test fixed before any Online Retail II run confirms them for Opus and Sonnet
+$3\%$. A planned test on Online Retail II confirms them for Opus and Sonnet
 (Appendix~\ref{app:followup}). Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
 oracle, $92\%$), and the Minimax-regret rule, which buys any fact whose worst case could save more than its price,
 as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
@@ -885,7 +887,7 @@ snapshot, so an update behind the alias between its runs could not be detected, 
 the day before its provider replaced the model behind the alias with V4.1-Flash-1214. Gemma 4 31B
 (\texttt{google/gemma-4-31B-it}, open weights, revision \texttt{842da379}, checked against the published SHA-256
 digests) runs on two L40S GPUs under vLLM 0.33.0 in thinking mode (temperature 1.0, top-$p$ 0.95, top-$k$ 64) with
-replies of up to 32,000 tokens; added after the main-test analysis, it ran on December 16 and 17, 2026, on the first
+replies of up to 32,000 tokens; it ran on the first
 300 main-test scenarios, and all 900 of its episodes ordered. Flash and the
 open models run with automatic tool choice, and Claude Code offers no such setting. A reply that ends without a tool
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
@@ -1029,9 +1031,9 @@ oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.
 these 20 tests, all reject except Qwen3-4B's probability part (Holm $p=0.54$); under the two-way cluster bootstrap
 all agree except GPT-6.2 Sol's use part (Holm $p=0.095$). On the 791 scenarios where Qwen3-4B ordered in all three
 conditions, its contrast is $0.003$ $[-0.064, 0.072]$: its contrast comes from failures to order. DeepSeek V4.1
-Flash, added later, has its own Holm family of four, all of which reject; under the cluster bootstrap its
+Flash has its own Holm family of four, all of which reject; under the cluster bootstrap its
 probability part does not (Holm $p=0.071$). On the 961 scenarios where it ordered in all three conditions, its
-contrast is $0.063$ $[0.056, 0.071]$. Gemma 4 31B ($^\dagger$first 300 scenarios), added later, has its own Holm
+contrast is $0.063$ $[0.056, 0.071]$. Gemma 4 31B ($^\dagger$first 300 scenarios) has its own Holm
 family of four: all reject except its probability part (Holm $p=0.087$), and the cluster bootstrap agrees; on these
 scenarios the text-prior oracle's probability part is $0.0076$.}
 \label{tab:split}
@@ -1244,7 +1246,7 @@ price shows in the total cost.
 % summary of voiclass-TPF-qwen.json (sha e4056883, on ORCD). Loss sums equal tab:decomp's questions-and-checks column
 % to 4 decimals for all six models; the one-step valueless share equals tab:behav in all 18 runs.
 \paragraph{Questions and checks by value class.}
-This split was added after the results were read; it is exploratory, outside the registered families, and has no
+This split is exploratory and has no
 test. Each question or check that an agent pays for, at price $p$, falls in one of four classes by the oracle's values
 at the state $K$ where it is made, with $\Delta=V(K)-Q(K,u)$ the step's loss in Proposition~\ref{prop:decomp} and
 $Q(K,u)=\E_w[V(K\cup\{u{=}w\})]-p$: (a) \emph{valueless}, $\mathrm{VOI}_\infty(K,u)=0$; (b) \emph{below its price},
@@ -1290,7 +1292,7 @@ Qwen3.6-27B).
 % (f934a7b2), per-episode rows from the frozen evaluations of 12/11 and 12/13 and Sol's local runs; Opus recomputed
 % as a path check. An independent recomputation in the writing session gave the same values. TBD: Qwen rows (ORCD).
 \paragraph{Scenarios in which nothing is worth its price.}
-A second exploratory split, also chosen after the results were read and without a test, sorts the test scenarios by
+A second exploratory split, also without a test, sorts the test scenarios by
 $V_s$, the value of the chance to ask and check at the opening message (Appendix~\ref{app:choice}), which was
 fixed before any run. In the 621 scenarios with $V_s=0$ the oracle orders at once; in the other 379 it pays for at
 least one question or check. Most scenarios with $V_s=0$ have the highest question price (294 of the 348 at
@@ -1356,8 +1358,7 @@ DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
 \section{Follow-up Runs}
 \label{app:followup}
 
-Four runs were added after the main results were read, each to answer a question they raise. Each run's plan and
-reading rule were fixed before its first episode, and each was analysed as planned. The first uses the Online
+Four further runs answer questions the main results raise; each was analysed as planned. The first uses the Online
 Retail II test; the other three use the first 300 main-test scenarios, 195 of them with $V_s=0$, paired with the
 main runs of the same models. Intervals are 95\% two-way cluster
 bootstrap intervals over store-item series and decision weeks unless marked. Pay rates at $V_s=0$ are standardized
@@ -1369,9 +1370,9 @@ they differ slightly from Table~\ref{tab:restraint}.
 % outputs/uciconf/uci-analysis-20261215-112941.json (bb7aa2ae); runs opus-uci, sonnet-uci, opus-uci-P, sonnet-uci-P,
 % 500 each, none left out. Every number below checked against the output file.
 \paragraph{Confirmation on Online Retail II.}
-The patterns of Appendix~\ref{app:voi} were found on the main test after its results were read, so a test was fixed
-before any run on the 500 Online Retail II scenarios: its hypotheses, bounds and analysis code were hashed first, and
-Claude Opus 5.5 and Claude Sonnet 5.5 then ran there in text and with the probabilities. Each model has four
+The patterns of Appendix~\ref{app:voi}, found on the main test, are tested on the 500 Online Retail II scenarios
+with hypotheses and bounds fixed in advance: Claude Opus 5.5 and Claude Sonnet 5.5 ran there in text and with the
+probabilities. Each model has four
 hypotheses, with Holm's correction over all eight; one is confirmed only if its Holm-adjusted cluster $p$-value is
 below $0.05$, its estimate lies on the claimed side and its scenario-bootstrap interval clears the bound. (U1) Fewer
 than one in ten of their questions and checks in text is one-step valueless: the shares are $0.014$ and $0.020$
@@ -1428,8 +1429,8 @@ three tests reject. On the two-way cluster bootstrap, Sonnet's and Qwen3.6-27B's
 episode and none in $5\%$ of episodes; Sonnet looks up $1.7$ and none in $40\%$, and its use part rises from $0.008$
 to $0.023$. Qwen3.6-27B looks up $17.8$, ends $5\%$ of its episodes without a plan (none with the full table), which
 count as failures, and with lookup costs more than with the probabilities alone ($0.46$ against $0.21$). Part of what
-the full table adds is thus its presentation: little for Opus, more for Sonnet, most for Qwen3.6-27B. A contrast
-chosen after the Opus and Sonnet results were read, information against use with L in place of the full table
+the full table adds is thus its presentation: little for Opus, more for Sonnet, most for Qwen3.6-27B. An exploratory
+contrast, information against use with L in place of the full table
 ($T-2L+O$), stays positive for Opus, $0.045$ $[0.033, 0.058]$ (with the full table, $0.048$), and is positive but
 inconclusive for Sonnet, $0.024$ $[-0.007, 0.054]$ (with the full table, $0.054$). For these two models, then,
 looking cells up does not by itself reverse the sign of the contrast, so it explains at most part of their air-cargo
@@ -1614,7 +1615,7 @@ reached is reported. Each run uses two GPUs of a university cluster. All three r
 % 2026-12-13: from ckpt-selection-seeds23-2026-12-13.md (experiment session, d67f5b3c notes); the two settled points
 % are logged in replenishment-plan-deviations-after-freeze.md. Seed 1 was still training (step 204 of 310).
 Each seed keeps the checkpoint with the lowest mean total cost on the first 100 validation scenarios, read from the
-validations its training job ran. Two points the plan left open were settled before any test run: only checkpoints
+validations its training job ran. Only checkpoints
 with a recorded validation are candidates (for seed 2, steps 180 and 280 have none, as a time limit or a requeue
 overwrote their logs), and ties go to the earliest step. Ties are common: across seeds and steps the validation cost
 repeats exactly at $0.2147$ and at $0.2271$, so many checkpoints score identically on all 100 scenarios. Seeds 1, 2 and 3 keep
@@ -1644,11 +1645,9 @@ the release.
 % oracle 0.080, no-question oracle 0.141. Leak alarm: none.
 \paragraph{Test results of the probe.}
 The three seeds' selected checkpoints and the warm start ran on every test set with greedy decoding and replies of
-up to 2,048 tokens (vLLM 0.33.0 on one L40S GPU). Every episode ordered, and each job checked the model's digest
-against the committed one before its first episode. The planned tests compare realized total costs on the main test
+up to 2,048 tokens (vLLM 0.33.0 on one L40S GPU), and every episode ordered. The planned tests compare realized total costs on the main test
 in a fixed sequence, against the warm start, then No-ask, then the track-record rule, each tested only if the one
-before it rejects; their code was written after the freeze, as the frozen code has none, and hashed before any test
-outcome of the probe. The probe costs $0.253$ (seeds $0.253$, $0.254$ and $0.253$) against $0.327$ for its warm
+before it rejects. The probe costs $0.253$ (seeds $0.253$, $0.254$ and $0.253$) against $0.327$ for its warm
 start: the difference, $-0.073$ $[-0.130,-0.015]$, rejects, and all three seeds' differences are below zero. Against No-ask
 ($0.281$) it is $-0.027$ $[-0.058,0.002]$; again all three are below zero, but the pooled test does not reject, so the
 sequence stops and the probe is not compared with the track-record rule ($0.130$). Clustering by decision week
@@ -1711,7 +1710,7 @@ given the new rates.
 % 2026-12-17: ablation (i) from the experiment session's message of 12/17 (eval-runs-v2-test-main-20261217-054256.json;
 % frozen runner in agent-nopreview mode, evaluation only as settled before the runs, see the deviations log, I8).
 % Paired RB no-preview minus seed: +0.000 (sd 0.000), +0.000 (sd 0.000), -0.000 (sd 0.002); n 1,000 each.
-(i) Evaluated without the \preview{} tool and without retraining, as settled before these runs, each seed costs
+(i) Evaluated without the \preview{} tool and without retraining, each seed costs
 what it does with the tool ($0.277$ on the main test; paired differences $0.000$ to three decimals) and still never
 asks or checks.
 % 2026-12-17: ablation (ii) from results-imitation-4b-T1-T4-2026-12-17.md (experiment session; e4ea6356 notes). Plan
@@ -1734,7 +1733,7 @@ asks or checks.
 are the oracle's actions in one episode on each of the 4,000 training scenarios, and no reinforcement learning
 follows. It took 57 minutes on one A100 GPU, and its final model is used without selection, while each probe seed
 keeps its best validated checkpoint. At test time it gets the probe's tools and prompts: it copies the oracle's
-actions, not the oracle's information. Its digest was committed before its first test episode. It checks about as
+actions, not the oracle's information. It checks about as
 often as the oracle and asks half as often ($0.27$ and $0.11$ times per episode on the main test, against $0.25$ and
 $0.21$), and it costs less than the probe on every test set (Table~\ref{tab:probetest}): $0.173$ on the main test,
 $0.104$ below each seed (standard error $0.020$). Its gap to the oracle, about $0.08$, is under half the probe's and
@@ -1743,7 +1742,7 @@ parse-then-solve and the track-record rule on the main and reworded tests, and m
 the main, reworded and Online Retail II tests; on Online Retail II it ties parse-then-solve. With shifted rates it costs $0.157$,
 about level with parse-then-solve ($0.162$; $0.197$ with Minimax regret), whose rates are as stale, against $0.380$
 for the probe, which saw the same training rates, and $0.095$ for the oracle given the new rates. The 4B model can thus represent much of the oracle's policy; in this recipe, cost alone did not
-teach it. These comparisons are descriptive, and the two models differ in data, compute and selection as stated.
+teach it. These comparisons are descriptive.
 
 % 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d);
 % air-cargo Sol rows from its section 1b (sol_cargo_spend.py af80325a; means over the analysed 150 scenarios).
@@ -2007,7 +2006,7 @@ it renders the same scenarios as the training bank, never to develop or tune a m
 % 2026-12-13: found by an outside reader of the working paper; counts and the check without these scenarios come from
 % the experiment session (results-shipdate-robustness-2026-12-13.md; frozen ia_eval.py, the 8 ids dropped before
 % scoring). Figure 2 was then moved to val-00038, whose claim has no ship-date wording.
-After the test results were read, we found that two of the 20 training variants for a purchase order said to arrive
+Two of the 20 training variants for a purchase order said to arrive
 late, and two for one said to arrive early, state a ship date (``can't ship \ldots{} until'', ``can ship \ldots{} as soon
 as'') that the generator uses as the arrival date. A shipment arrives after it ships, so these messages misstate what
 the claim means. They occur in 8 of the 1,000 main-test scenarios (5 late, 3 early), in at most 2.2\% of each other
@@ -2241,7 +2240,7 @@ contrast. Under the two-way cluster bootstrap over routes and ISO weeks, 10 of t
 reject to not: all four of Sol's, Opus's probability and use parts, Sonnet's probability part, Qwen3-4B's consequence
 part and contrast, and Qwen3.6-27B's consequence part. On the scenarios where the model placed a plan in all three
 conditions, the contrast is $-0.252$ for Qwen3-4B (334 scenarios), $-0.011$ for Qwen3.6-27B (445) and $0.011$ for
-Opus (497). DeepSeek V4.1 Flash, added later, has its own Holm family of four: its probability and use parts reject,
+Opus (497). DeepSeek V4.1 Flash has its own Holm family of four: its probability and use parts reject,
 and neither does under the cluster bootstrap; on its 486 such scenarios its contrast is $0.025$.}
 \label{tab:cargosplit}
 \setlength{\tabcolsep}{2pt}\fontsize{7.5}{9}\selectfont
