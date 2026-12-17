@@ -595,8 +595,8 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 % 2026-12-17: Gemma 4 31B rows (descriptive, added after the T1 analysis; test-main 0-299; job 33360753, done 03:11)
 % from test-1208 outputs/eval-runs-v2-test-main-20261217-031215.json and decomp-v2-test-main-20261217-031315.json:
 % frozen ia_eval --three (Gemma alone, Holm over its own 4) and ia_decomp; code hashes equal the freeze. 900/900
-% ordered, 0 failures, 0 length cuts; multi-call replies 1/1072, 7/1235, 5/487. Gap and sum of parts are sums of
-% rounded parts (0.053 = T-O as reported, [0.039, 0.068]).
+% ordered, 0 failures, 0 length cuts; multi-call replies 1/1072, 7/1235, 5/487. Gap T-O 0.053061 = RB T 0.141660 -
+% B5 0.088599 ([0.0393, 0.0681]); decomposition parts sum 0.051704 (excess 0.068123 = parts + residual 0.016418).
 % 2026-12-13: built by figures/src/fig_parts.py from results-T1-primary-2026-12-13.json (the frozen T1 analysis
 % with all five models) and results-T1-flash-2026-12-13.json (DeepSeek V4.1 Flash, added later); both files' SHA-256
 % are in figures/src/fig-parts.tex. 2026-12-14: panel (b) is now the planned split by question price, from
@@ -1041,7 +1041,7 @@ Claude Opus 5.5 & 0.0535 & 0.0356 $[0.0291, 0.0423]$ & 0.0175 $[0.0141, 0.0214]$
 Claude Sonnet 5.5 & 0.0714 & 0.0366 $[0.0251, 0.0528]$ & 0.0261 $[0.0204, 0.0322]$ & 0.0087 $[0.0070, 0.0106]$ & 0.0539 $[0.0413, 0.0712]$\\
 GPT-6.2 Sol & 0.0298 & 0.0159 $[0.0118, 0.0201]$ & 0.0136 $[0.0106, 0.0169]$ & 0.0003 $[0.0001, 0.0005]$ & 0.0293 $[0.0248, 0.0340]$\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0324 $[0.0023, 0.0654]$ & $-$0.1432 $[-0.2312, -0.0637]$ & 0.1905 $[0.1143, 0.2752]$ & $-$0.3012 $[-0.4762, -0.1475]$\\
-Gemma 4 31B$^\dagger$ & 0.053 & 0.0124 $[-0.0015, 0.0270]$ & 0.0365 $[0.0260, 0.0482]$ & 0.0042 $[0.0022, 0.0066]$ & 0.0447 $[0.0309, 0.0599]$\\
+Gemma 4 31B$^\dagger$ & 0.0531 & 0.0124 $[-0.0015, 0.0270]$ & 0.0365 $[0.0260, 0.0482]$ & 0.0042 $[0.0022, 0.0066]$ & 0.0447 $[0.0309, 0.0599]$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1063,7 +1063,7 @@ Claude Opus 5.5 & 0.0535 & 0.0534 & 0.0378 & 0.0023 & 0.0133 & 0.0000\\
 Claude Sonnet 5.5 & 0.0714 & 0.0711 & 0.0469 & 0.0053 & 0.0130 & 0.0060\\
 GPT-6.2 Sol & 0.0298 & 0.0298 & 0.0188 & 0.0001 & 0.0109 & 0.0000\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0793 & 0.0519 & 0.0006 & 0.0117 & 0.0151\\
-Gemma 4 31B$^\dagger$ & 0.053 & 0.0517 & 0.0186 & 0.0060 & 0.0271 & 0.0000\\
+Gemma 4 31B$^\dagger$ & 0.0531 & 0.0517 & 0.0186 & 0.0060 & 0.0271 & 0.0000\\
 \bottomrule
 \end{tabular}
 \end{table}
