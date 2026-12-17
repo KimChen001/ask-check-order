@@ -106,9 +106,9 @@ infer and how it uses what it has. A second domain re-plans air cargo after a fl
 held-out replenishment scenarios, frontier models given the text alone know which facts matter but not what they
 are worth: they rarely ask what cannot change the order, yet pay for facts not worth their price more often than an exact
 planner without the rates the text omits, and these carry most of their gap. A test fixed in advance on a second
-retailer confirms the first two for Claude Opus 5.5 and Claude Sonnet 5.5. On those 1,000 scenarios, for each of five pre-registered models, the probabilities and the table remove more than half of the gap,
-and with both, Opus and GPT-6.2 Sol come within 1\% of the oracle's cost; DeepSeek V4.1 Flash
-did worse with the table, as its replies hit their length limit. In air cargo, only GPT-6.2 Sol gains more from the
+retailer confirms the first two for Claude Opus 5.5 and Claude Sonnet 5.5. On those 1,000 scenarios, the probabilities and the table remove more than half of the gap for every model but
+DeepSeek V4.1 Flash, whose replies hit their length limit with the table, and with both, Opus and GPT-6.2 Sol come
+within 1\% of the oracle's cost. In air cargo, only GPT-6.2 Sol gains more from the
 added information than it loses in using it; the other models lose mostly in use.
 \end{abstract}
 
@@ -619,9 +619,9 @@ ordering.}
 \end{figure}
 
 \paragraph{Main comparison.}
-For every pre-registered model, the probabilities and the table remove more than half of the text gap
+For every model but Flash, the probabilities and the table remove more than half of the text gap
 (Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}). After Holm's correction, 19 of the 20
-primary tests reject, all but Qwen3-4B's probability part, and all five information-vs-use contrasts are positive,
+primary tests reject, all but Qwen3-4B's probability part, and every information-vs-use contrast but Flash's is positive,
 from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
 the negative contrast of Flash ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B, Flash and Gemma, the probability part is the largest. For the
@@ -879,14 +879,10 @@ route runs it without reasoning, with replies of up to 32,768 tokens (every repl
 reasoning is passed back between turns. The frontier model reached through
 the Responses API must answer every turn with a tool call (\texttt{tool\_choice} set to \texttt{required}), in all
 three conditions: on validation, 3 of its 100 full-table episodes ended without an order because it answered in
-prose or wrote the call as text. This model is named only by its provider's alias: the provider gives no dated
-snapshot, so an update behind the alias between its runs could not be detected, and the dates of its runs are reported
-(December 8 and 13, 2026). DeepSeek V4.1 Flash runs through its provider's own chat API
+prose or wrote the call as text. DeepSeek V4.1 Flash runs through its provider's own chat API
 (\texttt{deepseek-flash}) with the provider's default thinking and no sampling settings, with replies of up to
-32,768 tokens and statelessly; it too has only an alias, and the runs reported here took place on December 13, 2026,
-the day before its provider replaced the model behind the alias with V4.1-Flash-1214. Gemma 4 31B
-(\texttt{google/gemma-4-31B-it}, open weights, revision \texttt{842da379}, checked against the published SHA-256
-digests) runs on two L40S GPUs under vLLM 0.33.0 in thinking mode (temperature 1.0, top-$p$ 0.95, top-$k$ 64) with
+32,768 tokens and statelessly. Gemma 4 31B
+(\texttt{google/gemma-4-31B-it}, open weights, revision \texttt{842da379}) runs on two L40S GPUs under vLLM 0.33.0 in thinking mode (temperature 1.0, top-$p$ 0.95, top-$k$ 64) with
 replies of up to 32,000 tokens; it ran on the first
 300 main-test scenarios, and all 900 of its episodes ordered. Flash and the
 open models run with automatic tool choice, and Claude Code offers no such setting. A reply that ends without a tool
@@ -1420,9 +1416,8 @@ In air cargo the agent looks up the table's cells; in replenishment it reads the
 full-table result depends on this, Opus, Sonnet and Qwen3.6-27B reran it with the table behind air cargo's
 tool, \texttt{lookup\_loss(basis, situation)}, which returns one cell to three decimals, free, at most 60 times and
 outside the call limit (condition L). The planned test compares L with the full table on the scenario bootstrap,
-with Holm's correction over four models. DeepSeek V4.1 Flash ran L on December 14, the
-day its provider replaced the model behind \texttt{deepseek-flash} with V4.1-Flash-1214, so it may not be the model of
-its full-table run: its run is not compared, and its test counts as not rejected. With lookup, Opus costs $0.0016$
+with Holm's correction over four models; DeepSeek V4.1 Flash's L run may have used a newer version of the model,
+so it is not compared. With lookup, Opus costs $0.0016$
 more $[0.0004, 0.0030]$, Sonnet $0.015$ more $[0.006, 0.026]$ and Qwen3.6-27B $0.33$ more $[0.14, 0.55]$; all
 three tests reject. On the two-way cluster bootstrap, Sonnet's and Qwen3.6-27B's still reject and Opus's does not
 (Holm-adjusted $p=0.14$). Opus looks up $9.1$ cells per
@@ -1767,8 +1762,7 @@ both deciders. The provider of GPT-6.2 Sol reports no bill, so its dollars follo
 spending limit: the list prices of \$2 and \$10 per million input and output tokens, with cache writes at 1.25 times
 and cache reads at 0.1 times the input price; without the write surcharge they would be 10--16\% lower. Its records
 do not split reasoning from output on the main test; on the air-cargo test they do, and also store the cost the
-provider reports with each response, which is 7--12\% below our estimate. Its main-test runs on December 8 and 13
-used the same tokens per episode. DeepSeek V4.1 Flash is billed in yuan: its dollars are its provider's off-peak
+provider reports with each response, which is 7--12\% below our estimate. DeepSeek V4.1 Flash is billed in yuan: its dollars are its provider's off-peak
 list prices (1 yuan per million input tokens, 0.02 for those read from the cache, 4 for output) at 7.1 yuan per
 dollar, and the account's charge for all its runs matched the list-price total within 0.1\%. Its records hold no
 thinking count for each air-cargo condition; across the three, thinking is 92\% of output.
