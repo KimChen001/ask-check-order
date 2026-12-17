@@ -2,6 +2,8 @@
 % Status 2026-12-03: every result is a placeholder \TBD. Nothing here reports a finding about the trained agent;
 % training started on 2026-12-03. Numbers in \TBD will come from the frozen test run only. Validation numbers are
 % development evidence and are not reported in the main text.
+% 2026-12-17: superseded for the probe: its main, reworded, shifted-rate and Online Retail II test results (frozen code,
+% planned tests) are in Appendix app:train; the unseen-price test and both ablations are still TBD.
 % 2026-12-03 evening: edits after the GPT review: "exact" narrowed to the SAA problem; valueless questions defined in a
 % one-step and a multi-step sense (the multi-step metric is not implemented yet); budget repair and truthful buyers
 % stated in the setting and limitations; test-period disclosure in the splits; information each method receives
@@ -623,7 +625,9 @@ Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B, Flash and Gemma, the p
 frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
 model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
-less than the other five. Given the probabilities, all three frontier models cost less than both.
+less than the other five. Given the probabilities, all three frontier models cost less than both. The 4B probe
+never asks or checks; it beats its warm start but is not shown to beat No-ask
+(Appendix~\ref{app:train}).
 
 \paragraph{Where the loss arises.}
 In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
@@ -666,7 +670,7 @@ Our claims concern how agents price questions and checks for scripted buyers, no
 are always correct, an episode contains at most one false statement, the snapshot is stale only in a claim's
 field, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
-other two are idealized, as no real assistant gets exact posteriors or a complete outcome table. Each added input
+other two are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
 both parts price the inputs as delivered, not information alone, and in the other order of adding them Opus's
 consequence part exceeds its probability part (Appendix~\ref{app:followup}).
@@ -1570,7 +1574,7 @@ in UserRL \citep{qian2025userrl}, and GRPO \citep{shao2024deepseekmath} then tra
 oracle is the control: it separates what the model can represent from what cost alone teaches it. We keep GRPO's
 per-group standard-deviation normalization, a choice a weak probe may reflect (below); a weak
 result speaks only to this recipe. Comparisons with prompted models are descriptive.
-% TBD: the probe's rows (warm start, trained probe) on the main test, as in Table main, when its test runs finish.
+% 2026-12-17: the probe's test rows are in "Test results of the probe" below (Table probetest).
 
 \paragraph{Warm start.} The 2,000 trajectories come from a random legal policy on 1,000 training scenarios: each
 unknown is asked or checked with probability $1/2$ in random order, answers and hints are filled into the basis faithfully, 0 to 3 previews of bases guessed the same way as the
@@ -1622,6 +1626,64 @@ in every seed, rises once to $0.28$ (seed 3, step 80), and from step 100 on ever
 $0.2147$ and $0.2339$: the curves are plateaus, not steady descents. Five validations were lost when a requeued job
 overwrote its log (seed 1 at steps 0, 20 and 100; seed 2 at steps 180 and 280). The full curves will be included in
 the release.
+
+% 2026-12-17: from results-trained-4b-T1-T4-2026-12-17.md (experiment session; e4ea6356 notes). Frozen ia_run_llm,
+% ia_env, ia_eval, ia_decomp (hashes equal the freeze); H1-H3 by ia_h123.py 9fcf635e (hash committed in 367d433 before
+% any outcome). Outputs in test-1208/outputs: eval-runs-v2-test-main-20261217-052340.json,
+% h123-test-main-20261217-053601.json, decomp-v2-test-main-20261217-053602.json,
+% eval-runs-v2-test-phrase-20261217-053623.json, eval-runs-v2-test-shift-20261217-053644.json,
+% eval-runs-v2-trainprior-test-shift-20261217-053701.json, eval-runs-v2-uci-test-20261217-053727.json.
+% Realized means (the plan's measure for H1-H3): pooled 0.2534 (seeds 0.2533/0.2537/0.2533), warm start 0.3265,
+% No-ask 0.2807, Track 0.1299. H1 -0.0731 [-0.1295,-0.0153] (seeds -0.0732/-0.0728/-0.0732; by week
+% [-0.1310,-0.0151]); H2 -0.0273 [-0.0575,+0.0019] (by week [-0.0557,+0.0031]); H3 +0.1235 [+0.0805,+0.1739], not
+% tested. Non-inferiority (text condition): 27B -0.1121 [-0.2008,-0.0368]; Opus +0.1111 [+0.0668,+0.1611]; Sonnet
+% +0.0947 [+0.0484,+0.1457]; Sol +0.1377 [+0.0932,+0.1889]. Decomposition: probe excess 0.166 = 0 + 0.052 + 0.138
+% (residual -0.024, se 0.022); warm start 0.239 = 0.026 + 0.049 + 0.154 (residual +0.011). Shifted set scored under
+% the training rates (descriptive, not in the text): seeds 0.292, warm start 0.323, No-ask 0.311, Track 0.127,
+% oracle 0.080, no-question oracle 0.141. Leak alarm: none.
+\paragraph{Test results of the probe.}
+The three seeds' selected checkpoints and the warm start ran on every test set with greedy decoding and replies of
+up to 2,048 tokens (vLLM 0.33.0 on one L40S GPU). Every episode ordered, and each job checked the model's digest
+against the committed one before its first episode. The planned tests compare realized total costs on the main test
+in a fixed sequence, against the warm start, then No-ask, then the track-record rule, each tested only if the one
+before it rejects; their code was written after the freeze, as the frozen code has none, and hashed before any test
+outcome of the probe. The probe costs $0.253$ (seeds $0.253$, $0.254$ and $0.253$) against $0.327$ for its warm
+start: the difference, $-0.073$ $[-0.130,-0.015]$, rejects, and all three seeds' differences are below zero. Against No-ask
+($0.281$) it is $-0.027$ $[-0.058,0.002]$; again all three are below zero, but the pooled test does not reject, so the
+sequence stops and the probe is not compared with the track-record rule ($0.130$). Clustering by decision week
+leaves both decisions unchanged. By the rule of Appendix~\ref{app:release}, the probe matches the prompted
+Qwen3.6-27B given the text (difference $-0.112$ $[-0.201,-0.037]$) and none of the frontier models, which cost
+$0.09$ to $0.14$ less.
+
+All three seeds learned the same policy: on every test set they never ask or check, but preview, which is free, and
+order (Table~\ref{tab:probetest}). Their gap to the oracle on the main test, about $0.19$, lies in orders placed too
+early ($0.052$) and wrong bases ($0.138$; Proposition~\ref{prop:decomp}); the warm start's, about $0.23$, splits into
+$0.026$ for questions and checks, $0.049$ and $0.154$. Most of the probe's gain over its warm start is thus the
+questions it no longer pays for; in this recipe cost alone did not teach it which facts are worth their price, and
+whether imitation does is the control below. On reworded messages and on Online Retail II the probe is level with or
+better than No-ask; with shifted rates it costs more than both No-ask and its warm start, so it relies on the
+training rates.
+
+\begin{table}[h]
+\centering\small
+\caption{The probe on the test sets: total cost, Rao--Blackwellized as in Table~\ref{tab:main} (lower is better),
+and questions and checks per episode on the main test. The three seeds' costs agree to within $0.001$. The
+reworded, shifted-rate and Online Retail II sets have 500 scenarios each.}
+\label{tab:probetest}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Main test & Asks & Checks & Reworded & Shifted rates & Online Retail II\\
+\midrule
+Probe (three seeds) & 0.277 & 0 & 0 & 0.295--0.296 & 0.379--0.380 & 0.144--0.145\\
+Warm start & 0.316 & 0.18 & 0.00 & 0.308 & 0.358 & 0.168\\
+No-ask (rule) & 0.306 & 0 & 0 & 0.319 & 0.292 & 0.144\\
+Track-record rule & 0.129 & 0.49 & 0.35 & 0.131 & 0.167 & 0.103\\
+No-question oracle & 0.139 & 0 & 0 & 0.142 & 0.164 & 0.084\\
+Oracle & 0.088 & 0.21 & 0.25 & 0.086 & 0.095 & 0.065\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle instead of reinforcement
 learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control of \S\ref{sec:setup}: if imitation reaches a
