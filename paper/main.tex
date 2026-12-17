@@ -3,8 +3,8 @@
 % training started on 2026-12-03. Numbers in \TBD will come from the frozen test run only. Validation numbers are
 % development evidence and are not reported in the main text.
 % 2026-12-17: superseded for the probe: its main, reworded, shifted-rate and Online Retail II test results (frozen code,
-% planned tests) are in Appendix app:train, and so are the price test and the no-preview ablation (12/17); the
-% imitation ablation is still TBD.
+% planned tests) are in Appendix app:train, and so are the price test and both ablations (no preview, imitation of
+% the oracle; 12/17).
 % 2026-12-03 evening: edits after the GPT review: "exact" narrowed to the SAA problem; valueless questions defined in a
 % one-step and a multi-step sense (the multi-step metric is not implemented yet); budget repair and truthful buyers
 % stated in the setting and limitations; test-period disclosure in the splits; information each method receives
@@ -627,8 +627,8 @@ frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it 
 model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other five. Given the probabilities, all three frontier models cost less than both. The 4B probe
-never asks or checks; it beats its warm start but is not shown to beat No-ask
-(Appendix~\ref{app:train}).
+never asks or checks; it beats its warm start but is not shown to beat No-ask, while the same model trained to
+imitate the oracle costs less than both (Appendix~\ref{app:train}).
 
 \paragraph{Where the loss arises.}
 In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
@@ -1661,7 +1661,7 @@ order (Table~\ref{tab:probetest}). Their gap to the oracle on the main test, abo
 early ($0.052$) and wrong bases ($0.138$; Proposition~\ref{prop:decomp}); the warm start's, about $0.23$, splits into
 $0.026$ for questions and checks, $0.049$ and $0.154$. Most of the probe's gain over its warm start is thus the
 questions it no longer pays for; in this recipe cost alone did not teach it which facts are worth their price, and
-whether imitation does is the control below. On reworded messages and on Online Retail II the probe is level with or
+imitating the oracle comes closer (ablation (ii) below). On reworded messages and on Online Retail II the probe is level with or
 better than No-ask; with shifted rates it costs more than both No-ask and its warm start, so it relies on the
 training rates.
 % 2026-12-17: price test (plan section 7) from the experiment session's message of 12/17 (t5-20261217-054710.json,
@@ -1680,9 +1680,10 @@ curve of questions per episode are $0.27$ and $0.24$.
 
 \begin{table}[h]
 \centering\small
-\caption{The probe on the test sets: total cost, Rao--Blackwellized as in Table~\ref{tab:main} (lower is better),
+\caption{The probe and its imitation control on the test sets: total cost, Rao--Blackwellized as in Table~\ref{tab:main} (lower is better),
 and questions and checks per episode on the main test. The three seeds' costs agree to within $0.001$. The
-reworded, shifted-rate and Online Retail II sets have 500 scenarios each.}
+reworded, shifted-rate and Online Retail II sets have 500 scenarios each. The imitation model asks $0.12$ and checks
+$0.25$ to $0.28$ times per episode on each of them.}
 \label{tab:probetest}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccccc}
@@ -1691,6 +1692,7 @@ Method & Main test & Asks & Checks & Reworded & Shifted rates & Online Retail II
 \midrule
 Probe (three seeds) & 0.277 & 0 & 0 & 0.295--0.296 & 0.379--0.380 & 0.144--0.145\\
 Warm start & 0.316 & 0.18 & 0.00 & 0.308 & 0.358 & 0.168\\
+Imitating the oracle & 0.173 & 0.11 & 0.27 & 0.176 & 0.157 & 0.100\\
 No-ask (rule) & 0.306 & 0 & 0 & 0.319 & 0.292 & 0.144\\
 Track-record rule & 0.129 & 0.49 & 0.35 & 0.131 & 0.167 & 0.103\\
 No-question oracle & 0.139 & 0 & 0 & 0.142 & 0.164 & 0.084\\
@@ -1709,7 +1711,29 @@ given the new rates.
 % Paired RB no-preview minus seed: +0.000 (sd 0.000), +0.000 (sd 0.000), -0.000 (sd 0.002); n 1,000 each.
 (i) Evaluated without the \preview{} tool and without retraining, as settled before these runs, each seed costs
 what it does with the tool ($0.277$ on the main test; paired differences $0.000$ to three decimals) and still never
-asks or checks. (ii) \TBD{}
+asks or checks.
+% 2026-12-17: ablation (ii) from results-imitation-4b-T1-T4-2026-12-17.md (experiment session; e4ea6356 notes). Plan
+% section 9: descriptive, no test. Model digest a903c6b4 committed in 12ccbd5 before test job 33411588, which logged
+% "model hash OK" before its first episode; 0 failures on every split. Frozen ia_eval / ia_decomp (hashes = freeze);
+% run script orcd/run_imit_t1t4.sh db0ca7d5. T1 RB 0.173 (se 0.008), realized 0.169 (median 0.037, worst 5% 1.629),
+% asks 0.11, checks 0.27; paired RB imit - each seed -0.104 (se 0.020), imit - warm start -0.142 (se 0.015).
+% Decomposition: excess 0.0823 = asks 0.0051 + early 0.0158 + basis 0.0648 (residual -0.0034); subgroup alarm 0/18.
+% T2/T3 scenario prior/T3 train prior/T4 RB: 0.176/0.157/0.171/0.100; paired imit - seed -0.119 (0.030), -0.223
+% (0.030), -0.121 (0.025), -0.044 (0.011). Under the training rates the shifted set gives imit 0.171 against Track
+% 0.127 and no-question oracle 0.141 (not in the text, like the probe's). Val (dev evidence, not reported): 0.196.
+(ii) The imitation control uses the warm start's recipe (one supervised epoch, LoRA rank 32, merged), but its data
+are the oracle's actions in one episode on each of the 4,000 training scenarios, and no reinforcement learning
+follows. It took 57 minutes on one A100 GPU, and its final model is used without selection, while each probe seed
+keeps its best validated checkpoint. At test time it gets the probe's tools and prompts: it copies the oracle's
+actions, not the oracle's information. Its digest was committed before its first test episode. It checks about as
+often as the oracle and asks half as often ($0.27$ and $0.11$ times per episode on the main test, against $0.25$ and
+$0.21$), and it costs less than the probe on every test set (Table~\ref{tab:probetest}): $0.173$ on the main test,
+$0.104$ below each seed (standard error $0.020$). Its gap to the oracle, about $0.08$, is under half the probe's and
+lies mostly in wrong bases ($0.065$; questions $0.005$, early orders $0.016$). It still costs more than the track-record rule on the main and
+reworded tests, and more than the no-question oracle on the main, reworded and Online Retail II tests. With shifted
+rates it costs $0.157$, against $0.380$ for the probe, which saw the same training rates, and $0.095$ for the oracle
+given the new rates. The 4B model can thus represent much of the oracle's policy; in this recipe, cost alone did not
+teach it. These comparisons are descriptive, and the two models differ in data, compute and selection as stated.
 
 % 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d);
 % air-cargo Sol rows from its section 1b (sol_cargo_spend.py af80325a; means over the analysed 150 scenarios).
