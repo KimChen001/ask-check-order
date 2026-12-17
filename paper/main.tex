@@ -1570,8 +1570,8 @@ and tool replies up to 1,024; at most 8 assistant turns with one tool call each;
 use vLLM; validation decodes greedily. Checkpoints are saved every 10 steps, so that a preempted run loses little;
 validation, on the first 100 validation scenarios, runs before training, every 20 steps and when a preempted run
 resumes. A run not finished when the test runs start keeps its best checkpoint validated by then, and the step it
-reached is reported. Each run uses two GPUs of a university cluster. Measured so far, a step takes about 8 to 9 minutes on two
-H200 GPUs and 15 to 19 minutes on two A100 GPUs.
+reached is reported. Each run uses two GPUs of a university cluster. All three runs reached step 310; a step took about
+8 to 11 minutes on two H200 GPUs and 15 to 19 minutes on two A100 GPUs.
 % 2026-12-13: from ckpt-selection-seeds23-2026-12-13.md (experiment session, d67f5b3c notes); the two settled points
 % are logged in replenishment-plan-deviations-after-freeze.md. Seed 1 was still training (step 204 of 310).
 Each seed keeps the checkpoint with the lowest mean total cost on the first 100 validation scenarios, read from the
@@ -1579,7 +1579,15 @@ validations its training job ran. Two points the plan left open were settled bef
 with a recorded validation are candidates (for seed 2, steps 180 and 280 have none, as a time limit or a requeue
 overwrote their logs), and ties go to the earliest step. Ties are common: across seeds and steps the validation cost
 repeats exactly at $0.2147$ and at $0.2271$, so many checkpoints score identically on all 100 scenarios. Seeds 1, 2 and 3 keep
-steps 80, 40 and 240 of 310, all at $0.2147$. \TBD{: GPU hours and validation curves.}
+steps 80, 40 and 240 of 310, all at $0.2147$.
+% 2026-12-16: from rl4b-training-facts-2026-12-16.md (experiment session, read from ORCD sacct and training logs; no new runs).
+The allocated GPU time, which counts work redone after preemption and short failed starts, was 109 H200 GPU-hours
+for seed 1 and 188 and 217 A100 GPU-hours for seeds 2 and 3, 514 in all; the shared warm start took 0.7 A100
+GPU-hours. Validated every 20 steps, the cost falls from $0.32$ to $0.34$ at the warm start to below $0.25$ by step 40
+in every seed, rises once to $0.28$ (seed 3, step 80), and from step 100 on every recorded validation lies between
+$0.2147$ and $0.2339$: the curves are plateaus, not steady descents. Five validations were lost when a requeued job
+overwrote its log (seed 1 at steps 0, 20 and 100; seed 2 at steps 180 and 280). The full curves will be included in
+the release.
 
 \paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle instead of reinforcement
 learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control of \S\ref{sec:setup}: if imitation reaches a
@@ -1814,7 +1822,16 @@ held-out phrase bank & \texttt{137e50263f754a98c806e995aa9e9e7d6521b00b18e4b7609
 After hashing, the code changed only to reach the test splits: the switch that unlocks them, and a wrapper that
 lets the parse-then-solve script accept their names and changes nothing else. The simple rules, chosen on training
 scenarios on December 3, were left out of the hashed data and copied unchanged to the test run. The selected checkpoints are
-hashed before any test run of the trained agent (\TBD{: checkpoint hashes}). The phrase bank of the phrase-shift test was written before then by an AI agent with a
+% 2026-12-16 full SHA-256 (re-hashed on ORCD 12/16 22:59 EST, equal to the selection records; no trained-agent test run exists yet):
+%   s1 step 80:  adapter_model.safetensors 08cd580a41a601d167ccac5b1452b8a5b7965960aee995d6d8cbdbe321a4e865
+%                adapter_config.json       5e551b83de38bba6409fa0c1c87d5fa4381b45763c4ebc9a271276ea0091a790
+%   s2 step 40:  adapter_model.safetensors 2d92b67625e16c31f8eeca8fbd7af07a1717bfea4c1e599f3db44483e26d7859
+%                adapter_config.json       a9bfad7e9bcd72928de93e675d660e2d82d3d6e8361ccc463f03186ba0869bb7
+%   s3 step 240: adapter_model.safetensors 211b604dc82d83c26a9450346c3f8633d2bd6ffa5838713373ec7da232fb19a8
+%                adapter_config.json       eb7f0868133de1a0f123dd3020b3444273d90918924ca37d1d97b970f8159341
+hashed before any test run of the trained agent, on December 13 (seeds 2 and 3) and 14 (seed 1); the SHA-256 digests
+of the three adapters begin \texttt{08cd580a41a6} (seed 1), \texttt{2d92b67625e1} (seed 2) and \texttt{211b604dc82d}
+(seed 3), and the full digests will be included in the release. The phrase bank of the phrase-shift test was written before then by an AI agent with a
 fresh context, given the setting, the slots and formatting rules but no training wording; an automatic check then
 found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
 the agent was shown these runs and rewrote the variants that contained them, until none remained. Empty closing
