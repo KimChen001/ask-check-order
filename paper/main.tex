@@ -1866,6 +1866,8 @@ scenarios on December 3, were left out of the hashed data and copied unchanged t
 %   warm start (warm4b-v2, shared by all seeds): model.safetensors 2e260f51152c0d03dfa41b9ed20027590e86c2c6fa99085580a89961dfc887af (recorded 12/13)
 %   trained-agent test analysis, written after the freeze (frozen code has no H1-H3 routine) and hashed before any
 %   trained-agent test outcome was computed (12/17): ia_h123.py sha256 9fcf635e7f85bee10f67e1d27178ffd04430849ab635c6f3f388c4046a290bdb
+%   unseen-price (T5) analysis, also new (frozen rule_for has no rule at unseen prices; nearest trained price on a log
+%   scale, as planned), hashed 12/17 04:01 before any T5 outcome: ia_t5.py sha256 f7b1bb2e21c49bfd96c20373cb4245fc439f274247f5dacaca38a3a1d5c54a56
 hashed before any test run of the trained agent, on December 13 (seeds 2 and 3) and 14 (seed 1); the SHA-256 digests
 of the three adapters begin \texttt{08cd580a41a6} (seed 1), \texttt{2d92b67625e1} (seed 2) and \texttt{211b604dc82d}
 (seed 3), and the full digests will be included in the release. The phrase bank of the phrase-shift test was written before then by an AI agent with a
