@@ -3,7 +3,8 @@
 % training started on 2026-12-03. Numbers in \TBD will come from the frozen test run only. Validation numbers are
 % development evidence and are not reported in the main text.
 % 2026-12-17: superseded for the probe: its main, reworded, shifted-rate and Online Retail II test results (frozen code,
-% planned tests) are in Appendix app:train; the unseen-price test and both ablations are still TBD.
+% planned tests) are in Appendix app:train, and so are the price test and the no-preview ablation (12/17); the
+% imitation ablation is still TBD.
 % 2026-12-03 evening: edits after the GPT review: "exact" narrowed to the SAA problem; valueless questions defined in a
 % one-step and a multi-step sense (the multi-step metric is not implemented yet); budget repair and truthful buyers
 % stated in the setting and limitations; test-period disclosure in the splits; information each method receives
@@ -1663,6 +1664,19 @@ questions it no longer pays for; in this recipe cost alone did not teach it whic
 whether imitation does is the control below. On reworded messages and on Online Retail II the probe is level with or
 better than No-ask; with shifted rates it costs more than both No-ask and its warm start, so it relies on the
 training rates.
+% 2026-12-17: price test (plan section 7) from the experiment session's message of 12/17 (t5-20261217-054710.json,
+% ia_t5.py f7b1bb2e hashed before the first T5 episode, frozen ia_eval/ia_policies/ia_rules/ia_common, rules-v2.json
+% e4db14a7). 1,000 scenarios x 7 prices per method, 0 failures. Questions per episode at c_q 0.02/0.05/0.10/0.15/
+% 0.25/0.40/0.60: probe 0.00 at all (checks 0.00; realized cost 0.253-0.254; seeds = pool to 0.001); warm start
+% 0.17/0.17/0.16/0.18/0.19/0.15/0.15 (non-increasing False; slope -0.0029 [-0.0051,-0.0008]); oracle
+% 0.84/0.51/0.32/0.14/0.04/0.01/0.01 (claim True, sanity check). Distance to the oracle's curve: probe 0.266, warm
+% start 0.237.
+On the price test, the main test replayed at seven question prices from $0.02$ to $0.60$, four of them not used in
+training, the probe asks and checks nothing at any price and its realized cost stays at $0.25$, while the oracle's
+questions fall from $0.84$ to $0.01$ per episode. The plan claims that a method responds to the price only if its
+questions never rise with the price and their slope in $\log c_q$ is below zero. The probe's questions have zero
+slope, and the warm start's rise at two prices, so neither claim is made; their mean distances from the oracle's
+curve of questions per episode are $0.27$ and $0.24$.
 
 \begin{table}[h]
 \centering\small
@@ -1689,7 +1703,13 @@ Oracle & 0.088 & 0.21 & 0.25 & 0.086 & 0.095 & 0.065\\
 learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control of \S\ref{sec:setup}: if imitation reaches a
 low cost and the probe does not, the model can represent the policy and cost alone did not teach it. Both see only
 training rates; on shifted rates we compare them with parse-then-solve, whose rates are as stale, and the oracle
-given the new rates. \TBD{}
+given the new rates.
+% 2026-12-17: ablation (i) from the experiment session's message of 12/17 (eval-runs-v2-test-main-20261217-054256.json;
+% frozen runner in agent-nopreview mode, evaluation only as settled before the runs, see the deviations log, I8).
+% Paired RB no-preview minus seed: +0.000 (sd 0.000), +0.000 (sd 0.000), -0.000 (sd 0.002); n 1,000 each.
+(i) Evaluated without the \preview{} tool and without retraining, as settled before these runs, each seed costs
+what it does with the tool ($0.277$ on the main test; paired differences $0.000$ to three decimals) and still never
+asks or checks. (ii) \TBD{}
 
 % 2026-12-13: Sol rows and the Sol sentences from spend-sol-and-frontier-settings-2026-12-13.md (sol_spend.py 08d6e16d);
 % air-cargo Sol rows from its section 1b (sol_cargo_spend.py af80325a; means over the analysed 150 scenarios).
