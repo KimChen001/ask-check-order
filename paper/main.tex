@@ -240,7 +240,7 @@ clustering by route and week changes half of the 20 test decisions.
 \item The primary measurement: three information conditions that split each prompted model's gap to the oracle
   into probability, consequence and use parts, with a pre-registered test of information against use
   (\S\ref{sec:setup}).
-\item An evaluation of six prompted models against rule baselines and parse-then-solve, with each model's excess
+\item An evaluation of seven prompted models against rule baselines and parse-then-solve, with each model's excess
   cost split exactly by decision: given the text alone, frontier models know which facts matter, not what they
   are worth (\S\ref{sec:results}). A 4B reinforcement-learning probe is secondary.
 \end{itemize}
@@ -338,9 +338,9 @@ subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $I_i$
 from $x$ and $D_{is}$ are demand samples over the protection period from a 7-day block bootstrap of the last 90 days
 \citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item, and
 $B(\theta)=B_0$ if the budget is fixed and $(1+\varphi)B_0$ if it is flexible. We write $q^*(x,\theta)$ for an optimal
-order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), which is the only sense in which
+order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), the only sense in which
 we call it exact: the samples are a bootstrap of past sales, so $q^*$ is optimal for the SAA problem, not necessarily
-for the true demand distribution.
+for true demand.
 
 \paragraph{Tools.}
 In each turn the agent calls one tool, at most eight times per episode:
@@ -366,7 +366,7 @@ r&=\frac{Z_{x,\theta}\big(\mathrm{cut}_\theta(\hat q)\big)-Z_{x,\theta}\big(q^*(
 \label{eq:reward}
 \end{align}
 and we call $-\text{reward}$ the \emph{total cost}. Because the normalizer depends on the true type, the oracle
-minimizes expected normalized cost, which weights each type by the inverse of its optimal cost. Normalizing by the optimal expected cost puts stores of all
+minimizes expected normalized cost, which weights each type by the inverse of its optimal cost. This puts stores of all
 sizes and currencies on one scale. Question and check prices are in the same units: $c_q$ is drawn per episode from
 $\{0.05,0.15,0.40\}$ and stated in the prompt, and a check costs $1.5\,c_q$ when it means counting a shelf and
 $0.25\,c_q$ when it is a system lookup (an order's due date, or a check with no claim).
@@ -395,7 +395,7 @@ stale) and false otherwise (the buyer misremembers), and the message carries a t
 \emph{``$j$ of my last 10 corrections were confirmed''} with $j\sim\mathrm{Bin}(10,1-\rho)$. True and false claims
 share wording and value distributions. All text comes from phrase banks: about 20 variants per slot for training
 and, for the phrase-shift test, a separate bank of 10 variants for each of 13 slots, written before any test set by
-another AI agent (Appendix~\ref{app:release} says what it was shown).
+another AI agent (Appendix~\ref{app:release}).
 
 % One validation episode (figures/src/fig_episode.py, val-00038, v2): an illustration of the environment, not a result.
 % 12/13: moved from val-00234, whose claim named a ship date (see the release appendix); numbers from
@@ -469,7 +469,7 @@ scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, three frontier
-models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and DeepSeek V4.1 Flash, added later (below). Each runs in all three conditions on the main and air-cargo tests. The prompted models ran
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), and, added later (below), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in all three conditions on the main test and, except Gemma, the air-cargo test. The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
 within a model, where the interface cancels, and rankings across models are descriptive. A secondary
 \emph{probe} asks whether cost alone can teach a 4B model the price of information: Qwen3-4B trained by
@@ -508,7 +508,7 @@ Rao--Blackwellization; Corollary~\ref{cor:rb});
 every episode counts, failures at their cost. The share of the gap closed is
 $(m_{\text{nq}}-m)/(m_{\text{nq}}-m_O)$, where $m_{\text{nq}}$ is the no-question oracle's cost; the
 denominator is the net value of optimal asking and checking, and the share is negative when a method does worse than
-ordering at once on the basis best in expectation. We report it also from No-ask, which uses no probabilities.
+the no-question oracle. We report it also from No-ask, which uses no probabilities.
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
@@ -538,7 +538,7 @@ excess cost: questions and checks the oracle would not make in that state, order
 % Results page (placement only).
 \begin{table}[t]
 \centering\tabfont
-\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. More
+\caption{Main test (M5, 1,000 scenarios). Total cost: $-$reward \eqref{eq:reward}, Rao--Blackwellized; lower is better. Closed: \% of the gap closed (no-question oracle 0, oracle 100); Qwen3-4B's are $-$2470/$-$2309/$-$707. $^\dagger$Added later; first 300 scenarios. More
 references: Table~\ref{tab:more}; spend: Table~\ref{tab:spend}.}
 \label{tab:main}
 \setlength{\tabcolsep}{2pt}\scriptsize
@@ -561,6 +561,7 @@ Claude Opus 5.5 & .141/.105/.088 & $-$4/65/99 & .55/.32/.20 & .31/.32/.25\\
 Claude Sonnet 5.5 & .159/.122/.096 & $-$39/32/83 & .61/.17/.14 & .25/.21/.20\\
 GPT-6.2 Sol & .117/.101/.088 & 42/73/100 & .47/.24/.22 & .34/.34/.25\\
 DeepSeek V4.1 Flash & .167/.135/.278 & $-$55/8/$-$270 & .67/.37/.17 & .34/.33/.22\\
+Gemma 4 31B$^\dagger$ & .142/.129/.093 & $-$6/19/92 & .26/.34/.20 & .33/.34/.22\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -591,6 +592,11 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 % ---------------------------------------------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
+% 2026-12-17: Gemma 4 31B rows (descriptive, added after the T1 analysis; test-main 0-299; job 33360753, done 03:11)
+% from test-1208 outputs/eval-runs-v2-test-main-20261217-031215.json and decomp-v2-test-main-20261217-031315.json:
+% frozen ia_eval --three (Gemma alone, Holm over its own 4) and ia_decomp; code hashes equal the freeze. 900/900
+% ordered, 0 failures, 0 length cuts; multi-call replies 1/1072, 7/1235, 5/487. Gap and sum of parts are sums of
+% rounded parts (0.053 = T-O as reported, [0.039, 0.068]).
 % 2026-12-13: built by figures/src/fig_parts.py from results-T1-primary-2026-12-13.json (the frozen T1 analysis
 % with all five models) and results-T1-flash-2026-12-13.json (DeepSeek V4.1 Flash, added later); both files' SHA-256
 % are in figures/src/fig-parts.tex. 2026-12-14: panel (b) is now the planned split by question price, from
@@ -612,8 +618,8 @@ For every pre-registered model, the probabilities and the table remove more than
 (Table~\ref{tab:main}, Figure~\ref{fig:parts}(a), Table~\ref{tab:split}). After Holm's correction, 19 of the 20
 primary tests reject, all but Qwen3-4B's probability part, and all five information-vs-use contrasts are positive,
 from $0.029$ for GPT-6.2 Sol to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
-the negative contrast of DeepSeek V4.1 Flash, added later ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
-Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B and Flash, the probability part is the largest. For the
+the negative contrast of Flash, added later ($-0.30$; Figure~\ref{fig:parts}). The use part is $1\%$ of the text gap for Opus and Sol, $12\%$ for Sonnet, $17\%$ for
+Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B, Flash and Gemma, the probability part is the largest. For the
 frontier models it is $2.4$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
 model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
@@ -871,7 +877,11 @@ snapshot, so an update behind the alias between its runs could not be detected, 
 (December 8 and 13, 2026). DeepSeek V4.1 Flash runs through its provider's own chat API
 (\texttt{deepseek-flash}) with the provider's default thinking and no sampling settings, with replies of up to
 32,768 tokens and statelessly; it too has only an alias, and the runs reported here took place on December 13, 2026,
-the day before its provider replaced the model behind the alias with V4.1-Flash-1214. It and the
+the day before its provider replaced the model behind the alias with V4.1-Flash-1214. Gemma 4 31B
+(\texttt{google/gemma-4-31B-it}, open weights, revision \texttt{842da379}, checked against the published SHA-256
+digests) runs on two L40S GPUs under vLLM 0.33.0 in thinking mode (temperature 1.0, top-$p$ 0.95, top-$k$ 64) with
+replies of up to 32,000 tokens; added after the main-test analysis, it ran on December 16 and 17, 2026, on the first
+300 main-test scenarios, and all 900 of its episodes ordered. Flash and the
 open models run with automatic tool choice, and Claude Code offers no such setting. A reply that ends without a tool
 call, including one cut off at the limit, is a malformed call and places no order (\S\ref{sec:setting}); such episodes count at their cost and are also reported as format failures. An episode cut short before its
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
@@ -1016,7 +1026,9 @@ all agree except GPT-6.2 Sol's use part (Holm $p=0.095$). On the 791 scenarios w
 conditions, its contrast is $0.003$ $[-0.064, 0.072]$: its contrast comes from failures to order. DeepSeek V4.1
 Flash, added later, has its own Holm family of four, all of which reject; under the cluster bootstrap its
 probability part does not (Holm $p=0.071$). On the 961 scenarios where it ordered in all three conditions, its
-contrast is $0.063$ $[0.056, 0.071]$.}
+contrast is $0.063$ $[0.056, 0.071]$. Gemma 4 31B ($^\dagger$first 300 scenarios), added later, has its own Holm
+family of four: all reject except its probability part (Holm $p=0.087$), and the cluster bootstrap agrees; on these
+scenarios the text-prior oracle's probability part is $0.0076$.}
 \label{tab:split}
 \setlength{\tabcolsep}{3pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
@@ -1029,6 +1041,7 @@ Claude Opus 5.5 & 0.0535 & 0.0356 $[0.0291, 0.0423]$ & 0.0175 $[0.0141, 0.0214]$
 Claude Sonnet 5.5 & 0.0714 & 0.0366 $[0.0251, 0.0528]$ & 0.0261 $[0.0204, 0.0322]$ & 0.0087 $[0.0070, 0.0106]$ & 0.0539 $[0.0413, 0.0712]$\\
 GPT-6.2 Sol & 0.0298 & 0.0159 $[0.0118, 0.0201]$ & 0.0136 $[0.0106, 0.0169]$ & 0.0003 $[0.0001, 0.0005]$ & 0.0293 $[0.0248, 0.0340]$\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0324 $[0.0023, 0.0654]$ & $-$0.1432 $[-0.2312, -0.0637]$ & 0.1905 $[0.1143, 0.2752]$ & $-$0.3012 $[-0.4762, -0.1475]$\\
+Gemma 4 31B$^\dagger$ & 0.053 & 0.0124 $[-0.0015, 0.0270]$ & 0.0365 $[0.0260, 0.0482]$ & 0.0042 $[0.0022, 0.0066]$ & 0.0447 $[0.0309, 0.0599]$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1037,7 +1050,7 @@ DeepSeek V4.1 Flash & 0.0797 & 0.0324 $[0.0023, 0.0654]$ & $-$0.1432 $[-0.2312, 
 \centering\small
 \caption{The text-condition gap by decision (Proposition~\ref{prop:decomp}), means on the main test. The four parts
 sum to the expected excess cost over the oracle; the gap uses the oracle's Rao--Blackwellized cost, so the two
-differ slightly.}
+differ slightly. $^\dagger$First 300 scenarios.}
 \label{tab:decomp}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccccc}
@@ -1050,6 +1063,7 @@ Claude Opus 5.5 & 0.0535 & 0.0534 & 0.0378 & 0.0023 & 0.0133 & 0.0000\\
 Claude Sonnet 5.5 & 0.0714 & 0.0711 & 0.0469 & 0.0053 & 0.0130 & 0.0060\\
 GPT-6.2 Sol & 0.0298 & 0.0298 & 0.0188 & 0.0001 & 0.0109 & 0.0000\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0793 & 0.0519 & 0.0006 & 0.0117 & 0.0151\\
+Gemma 4 31B$^\dagger$ & 0.053 & 0.0517 & 0.0186 & 0.0060 & 0.0271 & 0.0000\\
 \bottomrule
 \end{tabular}
 \end{table}
