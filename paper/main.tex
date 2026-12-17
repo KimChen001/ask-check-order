@@ -1482,7 +1482,27 @@ for the shifted-rate test. All supply-side values are assumptions stated here, n
 $\mathrm{cut}_\theta$ (\S\ref{sec:setting}) scales every quantity down in proportion and rounds down, drops items
 pushed below their minimum order, and restores dropped items at their minimum, largest wanted quantity per unit cost
 first, while money remains; it does not re-optimize. Because $q^*$ is optimal for 200 samples and scoring uses
-20,000, a few orders have slightly negative regret; we report them as they are. \TBD{: sensitivity of the reference rows to $\psi$, to the scale of all prices, to the generator's rates and to $\kappa$ and $\varphi$, if run.}
+20,000, a few orders have slightly negative regret; we report them as they are.
+
+% 2026-12-16: post hoc, exploratory; ref-rows-sensitivity-T1-2026-12-16.md (experiment session; sens/ia_ref_sens.py
+% b711a8e8 calls the frozen modules, hashes checked; base pass equals the 12/08 T1 rows on 1000/1000). Logged as a deviation.
+% B3 = Solver impact, B4 = Minimax regret, B5 = oracle, O_0 = no-question oracle.
+\paragraph{Sensitivity of the reference rows.} After the main-test analysis, and outside the analysis plan, we varied
+one setting at a time on the 1,000 main-test scenarios and recomputed the reference rows; no model was rerun, and the
+check is exploratory. The settings were $\psi\in\{0,0.1,0.5,1\}$; the prices of questions and checks halved or
+doubled; the probability of a priority item, and of a flexible budget, at $0.2$ or $0.8$; error rates
+$\{0.05,0.25\}$ or $\{0.5,0.75\}$; $\kappa\in\{2,8\}$; and $\varphi\in\{0.15,0.6\}$. Changed rates redraw each
+scenario's hidden type with its own seed; the oracle and the other rows that use probabilities are given the new
+rates, while the simple rules and Solver impact keep what was fitted at the base. In all 17 settings the oracle costs
+least and the text-prior oracle is within $0.02$ of it; the track-record rule costs $0.07$ to $0.29$ less than No-ask
+and $0.03$ to $0.09$ less than the fixed rule, by at least four standard errors each time, so which simple rule is
+the stronger does not depend on these settings; and the no-question oracle costs $0.034$ to $0.081$ more than the
+oracle, so questions keep their value. Two orderings move. Minimax regret costs $0.011$ to $0.019$ less than the
+track-record rule when $\psi=1$, when prices double, when a priority item is likely or when $\kappa=2$. The
+track-record rule, whose questions and checks are fixed by its rule, costs more than the no-question oracle when
+$\psi=0$, when prices double or when a flexible budget is unlikely, and about as much when $\varphi=0.15$; the oracle
+instead asks less as prices rise, from $0.39$ questions per episode at half prices to $0.09$ at double. The check
+covers the reference rows only, not the prompted models or the trained agent.
 
 \paragraph{Online Retail II.} The transfer test uses the generator's main-test settings on a frozen pool of 40
 products from the authors' earlier work. Protection periods lie between June 12, 2010 and June 10, 2011, each with
