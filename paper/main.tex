@@ -94,22 +94,18 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-% 2026-12-13: shortened from 13 sentences (359 words) to 7 for the ICML 2027 style ("roughly 4--6 sentences") and
-% the 8-page limit after the port; the owner approved the port ("Yes, switch it"). No claim was added.
-An agent that gathers information for a decision should pay for a fact only when it can change the decision by more
-than it costs, but the value of a fact is rarely known. We build a benchmark in which it is exact: a buyer asks for a
-replenishment order but may omit a preference or misstate a stock count or due date; the agent asks, checks a record or orders; a
-solver computes the order on public retail demand; and the Bayes-optimal policy, the oracle, prices every question
-and check. Each model runs on the text alone, also with the probabilities of the hidden facts, and also with a table
-of every order's cost under every truth; the three runs split its gap to the oracle into what it lacks or fails to
-infer and how it uses what it has. A second domain re-plans air cargo after a flight delay, on public U.S. flight records. On 1,000
-held-out replenishment scenarios, frontier models given the text alone know which facts matter but not what they
-are worth: they rarely ask what cannot change the order, yet pay for facts not worth their price more often than an exact
-planner without the rates the text omits, and these carry most of their gap. A test fixed in advance on a second
-retailer confirms the first two for Claude Opus 5.5 and Claude Sonnet 5.5. On those 1,000 scenarios, the probabilities and the table remove more than half of the gap for every model but
-DeepSeek V4.1 Flash, whose replies hit their length limit with the table, and with both, Opus and GPT-6.2 Sol come
-within 1\% of the oracle's cost. In air cargo, only GPT-6.2 Sol gains more from the
-added information than it loses in using it; the other models lose mostly in use.
+% 2026-12-18: rewritten shorter at the owner's request ("防御性写作有点拉满了", "太碎了", "我这也看你"): one
+% storyline, no per-model exceptions, air cargo named as a second benchmark only. Previous version: git 16235ac.
+An agent that gathers information for a decision should pay for a fact only when the fact can change the decision by
+more than it costs. We build a benchmark in which this value is exact: a buyer requests a replenishment order but may
+leave out a preference or misstate a stock count or due date; the agent can ask, check a record or order; a solver
+computes the order from public retail sales; and the Bayes-optimal policy prices every question and check. Running
+each model on the text alone, then with the probabilities of the hidden facts, then also with the cost of every order
+under every truth splits its gap to this policy into what it lacks and how it uses what it has. Reading only the
+text, frontier models rarely pay for a fact that cannot change the order but often pay for one worth less than its
+price, and this is most of their loss; a test fixed in advance on a second retailer confirms it for two of them.
+Given the probabilities and the costs, most models close more than half of their gap. The same construction gives a
+second benchmark, re-planning air cargo after flight delays.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -172,9 +168,9 @@ regret, relative to the order the true assumptions give, plus the prices of the 
 which are stated in the prompt on the same scale. Buyers' preferences, hints and claims are drawn from known
 distributions over a few values, and true and false claims share wording and values, so the Bayes-optimal
 ask--check--order policy, the \emph{oracle}, which knows these distributions but not the hidden facts, follows by
-backward induction. To ask whether a model's diagnosis belongs to
-the model or to the decision, a second environment applies the same recipe to air cargo, where a forwarder re-plans
-shipments after a carrier's delay notice (\S\ref{sec:env}).
+backward induction. The same recipe gives a second benchmark in air cargo, where a forwarder re-plans shipments
+after a carrier's delay notice and most of the value lies in checking rather than asking; it shows that the
+measurement carries over to another decision (\S\ref{sec:env}, \S\ref{sec:results}).
 
 \paragraph{Three information conditions.}
 The oracle knows the generator's probabilities and the whole \emph{outcome table}: what each basis's order would
@@ -222,20 +218,10 @@ the oracle exact. What is tested is which fact the agent buys and when it stops,
 order's expected cost, ordering at once on the basis best in expectation costs $0.139$ on the main test and the
 oracle $0.088$ (Table~\ref{tab:main}).
 
-% 2026-12-13: added with the owner's approval ("可以，改") of the four points: the front half was replenishment
-% only; the air-cargo table is looked up, not given; failures to order count as use; the cargo claims stay modest.
-\paragraph{Two domains, two diagnoses.}
-The domains differ in where the value lies, where models lose and what would help. In replenishment, asking and
-checking both pay; the probabilities and the table remove more than half of the text gap for every model but
-one, and in text the frontier models lose most on questions and checks the oracle would not make, which
-points to supplying probabilities. In air cargo, most of the value lies in checking, not asking (Appendix~\ref{app:cargo});
-the same measurement puts most of the loss in use for every model but GPT-6.2 Sol, which points to a better model
-rather than more information. There the agent looks up
-the table's cells, at most 60, rather than reading it whole, so its use part includes which cells it reads; our runs
-cannot separate this from the domain. In both, full-table episodes that end without an order, after a malformed call
-or a reply cut at the length limit, count as use. The air-cargo results are less firm: Sol ran on 150 scenarios, and
-clustering by route and week changes half of the 20 test decisions.
-
+% 2026-12-18: the "Two domains, two diagnoses" paragraph (approved 12/13) was removed at the owner's direction
+% ("我这也看你"): air cargo is now a second benchmark, not a second finding. Its facts stay in the text: the lookup
+% (Environment, Limitations), failures counted as use (Metrics, Results), Sol on 150 scenarios and the clustering
+% (Results, Appendix app:cargo). Previous version: git 16235ac.
 \paragraph{Contributions.}
 \begin{itemize}\setlength\itemsep{1pt}
 \item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
@@ -654,13 +640,13 @@ models know which facts matter, not what they are worth.
 % oracle's curve; asking by stakes; each method's place on the value-of-information ladder of Appendix app:rules.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
-\paragraph{Air cargo: the loss lies elsewhere.}
+\paragraph{Air cargo.}
 Here most of the value lies in checking, above all checking the booking (Appendix~\ref{app:cargo},
 Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
 only for GPT-6.2 Sol, so no group statement about the frontier models is allowed, and clustering by route and week
-changes all four of Sol's decisions. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
+changes all four of Sol's decisions, which rest on 150 scenarios. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
 bases and costs more; with the table it orders on a basis it had not looked up in over half the episodes.
-Qwen3.6-27B's full-table loss comes from lookup calls with empty arguments; without those episodes its contrast is
+Qwen3.6-27B's full-table loss, counted as use, comes from lookup calls with empty arguments; without those episodes its contrast is
 near zero, as is Opus's. In neither domain does choosing a model by the value of information beat chance
 (Appendix~\ref{app:choice}).
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
@@ -688,12 +674,13 @@ Appendix~\ref{app:limits}.
 % 2026-12-13: written with the owner's approval ("可以，改"); no probe result is claimed here.
 % 2026-12-17: owner "那两段已批准的也改掉 pre-registered": "the pre-registered models" -> "every model but one" (Flash),
 % here and in "Two domains, two diagnoses".
+% 2026-12-18: the air-cargo diagnosis and "the remedy ... can depend on the decision" removed with the owner's
+% direction ("我这也看你"); air cargo is named as the second build of the measurement.
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks or fails to infer and how it uses what it has. In replenishment every model but one gains more from the
-probabilities and the table than it loses in using them, for the frontier models mostly by what they do not work out; in air cargo, where the table must be looked up, all but one lose mainly in use. The remedy an
-assistant needs, computed probabilities, a what-if tool or a better model, can thus depend on the decision. The measurement
-needs only an exact solver, finitely many hidden types and scripted people with known rates, and could be built for
-other decisions, such as which stated number to verify before re-planning transport.
+probabilities and the table than it loses in using them, for the frontier models mostly by what they do not work out.
+The measurement needs only an exact solver, finitely many hidden types and scripted people with known rates; we built
+it a second time for air-cargo re-planning, and it could be built for other decisions.
 
 % Both statements are required by the ICML 2027 call and do not count toward the page limit. The owner asked on
 % 2026-12-03 to name every assistant. Named from the project notes: Claude Code (design 11/26, code, experiments,
