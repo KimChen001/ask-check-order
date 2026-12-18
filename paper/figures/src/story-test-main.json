@@ -1,0 +1,135 @@
+{
+ "note": "Numbers drawn in fig-story.pdf; written by fig_story.py. Panels (a) and (b) are exploratory.",
+ "loss": [
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "below_price": 0.03752758732733823,
+   "other_qc": 0.0003088126726617721,
+   "wrong_basis": 0.0132914,
+   "early_fail": 0.00229481,
+   "sum": 0.0534226
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "below_price": 0.04535596732400361,
+   "other_qc": 0.0015169326759963894,
+   "wrong_basis": 0.0129882,
+   "early_fail": 0.01126295,
+   "sum": 0.0711241
+  },
+  {
+   "label": "GPT-6.2 Sol",
+   "tag": "psol62q-test",
+   "below_price": 0.018086797386597863,
+   "other_qc": 0.0006884026134021358,
+   "wrong_basis": 0.0108725,
+   "early_fail": 0.000120824,
+   "sum": 0.0297685
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "tag": "dsf41-test",
+   "below_price": 0.049729042189533994,
+   "other_qc": 0.0021405856623468653,
+   "wrong_basis": 0.011702400723634323,
+   "early_fail": 0.015763875468634177,
+   "sum": 0.07933590404414936
+  }
+ ],
+ "pay": [
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "rates": [
+    0.42995169082125606,
+    0.21578099838969403,
+    0.00644122383252818
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "rates": [
+    0.4444444444444444,
+    0.12399355877616747,
+    0.02254428341384863
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "GPT-6.2 Sol",
+   "tag": "psol62q-test",
+   "rates": [
+    0.322061191626409,
+    0.178743961352657,
+    0.00966183574879227
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "tag": "dsf41-test",
+   "rates": [
+    0.500805152979066,
+    0.24798711755233493,
+    0.004830917874396135
+   ],
+   "scenarios": 621
+  }
+ ],
+ "text_prior_oracle_pay": 0.16586151368760063,
+ "removed": [
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "gap": 0.0535437,
+   "use": 0.000408642,
+   "removed": 0.9923680657108119
+  },
+  {
+   "label": "GPT-6.2 Sol",
+   "tag": "psol62q-test",
+   "gap": 0.0297706,
+   "use": 0.000253445,
+   "removed": 0.9914867352354336
+  },
+  {
+   "label": "Gemma 4 31B",
+   "tag": "gem31b-test",
+   "gap": 0.0531,
+   "use": 0.0052,
+   "removed": 0.9020715630885122,
+   "copied_from": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "gap": 0.0713689,
+   "use": 0.00872699,
+   "removed": 0.8777199872773715
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "tag": "pre27b-test",
+   "gap": 0.277362,
+   "use": 0.0477198,
+   "removed": 0.8279511973521968
+  },
+  {
+   "label": "Qwen3-4B",
+   "tag": "pre4b-test",
+   "gap": 1.32247,
+   "use": 0.415173,
+   "removed": 0.6860624437605389
+  }
+ ],
+ "sources": {
+  "results-T1-primary-2026-12-13.json": "a4298430a6faf7ec58307bfa76c9f099bf8ceeb396287dc65e31a69a8282096f",
+  "results-T1-flash-2026-12-13.json": "6857f19312320b01bc12f39e12426004a8f7b7c1c218adbf03a91ebfc8f10f1e",
+  "voiclass-TPF-api.json": "89ef8fc44bbd42201c1da1a113e9817410c2f3fa928ebd63a6c99578ce5e83e1",
+  "restraint-test-main.json": "17e1527b0993a7bce90200971ce7f51a5b2eb755d0850bf23bad971a2c884912"
+ }
+}
