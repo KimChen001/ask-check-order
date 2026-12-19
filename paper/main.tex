@@ -656,9 +656,14 @@ Appendix~\ref{app:limits}.
 % here and in "Two domains, two diagnoses".
 % 2026-12-18: the air-cargo diagnosis and "the remedy ... can depend on the decision" removed with the owner's
 % direction ("我这也看你"); air cargo is named as the second build of the measurement.
+% 2026-12-18: the "For practice" sentence added with the owner's approval ("按新版本加"), after a check of prior
+% model-plus-solver work (cited in Appendix app:related).
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks or fails to infer and how it uses what it has. In replenishment every model but one gains more from the
 probabilities and the table than it loses in using them, for the frontier models mostly by what they do not work out.
+For practice, the results suggest that a solver doing the arithmetic is not enough: the probabilities of the hidden
+facts, computed from records, and the consequences of each choice should also be handed to the model, in a form it
+uses.
 The measurement needs only an exact solver, finitely many hidden types and scripted people with known rates; we built
 it a second time for air-cargo re-planning, and it could be built for other decisions.
 
@@ -2293,7 +2298,9 @@ uncertainty to acting, asking the user or checking the environment; here questio
 unit as the order's regret. With a priced check, the choice among adopting, checking and rejecting a claim has a
 two-threshold optimum \citep{pauker1980threshold,kiyani2026cheap}.
 \paragraph{Solvers and inventory decisions.}
-SAILOR \citep{sadeghi2026sailor} recovers an optimization model's missing parameters interactively; in its main
+Pairing a language model with a planner or solver that does the computation is an established design
+\citep{kambhampati2024llmmodulo,ahmaditeshnizi2024optimus,hao2025llmfp}; our results add that the solver alone does
+not price information. SAILOR \citep{sadeghi2026sailor} recovers an optimization model's missing parameters interactively; in its main
 configuration a solver-derived score ranks them, one of whose four terms is how far perturbing a parameter moves the
 objective. Two of our rule baselines (Appendix~\ref{app:rules}) adapt that term and Ask2Decide's labels.
 \citet{duan2026askclarify} let a language model
