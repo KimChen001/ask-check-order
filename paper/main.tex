@@ -641,8 +641,8 @@ field, unlike real records, and the probabilities of hints, claims and errors ar
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
 other two are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
-both parts price the inputs as delivered, not information alone, and in the other order of adding them Opus's
-consequence part exceeds its probability part (Appendix~\ref{app:followup}).
+both parts price the inputs as delivered, not information alone, and in the other order of adding them the
+consequence part is the larger for all five models run (Appendix~\ref{app:followup}).
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
 bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
 variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The prompted models ran through interfaces with different tool-call controls
@@ -1365,20 +1365,56 @@ Holm-adjusted $p$-value below $10^{-4}$; the statement covers these two models o
 ordering at once ($0.114$ and $0.104$ against $0.084$); with the probabilities they cost about the same ($0.082$
 and $0.085$).
 
+% 2026-12-18 (writing session): condition C for five models. Plan cellC-table-no-prob-plan-2026-12-14.md (2ded535e)
+% §5 + clarifications (bc09262c) §2; analyze_C.py d75f50cc (via analyze_C_models.py 91d7a13a for the open models).
+% Outputs: Opus outputs/uciconf/C-analysis-20261215-045426.json (d5a07689); Sonnet C-analysis-Sonnet-20261217-122307.json
+% (b7221310); Qwen3-4B C-analysis-Qwen3-4B-20261218-190634.json (a547575d); Qwen3.6-27B
+% C-analysis-Qwen3.6-27B-20261218-200907.json (f7b13a35); Gemma 4 31B C-analysis-Gemma-4-31B-20261218-220455.json
+% (6fe5911b). Open-model numbers from results-condition-C-free-models-2026-12-17.md (e4ea6356 notes) and the
+% experiment session's 12/18 message; Opus and Sonnet checked against the local JSON. Pay rates price-standardized;
+% R2 boundary 0.313 = midpoint of TPO 0.179 and B4 0.446 (prerun-test-main-0-299.json, a5e7f50e).
 \paragraph{The table without the probabilities.}
-Claude Opus 5.5 also ran with the outcome table but without the probabilities (condition C). Its cost, $0.094$,
-differs from the text-prior oracle's, $0.096$, by $-0.002$ $[-0.005, 0.003]$, below the planned bound of $+0.005$.
-Told what each order costs under each truth but not how likely each truth is, Opus thus plans about as well as an
-exact planner with the text's information: what it does not work out from the text is chiefly the consequences. It
-pays for a question or check in $13\%$ $[8\%, 18\%]$ of the scenarios with $V_s=0$, less often than the text-prior
-oracle ($18\%$) and far less often than the Minimax-regret rule ($45\%$), which the prompt's rule read literally
-allows, so it does not apply that rule literally. The order in which the inputs are added matters. From text to
-probabilities to the full table, the probability part is $0.030$ and the consequence part $0.018$; from text to the
-table alone to the full table, the table removes $0.043$ and the probabilities then $0.005$. The interaction,
-$T-P-C+F=0.025$ $[0.014, 0.039]$, is positive: the probabilities help less once the table is there, so the
-probability part, taken in the order of the main runs, includes some of what the table alone would supply. Averaged
-over the two orders, the table accounts for $0.030$ and the probabilities for $0.018$ of the $0.048$ between Opus's
-text and full-table costs. These averages are descriptive, and the run covers one model.
+Five models also ran with the outcome table but without the probabilities (condition C; Table~\ref{tab:cellC}).
+With C's information the exact planner is the text-prior oracle, so the planned reading compares each model's cost
+with it, $D=m_C-m_{\mathrm{TPO}}$, against a bound of $0.005$, and its pay rate at $V_s=0$, $r_C$, with $0.313$,
+halfway between the text-prior oracle ($0.179$) and the Minimax-regret rule ($0.446$), which the prompt's rule read
+literally becomes when the table is given without the odds. Opus alone plans about as well as the exact planner,
+$D=-0.002$ $[-0.005, 0.003]$: what it does not work out from the text is chiefly the consequences. Sonnet and Gemma
+lose more than the exact planner even given the table, and they pay at $V_s=0$ less often than the boundary allows,
+so they do not apply the literal rule: what they do not work out from the text includes the odds, and the
+probabilities still lower their cost once the table is there. The two Qwen models also lose more than the exact
+planner, but they pay at $V_s=0$ in $62\%$ and $91\%$ of these scenarios, above the boundary; their runs cannot
+tell the literal rule from ignoring the table, so condition C says nothing about how they value information.
+
+The order in which the inputs are added matters. From text to the table alone to the full table, the table removes
+more than the probabilities then do, for all five models; for Opus, $0.043$ against $0.005$, while from text to
+probabilities to the full table its probability part, $0.030$, exceeds its consequence part, $0.018$. Opus's
+interaction, $T-P-C+F=0.025$ $[0.014, 0.039]$, is positive: the probabilities help less once the table is there, so
+the probability part, taken in the order of the main runs, includes some of what the table alone would supply. The
+other four interaction intervals include zero. Averaged over the two orders, the table accounts for $0.030$ and the
+probabilities for $0.018$ of the $0.048$ between Opus's text and full-table costs. These averages are descriptive.
+
+\begin{table}[h]
+\centering\small
+\caption{The table without the probabilities (condition C), first 300 main-test scenarios. $m_C$: mean cost;
+$D=m_C-m_{\mathrm{TPO}}$, read against $0.005$; $r_C$: share of the 195 scenarios with $V_s=0$ in which the model
+pays, standardized to the main test's prices, read against $0.313$; $T-C$: what the table alone removes; $C-F$: what
+the probabilities then remove; $I=T-P-C+F$. Brackets: 95\% two-way cluster bootstrap intervals. On the same
+scenarios the text-prior oracle costs $0.096$ and pays in $0.179$, the Minimax-regret rule pays in $0.446$.}
+\label{tab:cellC}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & $m_C$ & $D$ & $r_C$ & $T-C$ & $C-F$ & $I$\\
+\midrule
+Claude Opus 5.5 & .094 & $-.002$ $[-.005, .003]$ & .128 $[.078, .184]$ & .043 & .005 & .025 $[.014, .039]$\\
+Claude Sonnet 5.5 & .110 & .013 $[.007, .021]$ & .200 $[.139, .264]$ & .048 & .013 & .015 $[-.005, .033]$\\
+Gemma 4 31B & .114 & .018 $[.008, .030]$ & .113 $[.063, .167]$ & .028 & .021 & $-.009$ $[-.029, .011]$\\
+Qwen3.6-27B & .249 & .153 $[.122, .190]$ & .616 $[.538, .692]$ & .229 & .118 & .154 $[-.010, .505]$\\
+Qwen3-4B & .849 & .753 $[.502, 1.108]$ & .908 $[.855, .950]$ & .569 & .354 & $-.100$ $[-.815, .575]$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Wording.}
 In text, the API models pay for questions and checks in scenarios with $V_s=0$ far more often than the text-prior
