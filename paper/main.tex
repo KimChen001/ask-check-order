@@ -404,10 +404,11 @@ simulation, and tests whether a claim's text and value reveal its truth.
 
 \paragraph{A second domain: air cargo.}
 Air cargo keeps the recipe and changes the economics. A freight forwarder's planner has three to six shipments booked
-on a flight, F0, and writes after the carrier announces a delay. Each shipment can stay, move to the route's next
-flight, F1, go by truck, or be expedited, and a solver picks the cheapest plan over whole days of the route's recorded
-delays \citep{bts2026ontime}. The basis adds whether deadlines are hard, whether the booking on F0 stands, and whether
-F1 is still full; either statement may be out of date (Appendix~\ref{app:cargo}).
+on a flight, F0, and writes after the carrier announces a delay and its cause. Each shipment can stay, move to the
+route's next flight, F1, go by truck, or be expedited, and a solver picks the cheapest plan over the route's recorded
+flights delayed by the same kind of cause \citep{bts2026ontime}. The basis adds whether deadlines are hard, whether
+the booking on F0 stands, and whether F1 is still full; either statement may be out of date. The design was settled
+on 30 routes, and the test uses 30 others (Appendix~\ref{app:cargo}).
 
 \paragraph{Splits.}
 All splits are cut by time inside the training windows of both datasets: 4,000 training, 500 validation and 1,000
@@ -438,7 +439,10 @@ scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, three frontier
-models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in all three conditions on the main test and, except Gemma, the air-cargo test. The prompted models ran
+models (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in all three conditions on the main test, and all but Sol and Flash on the air-cargo test.
+% 2026-12-18: air cargo is c5 (results-c5-interim-nosol-2026-12-18.md, d67f5b3c/e4ea6356 notes; owner "先分析").
+% Sol's c5 run comes after the 1/1 credit reset (owner OK ~$31); Flash is out of c5 (owner 12/15: the model behind
+% deepseek-flash was replaced on 12/14). The prompted models ran
 through different interfaces (Appendix~\ref{app:prompt}); the primary estimands are differences across conditions
 within a model, where the interface cancels, and rankings across models are descriptive. A secondary
 \emph{probe} asks whether cost alone can teach a 4B model the price of information: Qwen3-4B trained by
@@ -549,9 +553,9 @@ added. Each quantity is tested against zero by a two-sided paired
 $z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
 unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of the gap is descriptive. A
 statement about the frontier models as a group requires all three of their contrasts to reject with the same sign.
-Air cargo has its own family of the same 20 tests, Holm-corrected separately, under the same rules; whether a model's
-contrast has the same sign in both domains is reported per model, without a test (Appendix~\ref{app:cargo}).
-DeepSeek V4.1 Flash has its own Holm family of four in each domain, and so does Gemma 4 31B on the main test.
+Air cargo has its own Holm family, with two-way cluster-robust tests over routes and weeks
+\citep{cameron2011robust} on costs capped at 1 per episode; sign agreement across domains is reported per model,
+untested (Appendix~\ref{app:cargo}). Flash and Gemma have their own families of four.
 Five reading rules, fixed before testing, are listed in Appendix~\ref{app:release}.
 \emph{Secondary} tests, of the probe and of the trend of questions at unseen prices, are in
 Appendix~\ref{app:release}; a second family asks whether a strong model's advantage lies where information is worth
@@ -591,7 +595,8 @@ model does not work out from the text.
 In text, only Sol costs less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other six. Given the probabilities, all three frontier models cost less than both. The 4B probe
 never asks or checks; it beats its warm start but is not shown to beat No-ask, while the same model trained to
-imitate the oracle costs less than both (Appendix~\ref{app:train}).
+imitate the oracle costs less than both (Appendix~\ref{app:train}). Choosing a model by the value of information
+does not beat chance (Appendix~\ref{app:choice}).
 
 \paragraph{Where the loss arises.}
 In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
@@ -616,14 +621,14 @@ models know which facts matter, not what they are worth.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
 \paragraph{Air cargo.}
-Here most of the value lies in checking, above all checking the booking (Appendix~\ref{app:cargo},
-Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 20 primary tests, 15 reject, but the contrast keeps its replenishment sign
-only for GPT-6.2 Sol, so no group statement about the frontier models is allowed, and clustering by route and week
-changes all four of Sol's decisions, which rest on 150 scenarios. For the other models the use part carries most or all of the gap. Given the probabilities, Sonnet asks a third as often, orders earlier on wrong
-bases and costs more; with the table it orders on a basis it had not looked up in over half the episodes.
-Qwen3.6-27B's full-table loss, counted as use, comes from lookup calls with empty arguments; without those episodes its contrast is
-near zero, as is Opus's. In neither domain does choosing a model by the value of information beat chance
-(Appendix~\ref{app:choice}).
+Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo},
+Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject. The contrast has its
+replenishment sign only for Opus ($0.044$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
+the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus $0.02$.
+Opus looks up 13 cells per episode, Sonnet two; Qwen3.6-27B looks up 16 but ends $12\%$ of its full-table episodes
+without a plan. Given the probabilities, Sonnet asks a third as often and costs more. With opposite signs for Opus
+and Sonnet, no group statement about the frontier models is allowed; a conservative cluster bootstrap keeps 9 of the
+12 rejections, among them every use part and the three negative contrasts.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -1401,9 +1406,9 @@ the full table adds is thus its presentation: little for Opus, more for Sonnet, 
 contrast, information against use with L in place of the full table
 ($T-2L+O$), stays positive for Opus, $0.045$ $[0.033, 0.058]$ (with the full table, $0.048$), and is positive but
 inconclusive for Sonnet, $0.024$ $[-0.007, 0.054]$ (with the full table, $0.054$). For these two models, then,
-looking cells up does not by itself reverse the sign of the contrast, so it explains at most part of their air-cargo
-result; for Qwen3.6-27B, whose air-cargo full-table loss also comes from lookup calls, the lookup tool alone more than triples
-its cost.
+looking cells up does not by itself reverse the sign of the contrast: Opus's is positive in both domains, and for
+Sonnet the lookup explains at most part of its negative air-cargo contrast. For Qwen3.6-27B, whose air-cargo
+full-table episodes also fail on lookup calls, the lookup tool alone more than triples its cost.
 
 \section{Checks of the Environment}
 \label{app:checks}
@@ -1755,6 +1760,8 @@ teach it. These comparisons are descriptive.
 % the wrapper totals in results-cargo-flash section 7; charge 240.58 yuan against 240.67 at list prices.
 % 2026-12-12: from spend-per-episode-2026-12-12.md (experiment session; usage fields of every episode record, no
 % result read; collect_spend.py 1f618745 laptop, 16dfc422 ORCD). GPU hours from sacct.
+% 2026-12-18: air-cargo rows and GPU-hours are c5 test (results-c5-interim-extras-2026-12-18.md, e4ea6356 notes;
+% collect_spend.py 1f618745, read only). Claude dollars are as reported by claude -p.
 \paragraph{Spend of the prompted runs.}
 Table~\ref{tab:spend} gives each prompted model's mean spend per episode on the main test and the air-cargo test,
 read from the usage that every episode record stores (every record holds it). Spend is reported
@@ -1765,21 +1772,19 @@ million input and output tokens for Opus~5.5, \$2 and \$10 for Sonnet~5.5), the 
 \$0.091--0.096 and \$0.035--0.043. The open models ran under vLLM, which reports no cache use, on NVIDIA L40S GPUs of
 a university cluster. As elapsed time times GPUs, including each job's start-up and the reruns of episodes cut by a
 job's time limit, the main test took 0.47 GPU-hours for Qwen3-4B and 26.0 for Qwen3.6-27B (about 3.2, 4.8 and 17.1
-in the text, probabilities and full-table conditions), and the air-cargo test 0.93 and 18.4. Parse-then-solve's
+in the text, probabilities and full-table conditions), and the air-cargo test 0.77 and 18.3. Parse-then-solve's
 reader took about 0.24 GPU-hours for the main test and the reworded, shifted-rate and Online Retail II sets, with
 both deciders. The provider of GPT-6.2 Sol reports no bill, so its dollars follow the rule our runner used for its
 spending limit: the list prices of \$2 and \$10 per million input and output tokens, with cache writes at 1.25 times
 and cache reads at 0.1 times the input price; without the write surcharge they would be 10--16\% lower. Its records
-do not split reasoning from output on the main test; on the air-cargo test they do, and also store the cost the
-provider reports with each response, which is 7--12\% below our estimate. DeepSeek V4.1 Flash is billed in yuan: its dollars are its provider's off-peak
+do not split reasoning from output. DeepSeek V4.1 Flash is billed in yuan: its dollars are its provider's off-peak
 list prices (1 yuan per million input tokens, 0.02 for those read from the cache, 4 for output) at 7.1 yuan per
-dollar, and the account's charge for all its runs matched the list-price total within 0.1\%. Its records hold no
-thinking count for each air-cargo condition; across the three, thinking is 92\% of output.
+dollar, and the account's charge for all its runs matched the list-price total within 0.1\%.
 
 \begin{table}[h]
 \centering\small
-\caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500, and
-150 for GPT-6.2 Sol, Appendix~\ref{app:cargo}).
+\caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500,
+Appendix~\ref{app:cargo}).
 Cache: input tokens read from the prompt cache. Output includes thinking tokens (in parentheses). Replies: model
 messages per episode. Dollars: for the Claude models, the cost at API prices that Claude Code reports; for GPT-6.2
 Sol, our estimate at list prices; for DeepSeek V4.1 Flash, its list prices in yuan at 7.1 per dollar (text). A dash marks a value that is not
@@ -1808,24 +1813,18 @@ Main test & Claude Opus 5.5 & T & 17,204 & 12,504 & 1,129 (301) & 3.96 & 0.063\\
  & & P & 12,408 & -- & 217 & 5.22 & --\\
  & & F & 29,444 & -- & 436 & 4.87 & --\\
 \midrule
-Air cargo & Claude Opus 5.5 & T & 29,302 & 23,069 & 1,783 (607) & 5.29 & 0.090\\
- & & P & 27,842 & 21,321 & 1,830 (686) & 4.79 & 0.093\\
- & & F & 49,144 & 40,030 & 2,977 (527) & 6.24 & 0.140\\
- & Claude Sonnet 5.5 & T & 25,369 & 19,528 & 1,207 (241) & 4.74 & 0.037\\
- & & P & 21,665 & 15,798 & 1,094 (187) & 3.91 & 0.036\\
- & & F & 25,115 & 18,225 & 1,085 (188) & 3.84 & 0.040\\
- & GPT-6.2 Sol & T & 13,085 & 9,848 & 483 (336) & 5.10 & 0.015\\
- & & P & 13,988 & 10,532 & 516 (365) & 5.04 & 0.016\\
- & & F & 41,663 & 36,312 & 1,041 (495) & 11.08 & 0.030\\
- & DeepSeek V4.1 Flash & T & 52,220 & 49,699 & 13,409 & 5.17 & 0.008\\
- & & P & 60,893 & 58,094 & 18,643 & 5.06 & 0.011\\
- & & F & 302,474 & 296,913 & 25,734 & 14.91 & 0.016\\
- & Qwen3.6-27B & T & 31,847 & -- & 5,045 & 6.43 & --\\
- & & P & 36,813 & -- & 5,711 & 6.41 & --\\
- & & F & 181,454 & -- & 8,179 & 19.11 & --\\
- & Qwen3-4B & T & 21,027 & -- & 325 & 6.74 & --\\
- & & P & 23,779 & -- & 374 & 7.08 & --\\
- & & F & 39,040 & -- & 588 & 9.14 & --\\
+Air cargo & Claude Opus 5.5 & T & 31,670 & 24,873 & 1,858 (653) & 5.16 & 0.097\\
+ & & P & 29,838 & 22,664 & 1,998 (801) & 4.62 & 0.102\\
+ & & F & 56,945 & 46,499 & 3,660 (670) & 6.33 & 0.166\\
+ & Claude Sonnet 5.5 & T & 25,985 & 19,676 & 1,203 (225) & 4.42 & 0.039\\
+ & & P & 22,224 & 16,103 & 1,190 (199) & 3.65 & 0.038\\
+ & & F & 25,689 & 18,144 & 1,246 (214) & 3.57 & 0.044\\
+ & Qwen3.6-27B & T & 34,698 & -- & 5,422 & 6.65 & --\\
+ & & P & 39,939 & -- & 5,824 & 6.64 & --\\
+ & & F & 214,360 & -- & 8,501 & 21.96 & --\\
+ & Qwen3-4B & T & 21,253 & -- & 301 & 6.57 & --\\
+ & & P & 21,836 & -- & 315 & 6.31 & --\\
+ & & F & 35,946 & -- & 590 & 8.18 & --\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2090,53 +2089,70 @@ checks the environment itself.
 %   split rule split-rule-c5.txt                 4a7209e59ee0f459b709d136532ee86a979ccaa034b5a1329cf4a42626077fc8
 % Settings: N = 500 per model x T/P/F; 10 confirmation routes per band; RB cost cap 1.0; Holm 5 x 4 = 20; models
 % Opus, Sonnet, Sol, Qwen 4B, Qwen 27B (Flash out). Confirmation routes' 2025 records not read before hashing.
-% Only planned code change after the freeze: TEST_UNLOCKED = True (logged). The text below is still c4 until c5 results.
+% Only planned code change after the freeze: TEST_UNLOCKED = True (logged).
+% 2026-12-18: the section below is c5. Sources: cargo-plan-c5-FROZEN-2026-12-15.md (sha 0e38b255), cargo-c5-build-notes
+% sections 1, 2, 10, 14 (d67f5b3c notes), c5/outputs/ladder-c4-vs-c5-val.txt (val ladder), and
+% results-c5-interim-nosol-2026-12-18.md (e4ea6356 notes; frozen cg_eval 5a936b50 without Sol, c5 deviation 2, owner
+% "先分析"; eval-c5-test-interim-nosol-primary.json 37cb0c2e, -uncapped e80fb630, Gemma capped 15f857ca, uncapped
+% 2f99c57a). Holm-20 with Sol's four p set to 1 gives the same 12 primary rejections. Capped gap = sum of the capped
+% parts. c4 (frozen 12/11, sha 011cbc67; results 12/13) is exploration data for c5 and is no longer reported.
 \section{The Air-Cargo Domain}
 \label{app:cargo}
-% 2026-12-18: the first paragraph below was moved here from Section 4 (layout).
-The delay notice is current. The carrier's confirmation of the booking on F0 and whether F1 is full are as the
-planner saw them earlier today, which gives at most 112 bases. A booking-status check is cheap; confirming space with
-the carrier takes time and costs twice a question. In the full-table condition the agent looks up at most 60 cells.
+The delay notice is current and states the delay's cause. The carrier's confirmation of the booking on F0 and whether
+F1 is full are as the planner saw them earlier today, which gives at most 112 bases. Both checks take time: calling the
+carrier about the booking costs four times a question, and confirming space twice. In the full-table condition the
+agent looks up at most 60 cells.
+
+\paragraph{Routes and splits.}
+A pool of 60 directed U.S. domestic routes, the 20 busiest in each of three distance bands in 2023, was split by a
+rule written down before the pool existed: in each band, 10 routes serve the design, with 2,000 training scenarios
+from 2023 and 500 validation scenarios from 2024, and 10 serve the test, with 500 scenarios from 2025 (150, 175 and
+175 by band; 7 to 26 per route). The design was revised after a first round of runs, test runs included, on 18 of the
+design routes; the version reported here was frozen with its analysis before any scenario on the test routes existed,
+and their 2025 records were read only after the freeze. No test scenario shares a route and day with any scenario
+built before. Test scenarios are worded only with a held-out phrase bank of 10 wordings for each of 18 slots; the
+held-out wordings of the booking confirmation and of the delay cause were written by a separate agent with a fresh
+context, given only the setting, the slot and the formatting rules, and used unchanged.
 
 \paragraph{Setting.}
-One scenario is one U.S. domestic flight day on one of 18 directed routes, the six busiest in each of three distance
-bands, ranked on 2023 by a rule fixed before any scenario existed. The notice arrives three hours before F0 is due to
-leave. Scenarios are split by year: 2,000 training scenarios from 2023, 500 validation scenarios from 2024 and 500
-test scenarios from 2025, the last worded only with a held-out phrase bank of 10 wordings for each of 16 slots. Delays come from the Bureau of Transportation
-Statistics' reporting-carrier on-time records \citep{bts2026ontime}, which give flights and delays only; space,
-prices, fees and error rates are our assumptions. A scenario's delay pool is every other day of the same year on which
-the route has a flight in F0's and in F1's departure slot, and whole days are resampled, so that the two flights keep
-that day's correlation; a cancelled or diverted flight arrives 24 hours late. F1 leaves 75 to 240 minutes after F0. A
-shipment that stays on F0 arrives with F0, one moved to F1 with F1, a truck arrives after handling and driving at
-50 mph, and an expedited shipment arrives 30 minutes after F0's scheduled arrival, guaranteed. A soft deadline
-charges a fee per hour late and a hard one a fixed fee if the shipment is late at all; the priority shipment's late
-fees are multiplied by $\kappa=3$. For each basis the solver enumerates all $4^n\le4{,}096$ assignments under the
-basis' law of delays and keeps the cheapest that respects F1's space and the expedite budget, $B_0$ or $(1+\varphi)B_0$
-with $\varphi=1$. A plan is scored under the true type on 20{,}000 whole-day samples: shipments put on an F1 that is
-in fact full are offloaded to the next day with the move fee paid, and an expedite spend over the true budget is cut by
-a fixed rule and charged $\psi=0.25$, as in replenishment. Costs are normalized by the optimal expected cost, as in
-\eqref{eq:reward}.
+One scenario is one flight day on one route. The notice arrives three hours before F0 is due to leave. Delays come
+from the Bureau of Transportation Statistics' reporting-carrier on-time records \citep{bts2026ontime}, which give
+flights, delays and their causes only; space, prices, fees and error rates are our assumptions. A scenario's delays
+are drawn from analogs: flights on the same route on other days of the same year, scheduled within four hours of F0,
+each paired with the route's first flight 75 to 240 minutes later, so that the two keep their day's correlation; a
+cancelled or diverted flight arrives 24 hours late. F1 leaves 75 to 240 minutes after F0. A shipment that stays on F0
+arrives with F0, one moved to F1 with F1, a truck arrives after handling and driving at 50 mph, and an expedited
+shipment arrives 30 minutes after F0's scheduled arrival, guaranteed. A soft deadline charges a fee per hour late and
+a hard one a fixed fee if the shipment is late at all; the priority shipment's late fees are multiplied by $\kappa=3$.
+For each basis the solver enumerates all $4^n\le4{,}096$ assignments under the basis' law of delays and keeps the
+cheapest that respects F1's space and the expedite budget, $B_0$ or $(1+\varphi)B_0$ with $\varphi=1$. A plan is
+scored under the true type on 20{,}000 samples: shipments put on an F1 that is in fact full are offloaded to the next
+day with the move fee paid, and an expedite spend over the true budget is cut by a fixed rule and charged $\psi=0.25$,
+as in replenishment. Costs are normalized by the optimal expected cost, as in \eqref{eq:reward}.
 
 \paragraph{The two statements.}
-The notice states F0's delay $X$, drawn before any hidden variable from the pool's days with a departure delay of at
-least 90 minutes (rounded to 15 minutes, at most 6 hours). It is current, since carriers must post delays of 30
-minutes or more within 30 minutes of learning of them \citep{cfr2598}: the day is one of the 30 pool days whose delay
-is nearest $X$, and F0 leaves $X$ late. The planner relays that the carrier has confirmed the shipments on F0. The
-booking stands with probability $1-\rho_b$; otherwise the carrier has offloaded or bumped them, for example after an
-aircraft swap or for weight, and every shipment still on F0 flies the next day, 24 hours late, with the move fee paid.
-A booking-status check with the carrier says which holds. In about half the scenarios the planner reports that F1 was
-full when they checked earlier today; with probability $\rho_c$ space has opened since. One carrier puts the industry
-norm at 80\% of shipments flown as booked \citep{emirates2025flown}, without a source and without separating the
-carrier's offloads from changes made by shippers, and cargo bookings are cancelled and rebooked freely, so the space a
-flight has moves until departure \citep{feng2015aircargo}. We found no public data on how often a confirmed booking is
-offloaded or how often space opens on a flight shown as full, so $\rho_b\in\{0.05,0.2,0.4\}$ and
-$\rho_c\in\{0.1,0.35,0.6\}$ are our assumptions, each stated through a track record of 10 past statements; the 80\%
-figure is an anchor for both rates and calibrates neither. A priority shipment exists with probability
-$0.4$, the budget is flexible with $0.35$ and deadlines are hard with $0.55$; each preference is hinted with
-probability $0.35$. The question price $c_q$ is drawn from $\{0.01,0.03,0.08\}$ and stated, a booking-status check
-costs $0.25\,c_q$ and a space check $2\,c_q$. An episode has at most 10 calls and 3 previews; in the full-table condition the
-lookup tool, \texttt{lookup\_loss(basis, situation)}, returns one cell and may be called 60 times, not counted
-toward the 10. Table~\ref{tab:cargo} maps the domain onto replenishment.
+The notice states F0's delay $X$ and its main cause in the records, both taken from one analog that left at least 90
+minutes late ($X$ rounded to 15 minutes, at most 6 hours). It is current, since carriers must post delays of 30
+minutes or more within 30 minutes of learning of them \citep{cfr2598}: F0 leaves $X$ late, and the law of delays is
+the 30 analogs, on distinct days, whose cause is of the same kind and whose departure delay is nearest $X$. The two
+kinds are airport-wide causes (weather, air traffic control) and causes at this flight (the carrier, a late inbound
+aircraft); on the design routes, an airport-wide cause made the next flight an hour or more late about half the time,
+a cause at this flight in 16--29\% of cases. The planner relays that the carrier has confirmed the shipments on F0.
+The booking stands with probability $1-\rho_b$; otherwise the carrier has offloaded or bumped them, for example after
+an aircraft swap or for weight, and every shipment still on F0 flies the next day, 24 hours late, with the move fee
+paid. A call to the carrier, whose staff check the load plan, says which holds. In about half the scenarios the
+planner reports that F1 was full when they checked earlier today; with probability $\rho_c$ space has opened since.
+One carrier puts the industry norm at 80\% of shipments flown as booked \citep{emirates2025flown}, without a source
+and without separating the carrier's offloads from changes made by shippers, and cargo bookings are cancelled and
+rebooked freely, so the space a flight has moves until departure \citep{feng2015aircargo}. We found no public data on
+how often a confirmed booking is offloaded or how often space opens on a flight shown as full, so
+$\rho_b\in\{0.05,0.2,0.4\}$ and $\rho_c\in\{0.1,0.35,0.6\}$ are our assumptions, each stated through a track record
+of 10 past statements; the 80\% figure is an anchor for both rates and calibrates neither. A priority shipment exists
+with probability $0.4$, the budget is flexible with $0.35$ and deadlines are hard with $0.55$; each preference is
+hinted with probability $0.35$. The question price $c_q$ is drawn from $\{0.01,0.03,0.08\}$ and stated; the call about
+the booking costs $4\,c_q$ and the space check $2\,c_q$, for the time they take. An episode has at most 10 calls and 3
+previews; in the full-table condition the lookup tool, \texttt{lookup\_loss(basis, situation)}, returns one cell and
+may be called 60 times, not counted toward the 10. Table~\ref{tab:cargo} maps the domain onto replenishment.
 
 \begin{table}[h]
 \centering\small
@@ -2150,151 +2166,111 @@ Request & this week's order & re-plan shipments after a delay notice\\
 The solver decides & order quantities & each shipment: F0, F1, truck or expedite\\
 Preferences to ask & priority item; budget & priority shipment; budget; hard or soft deadlines\\
 Statements that may be wrong & the buyer's count or date & the booking confirmation; the planner's ``F1 was full''\\
-Checks & live record ($1.5\,c_q$ or $0.25\,c_q$) & booking status ($0.25\,c_q$); reservations desk ($2\,c_q$)\\
-Uncertainty in the cost & demand, 7-day block bootstrap & delays, whole days of the same year\\
+Checks & live record ($1.5\,c_q$ or $0.25\,c_q$) & call to the carrier ($4\,c_q$); reservations desk ($2\,c_q$)\\
+Uncertainty in the cost & demand, 7-day block bootstrap & 30 past flight pairs, same kind of delay cause\\
 Bases & at most 28 & at most 112\\
 Full-table condition & the table in the prompt & at most 60 looked-up cells\\
-Test scenarios & 1,000 and four shifted sets & 500, held-out wording only\\
+Test scenarios & 1,000 and four shifted sets & 500 on 30 routes held out from the design\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Checks.}
-On the current version (the checks rerun at the freeze), on the 500 validation scenarios unless stated: every table
-passes its invariants (the lowest regret is $-0.011$, from the scoring samples); the enumeration agrees with brute
-force and HiGHS on 33{,}296 solves; on 200 scenarios the oracle's value equals that of the best of every questioning
-tree (616 knowledge states, 10.0 million trees); on 4 scenarios with 20{,}000 redraws of the hidden variables each,
-Monte Carlo replays of the oracle and of the no-question oracle match their exact expected costs (largest $|z|$
-$1.59$); the identity of Proposition~\ref{prop:decomp} holds to $9\times10^{-15}$ on 100 scenarios. On 6{,}000 training draws, classifiers on every structured observable and the
-message text find no signal about either statement's truth, both being wrong, or the preferences (largest $|z|$
-against shuffled labels $2.1$), while the positive controls, the track records and the hints, are detected. The subgroup alarm of Appendix~\ref{app:checks} flags one cell on validation (33
-scenarios), in which the oracle did better than its own expectation, and none on 2{,}000 training scenarios.
+On the 500 test scenarios unless stated: every table passes its invariants (the lowest regret is $-0.003$, from the
+scoring samples); the enumeration agrees with brute force and HiGHS on 40 scenarios to $1.4\times10^{-15}$; the
+oracle's value equals that of the best of every questioning tree (1,347 knowledge states, 23.1 million trees); on 4
+scenarios with 20{,}000 redraws of the hidden variables each, Monte Carlo replays of the oracle and of the no-question
+oracle match their exact expected costs (largest $|z|$ $1.35$); the identity of Proposition~\ref{prop:decomp} holds
+to $8\times10^{-15}$ on 100 validation scenarios. On 6{,}000 training draws, classifiers on every structured
+observable and the message text find no signal about either statement's truth, both being wrong, or the preferences
+(largest $|z|$ against shuffled labels $2.35$).
 
 \paragraph{Value of information.}
-On the validation scenarios (development evidence), ordering at once on the best basis costs $0.327$, the oracle
-$0.045$, the oracle allowed only to ask $0.280$ and only to check $0.085$, and the rule that asks nothing and takes
-the message at face value $0.497$. The text-prior oracle costs $0.003$ more than the oracle. The booking check is
-worth its price at the opening message in 80\% of scenarios, and the space check in 27\% of those with a space report.
-The best fixed rule checks the booking at every price, so for the booking checking is usually right; the choice
-between adopting, checking and rejecting lies mainly in the space report.
+On the validation scenarios (development evidence), ordering at once on the best basis costs $0.319$, the oracle
+$0.114$, the oracle allowed only to ask $0.278$ and only to check $0.166$, and the rule that asks nothing and takes
+the message at face value $0.473$. Checking the booking is worth the most: the oracle checks it in $46\%$, $36\%$ and
+$20\%$ of episodes at the three question prices, and checks space in $5\%$; in $24\%$ of scenarios nothing is worth
+its price at the opening message. On the test, in exact expectation, the oracle costs $0.110$ and the no-question
+oracle $0.316$; the best fixed rule, at $0.246$, and the track-record rule, at $0.228$, leave $66\%$ and $57\%$ of the
+gap between them. The text-prior oracle costs $0.004$ more than the oracle (Table~\ref{tab:cargomain}).
 
-\paragraph{Analysis plan and history.}
+\paragraph{Analysis plan.}
 Air cargo is evaluated only: nothing is trained on it, and it has no shifted test sets. Its plan has the four primary
-quantities of \S\ref{sec:setup} for the same five prompted models, Holm-corrected over its own 20 tests, with the
-reading rules of \S\ref{sec:setup} and one more: in the full-table condition the consequence and use parts also depend
-on which cells the agent looks up. For each model we report whether its information-vs-use contrast has the same sign
-in both domains, and the number of models for which it does, without a test. The two-way bootstrap over routes and
-weeks is a sensitivity analysis, and the model choice of Appendix~\ref{app:choice} is tested in its own family. The
-plan and the code were frozen on December 11, 2026, before any 2025 data was downloaded and before any test scenario
-existed; the 2025 files were hashed when downloaded. SHA-256 hashes:
+quantities of \S\ref{sec:setup} for each registered model, Holm-corrected over its own family, with the reading rules
+of Appendix~\ref{app:release} and one more: in the full-table condition the consequence and use parts also depend on
+which cells the agent looks up. Each quantity is tested by a two-way cluster-robust $t$-test over routes and ISO weeks
+\citep{cameron2011robust}, with a $G/(G-1)$ factor in each term and 18 degrees of freedom, on episode costs capped at
+1. Without the cap, a few failed episodes carry much of a mean: on centred differences from the first round, the test
+then rejects at $0.05/24$ 3.6 times as often as it should, and 1.8 times with the cap. Uncapped means are reported
+beside the tests, and the scenario bootstrap and a two-way cluster bootstrap, which is conservative, are sensitivity
+analyses. A statement about the frontier models as a group requires all three of their contrasts to reject with the
+same sign. For each model we report whether its contrast has the same sign in both domains, without a test. SHA-256
+hashes of the frozen plan, code and test routes:
 \begin{center}\tabfont
 \begin{tabular}{@{}ll@{}}
-analysis plan & \texttt{011cbc6740266e253c64e161844fd33518571381046526cd15b3b4a5c3d02ca8}\\
-hash manifest & \texttt{0353f780b519139ab92d5318277b8e04ca73db0dade373bbdd86b40d431e039d}\\
-code archive & \texttt{f03c3d60f38950f134d658d9f84715fc7f5b4bc569d2dcdd282a7cef6759e811}\\
+analysis plan & \texttt{0e38b255311ee93bb9ade697c67056376505866637091d693fc5d2908e33e5e2}\\
+hash manifest & \texttt{afc70950da4b6557404cc822985d39bc44f149745ce2a32b23c03ee7fac1852b}\\
+code archive & \texttt{060e3ae787d61f409f078099dc337d37ab01629c7da1742c376fafc2f97b4978}\\
+test routes & \texttt{5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d109c15}\\
 \end{tabular}
 \end{center}
-% 2026-12-11 freeze record: local_342ea932-.../cargo-freeze-record-2026-12-11.md (manifest covers 28 files and the
-% rendered prompts of val-00000; after the freeze only cg_bts.py's planned 2025 unlock has changed).
-% 2026-12-13: Sol's run size and the two logged deviations, from cargo-plan-deviations-after-freeze.md (d67f5b3c notes).
-As the plan allows, GPT-6.2 Sol's run size depends on its provider credit: scenarios run in index order, all three
-conditions of one before the next, and only complete blocks of 50 are analysed. The plan set the run's spending limit
-to the credit left; as the provider reports no credit, the limit was set above the full run's estimated cost instead,
-and the run stopped when the credit ran out. Its analysis therefore uses the first 150 scenarios, a number fixed
-before any of its results was read. This is one of two logged deviations from the plan; the other changes only the
-Python environment that launches the open models' runner, and the analysis recomputes every recorded cost and stops
-on any difference.
 
-The domain was
-designed after replenishment's validation runs had been seen. It was revised three times on validation, before any
-freeze. First, before any model had run, the solver moved from sampled delay days to the exact delay law. Then, since
-in the earlier versions a stale notice meant a delay about another day, which usually made the flight less late than
-announced, and the space report was framed as the planner misremembering, both statements became out-of-date
-information after we checked the sources. Last, since carriers post delays promptly, the notice became current and
-the first statement became the booking confirmation. This last change was made on December 9--10, 2026, after the
-authors had seen descriptive results of the replenishment main test; its reason was the realism of the notice, and
-the code was changed by an AI agent that had not seen those results. The ten held-out wordings of the booking
-confirmation were written by a separate agent with a fresh context, given only the setting, the slot and the
-formatting rules, and used unchanged. The validation runs made before these changes are void; they are kept, and only
-the test size and the spend estimate rest on them.
-
-% 2026-12-13: from results-cargo-primary-2026-12-13 (frozen cg_eval/cg_route run, 07:02-07:04 EST, all five registered
-% models in one call; eval-c4-test-20261213-070255.json sha256 bfec7ab6) and results-cargo-flash-2026-12-13 (same frozen
-% code, Flash alone; eval-c4-test-flash-20261213-094840.json sha256 ea31551a). Owner approved the framing on 12/13
-% ("可以"): where the loss lies depends on the domain.
 \paragraph{Results.}
 Table~\ref{tab:cargosplit} gives the three-part split and Table~\ref{tab:cargomain} the costs and behaviour. The
-frontier group rule allows no statement: the three contrasts differ in sign, and Opus's does not reject. The
-contrast has its replenishment sign for one of the five registered models, GPT-6.2 Sol. Given the probabilities,
-Claude Sonnet~5.5 asks a third as often as in text and orders earlier and on wrong bases more often: by decision,
-early orders and wrong bases cost it $0.063$ and $0.090$, against $0.047$ and $0.037$ in text. With the table it
-looks up $1.6$ cells per episode and orders on a basis it looked up in $46\%$ of episodes, against $87$--$98\%$ for
-the other models. Qwen3.6-27B ends 55 of its 500 full-table episodes without a plan, 50 of them on a lookup call
-whose recorded arguments are empty; the record holds the parsed call, so it cannot show whether the model or the
-parser left them empty. Scored as failures, as the plan requires, these make its consequence part negative.
-Qwen3-4B places no plan in $19\%$, $16\%$ and $11\%$ of its text, probabilities and full-table episodes, nearly all
-by replying without a tool call. DeepSeek V4.1 Flash ends 11 full-table episodes without a plan, mostly on an
-argument of \texttt{?} or an empty one.
-% 2026-12-14: size check made after the results by the cargo-build session (cargo-c5-build-notes-2026-12-13.md,
-% section 3, in the d67f5b3c notes; c5/explore/cgm_size_c4.py): each c4 test quantity's per-scenario differences,
-% centred to mean 0, resampled 500 at a time with replacement, 20,000 draws; mean over the 20 quantities.
-A few episodes carry much of these means: for each tested quantity, the six scenarios with the largest differences
-hold 34--56\% of the summed absolute differences, and most of them end without a plan. Without those six, Opus's
-contrast is $0.021$ instead of $-0.010$. A check made after the results shows what this does to the scenario test:
-resampling each quantity's differences, centred at zero, it rejects 6.4\% of the time at level 0.05, and 1.0\% at
-$0.05/24\approx0.002$, near the first Holm step, five times the nominal rate. Decisions near that threshold therefore
-rest on a few failed episodes. Choosing a model by the value of information (Appendix~\ref{app:choice})
-rejects in none of its four tests; the pairs share Sol's 150 scenarios, 30 of them in $H$.
+frontier group rule allows no statement, since Opus's and Sonnet's contrasts reject with opposite signs. With the
+table, Opus looks up $13.4$ cells per episode, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Qwen3-4B $3.3$ and Sonnet $1.9$,
+and Sonnet's full-table cost, $0.340$, stays above its text cost, $0.304$. Given the probabilities, Sonnet asks $0.33$
+questions per episode against $1.11$ in text, and its cost rises to $0.350$. Qwen3.6-27B ends $12\%$ of its
+full-table episodes without a plan, 59 of the 60 on a lookup call with empty or malformed arguments. Qwen3-4B places
+no plan in $25\%$, $31\%$ and $18\%$ of its text, probabilities and full-table episodes, nearly all because it wrote a
+call, mostly a check, as text instead of making it, and the cap binds in $31$--$40\%$ of its episodes, against at most $15\%$ for any other model
+in any condition.
 
 \begin{table}[h]
 \centering\small
-\caption{Three-part split on the air-cargo test (500 scenarios; GPT-6.2 Sol 150, on which the oracle costs $0.050$):
-mean $[95\%$ paired bootstrap interval$]$, unadjusted. With Holm's correction over the 20 registered tests, 15
-reject; the five that do not are both Qwen models' probability parts, Opus's and Sonnet's consequence parts and Opus's
-contrast. Under the two-way cluster bootstrap over routes and ISO weeks, 10 of the 20 decisions change, each from
-reject to not: all four of Sol's, Opus's probability and use parts, Sonnet's probability part, Qwen3-4B's consequence
-part and contrast, and Qwen3.6-27B's consequence part. On the scenarios where the model placed a plan in all three
-conditions, the contrast is $-0.252$ for Qwen3-4B (334 scenarios), $-0.011$ for Qwen3.6-27B (445) and $0.011$ for
-Opus (497). DeepSeek V4.1 Flash has its own Holm family of four: its probability and use parts reject,
-and neither does under the cluster bootstrap; on its 486 such scenarios its contrast is $0.025$.}
+\caption{Three-part split on the air-cargo test (500 scenarios), with each episode's cost capped at 1: mean $[95\%$
+two-way cluster-robust interval over routes and ISO weeks$]$, unadjusted; the gap is the sum of the three parts. With
+Holm's correction over the 16 registered tests, 12 reject; the four that do not are Opus's and both Qwen models'
+probability parts and Sonnet's consequence part. Under the scenario bootstrap the same 12 reject; under the two-way
+cluster bootstrap 9 do, all but Opus's contrast, Sonnet's probability part and Qwen3-4B's consequence part. Without
+the cap 11 reject, all but Sonnet's probability part, and Opus's contrast is $0.068$ $[0.021, 0.116]$. Gemma 4 31B
+has its own Holm family of four, all of which reject; without the cap only its use part and contrast do.}
 \label{tab:cargosplit}
 \setlength{\tabcolsep}{2pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
 \toprule
 Model & Gap T$-$O & Probability T$-$P & Consequence P$-$F & Use F$-$O & Contrast\\
 \midrule
-Qwen3-4B & 0.6834 & 0.0650 $[-0.0481, 0.1811]$ & 0.1499 $[0.0641, 0.2392]$ & 0.4685 $[0.3986, 0.5458]$ & $-$0.2537 $[-0.4198, -0.0870]$\\
-Qwen3.6-27B & 0.1008 & 0.0209 $[-0.0163, 0.0713]$ & $-$0.1514 $[-0.2144, -0.0940]$ & 0.2314 $[0.1768, 0.2916]$ & $-$0.3619 $[-0.4912, -0.2423]$\\
-Claude Opus 5.5 & 0.0462 & 0.0270 $[0.0159, 0.0394]$ & $-$0.0091 $[-0.0260, 0.0047]$ & 0.0283 $[0.0157, 0.0444]$ & $-$0.0104 $[-0.0438, 0.0175]$\\
-Claude Sonnet 5.5 & 0.0961 & $-$0.0614 $[-0.0980, -0.0262]$ & 0.0037 $[-0.0342, 0.0430]$ & 0.1539 $[0.1232, 0.1867]$ & $-$0.2117 $[-0.2669, -0.1591]$\\
-GPT-6.2 Sol & 0.0236 & 0.0136 $[0.0078, 0.0198]$ & 0.0057 $[0.0020, 0.0099]$ & 0.0043 $[0.0017, 0.0074]$ & 0.0151 $[0.0081, 0.0221]$\\
-DeepSeek V4.1 Flash & 0.0566 & 0.0345 $[0.0166, 0.0517]$ & $-$0.0297 $[-0.0610, -0.0032]$ & 0.0519 $[0.0282, 0.0813]$ & $-$0.0471 $[-0.1077, 0.0030]$\\
+Qwen3-4B & 0.476 & $-$0.015 $[-0.053, 0.023]$ & 0.078 $[0.029, 0.127]$ & 0.413 $[0.381, 0.444]$ & $-$0.350 $[-0.420, -0.279]$\\
+Qwen3.6-27B & 0.140 & 0.020 $[0.003, 0.037]$ & $-$0.073 $[-0.101, -0.045]$ & 0.193 $[0.167, 0.218]$ & $-$0.245 $[-0.299, -0.192]$\\
+Gemma 4 31B & 0.106 & 0.045 $[0.028, 0.063]$ & $-$0.059 $[-0.097, -0.021]$ & 0.120 $[0.087, 0.152]$ & $-$0.133 $[-0.199, -0.068]$\\
+Claude Opus 5.5 & 0.082 & 0.013 $[-0.012, 0.039]$ & 0.050 $[0.033, 0.066]$ & 0.019 $[0.012, 0.026]$ & 0.044 $[0.019, 0.069]$\\
+Claude Sonnet 5.5 & 0.139 & $-$0.052 $[-0.077, -0.027]$ & 0.003 $[-0.019, 0.025]$ & 0.188 $[0.157, 0.220]$ & $-$0.237 $[-0.298, -0.176]$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering\small
-\caption{The air-cargo test: total cost (Rao--Blackwellized), gap closed (\%, no-question oracle 0, oracle 100),
-questions and checks (booking status and space) per episode, and the share of episodes without a plan, by condition
-(text/probabilities/full table). GPT-6.2 Sol's rows are on its 150 scenarios.}
+\caption{The air-cargo test: total cost (Rao--Blackwellized, uncapped), gap closed (\%, no-question oracle 0, oracle
+100), questions and checks (booking and space) per episode, and the share of episodes without a plan, by condition
+(text/probabilities/full table).}
 \label{tab:cargomain}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccccc}
 \toprule
 Method & Total cost & Closed & Asks & Checks & No plan\\
 \midrule
-No-question rule & 0.487 & $-$61 & 0 & 0 & --\\
-No-question oracle & 0.319 & 0 & 0 & 0 & --\\
-Oracle & 0.046 & 100 & -- & -- & --\\
-Text-prior oracle & 0.051 & 98 & -- & -- & --\\
+No-question rule & 0.500 & $-$80 & 0 & 0 & --\\
+No-question oracle & 0.329 & 0 & 0 & 0 & --\\
+Oracle & 0.114 & 100 & -- & -- & --\\
+Text-prior oracle & 0.118 & 98 & -- & -- & --\\
 \midrule
-Qwen3-4B & .730/.665/.515 & $-$150/$-$126/$-$72 & 1.76/2.01/2.06 & 1.42/1.32/1.28 & .19/.16/.11\\
-Qwen3.6-27B & .147/.126/.278 & 63/71/15 & 2.15/.93/.71 & 1.05/1.04/.92 & 0/0/.11\\
-Claude Opus 5.5 & .093/.066/.075 & 83/93/90 & 1.08/.60/.69 & .75/.90/.77 & 0/0/.006\\
-Claude Sonnet 5.5 & .142/.204/.200 & 65/42/44 & .92/.30/.14 & .78/.76/.81 & 0/0/0\\
-GPT-6.2 Sol & .073/.059/.054 & 91/96/98 & 1.45/.93/.83 & .87/.91/.87 & 0/0/0\\
-DeepSeek V4.1 Flash & .103/.068/.098 & 79/92/81 & 1.65/.97/.82 & .91/1.00/.88 & .002/.006/.022\\
+Qwen3-4B & 1.048/1.122/.859 & $-$335/$-$369/$-$247 & 2.18/2.21/1.97 & 1.07/.97/.77 & .25/.31/.18\\
+Qwen3.6-27B & .268/.246/.447 & 28/39/$-$55 & 2.23/1.33/1.03 & .82/.86/.45 & .002/0/.12\\
+Gemma 4 31B & .247/.228/.271 & 38/47/27 & 1.76/1.23/.66 & .56/.57/.26 & 0/0/.002\\
+Claude Opus 5.5 & .224/.194/.135 & 49/63/90 & 1.26/.62/.80 & .37/.39/.41 & 0/0/.002\\
+Claude Sonnet 5.5 & .304/.350/.340 & 12/$-$10/$-$5 & 1.11/.33/.26 & .33/.22/.17 & 0/0/.004\\
 \bottomrule
 \end{tabular}
 \end{table}
