@@ -168,6 +168,132 @@
     "scenarios": 294
    }
   },
+  "astra-test": {
+   "pursuit": {
+    "paid": 372,
+    "pay_rate": 0.9815303430079155,
+    "scenarios": 379
+   },
+   "pursuit | 0.05": {
+    "paid": 212,
+    "pay_rate": 0.9814814814814815,
+    "scenarios": 216
+   },
+   "pursuit | 0.15": {
+    "paid": 107,
+    "pay_rate": 0.981651376146789,
+    "scenarios": 109
+   },
+   "pursuit | 0.4": {
+    "paid": 53,
+    "pay_rate": 0.9814814814814815,
+    "scenarios": 54
+   },
+   "restraint": {
+    "paid": 142,
+    "pay_rate": 0.2286634460547504,
+    "scenarios": 621
+   },
+   "restraint | 0.05": {
+    "paid": 51,
+    "pay_rate": 0.45132743362831856,
+    "scenarios": 113
+   },
+   "restraint | 0.15": {
+    "paid": 55,
+    "pay_rate": 0.2570093457943925,
+    "scenarios": 214
+   },
+   "restraint | 0.4": {
+    "paid": 36,
+    "pay_rate": 0.12244897959183673,
+    "scenarios": 294
+   }
+  },
+  "astra-test-F": {
+   "pursuit": {
+    "paid": 378,
+    "pay_rate": 0.9973614775725593,
+    "scenarios": 379
+   },
+   "pursuit | 0.05": {
+    "paid": 216,
+    "pay_rate": 1.0,
+    "scenarios": 216
+   },
+   "pursuit | 0.15": {
+    "paid": 108,
+    "pay_rate": 0.9908256880733946,
+    "scenarios": 109
+   },
+   "pursuit | 0.4": {
+    "paid": 54,
+    "pay_rate": 1.0,
+    "scenarios": 54
+   },
+   "restraint": {
+    "paid": 2,
+    "pay_rate": 0.00322061191626409,
+    "scenarios": 621
+   },
+   "restraint | 0.05": {
+    "paid": 1,
+    "pay_rate": 0.008849557522123894,
+    "scenarios": 113
+   },
+   "restraint | 0.15": {
+    "paid": 1,
+    "pay_rate": 0.004672897196261682,
+    "scenarios": 214
+   },
+   "restraint | 0.4": {
+    "paid": 0,
+    "pay_rate": 0.0,
+    "scenarios": 294
+   }
+  },
+  "astra-test-P": {
+   "pursuit": {
+    "paid": 366,
+    "pay_rate": 0.9656992084432717,
+    "scenarios": 379
+   },
+   "pursuit | 0.05": {
+    "paid": 206,
+    "pay_rate": 0.9537037037037037,
+    "scenarios": 216
+   },
+   "pursuit | 0.15": {
+    "paid": 106,
+    "pay_rate": 0.9724770642201835,
+    "scenarios": 109
+   },
+   "pursuit | 0.4": {
+    "paid": 54,
+    "pay_rate": 1.0,
+    "scenarios": 54
+   },
+   "restraint": {
+    "paid": 64,
+    "pay_rate": 0.10305958132045089,
+    "scenarios": 621
+   },
+   "restraint | 0.05": {
+    "paid": 15,
+    "pay_rate": 0.13274336283185842,
+    "scenarios": 113
+   },
+   "restraint | 0.15": {
+    "paid": 30,
+    "pay_rate": 0.14018691588785046,
+    "scenarios": 214
+   },
+   "restraint | 0.4": {
+    "paid": 19,
+    "pay_rate": 0.06462585034013606,
+    "scenarios": 294
+   }
+  },
   "dsf41-test": {
    "pursuit": {
     "paid": 374,
@@ -677,6 +803,7 @@
  "sources": {
   "eval-runs-v2-test-main-20261211-213612.json": "805cac2ac061325ae865985a8dcb7d1167f83ec43ebda6578aa839758950e2a4",
   "eval-runs-v2-test-main-20261213-094512.json": "155088e8a4b04d12d5c94335603f8b2ca870b5ad4ad01e4029dcdc7b0f4ee43d",
+  "eval-runs-v2-test-main-20261220-090054.json": "8d0d345ab2df2c2094e4062d6997cc61fcde45e589baec8670629568d2cd172f",
   "route-H-test-main.json": "f934a7b2919b3c9db211e6eee08562cd6a895ea8fe82bf8daa8123381e0cd90f",
   "runs/psol62q-test{,-P,-F}/*.json (3000 files)": "6955d53d8da8eb808139b2d1bcac5a99693fe8ae7cee1dbd04da00f60951f115"
  },

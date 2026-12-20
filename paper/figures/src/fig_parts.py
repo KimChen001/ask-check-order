@@ -9,8 +9,8 @@
 
 Every number is read from the experiment session's T1 results file, which is not tracked; its SHA-256 is written
 into the generated .tex. Since 2026-12-13 that is the frozen primary analysis with all five registered models
-(eval_summary.three_part and decomp_summary.overall), and the same frozen analysis of DeepSeek V4.1 Flash, added
-later, in its own file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
+(eval_summary.three_part and decomp_summary.overall), and the same frozen analysis of DeepSeek V4.1 Flash and of
+GPT-6.3 Astra (2026-12-20), each in its own file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
 Models without results get an empty dashed bar. A model with a part of negative sign has shares outside 0..1,
 which cannot be stacked: it gets a dashed bar that states its shares. Nothing here runs a model or reads a scenario.
 """
@@ -24,12 +24,14 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
 NOTES = Path(r"C:\Users\chinc\AppData\Roaming\Claude\side-session-notes\local_d67f5b3c-ec05-45d1-90d2-a9b57a8bc10f")
-DEFAULT = [NOTES / "results-T1-primary-2026-12-13.json", NOTES / "results-T1-flash-2026-12-13.json"]
+DEFAULT = [NOTES / "results-T1-primary-2026-12-13.json", NOTES / "results-T1-flash-2026-12-13.json",
+           NOTES / "results-T1-astra-2026-12-20.json"]
 
 # Display order, top to bottom: the frontier models, the open models, then the model added after the plan.
 # (label, name in the descriptive file, text-condition run tag in the primary file)
 MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
-          ("GPT-6.2 Sol", None, "psol62q-test"), ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
+          ("GPT-6.2 Sol", None, "psol62q-test"), ("GPT-6.3 Astra", None, "astra-test"),
+          ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
           ("Qwen3-4B", "Qwen3-4B", "pre4b-test"), ("DeepSeek V4.1 Flash", None, "dsf41-test")]
 
 # Left to right from the oracle, as in Figure 1's schematic bar: use, consequence, probability.
@@ -131,7 +133,8 @@ PRICES = [0.05, 0.15, 0.4]
 PRICE_MODELS = [("Claude Opus 5.5", "opus-test", "sOpus", "257DE0", "circle"),
                 ("Claude Sonnet 5.5", "sonnet-test", "sSon", "F47230", "square"),
                 ("GPT-6.2 Sol", "psol62q-test", "sSol", "00B894", "triangle"),
-                ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "F2A600", "diamond")]
+                ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "F2A600", "diamond"),
+                ("GPT-6.3 Astra", "astra-test", "sAst", "EE7FAC", "invtriangle")]   # slot 5 (validated 12/20)
 CONDS = [("", "Text (T)"), ("-P", "+ probabilities (P)"), ("-F", "+ outcome table (F)")]
 PX0, PW, PGAP, PH = 0.55, 2.13, 0.22, 1.25   # first panel's left edge, panel width, gap, plot height (cm)
 XMAX, YMAX = 0.45, 1.10
@@ -149,6 +152,9 @@ def marker(shape: str, x: float, y: float, fill: str, draw: str) -> str:
     if shape == "triangle":
         pts = f"({x:.3f},{y + 0.065:.3f}) -- ({x - 0.058:.3f},{y - 0.040:.3f}) -- ({x + 0.058:.3f},{y - 0.040:.3f}) -- cycle"
         return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
+    if shape == "invtriangle":
+        pts = f"({x:.3f},{y - 0.065:.3f}) -- ({x - 0.058:.3f},{y + 0.040:.3f}) -- ({x + 0.058:.3f},{y + 0.040:.3f}) -- cycle"
+        return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
     pts = f"({x:.3f},{y + 0.065:.3f}) -- ({x - 0.055:.3f},{y:.3f}) -- ({x:.3f},{y - 0.065:.3f}) -- ({x + 0.055:.3f},{y:.3f}) -- cycle"
     return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
 
@@ -156,9 +162,9 @@ def marker(shape: str, x: float, y: float, fill: str, draw: str) -> str:
 def price_panels(y_top: float, by: dict) -> tuple[list[str], float]:
     """Three panels (T, P, F): questions per episode against c_q; the oracle in each, the text-prior oracle in T."""
     out = []
-    # legend in two rows: the two references and Opus, then the other three models (fixed order)
+    # legend in two rows: the two references, Opus and Sonnet, then the other three models (fixed order)
     entries = [("Oracle", None), ("Text-prior oracle", None)] + [(m[0], m) for m in PRICE_MODELS]
-    rows = [entries[:3], entries[3:]]
+    rows = [entries[:4], entries[4:]]
     y = y_top
     for r, row in enumerate(rows):
         prev = None

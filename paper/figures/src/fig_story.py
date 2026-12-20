@@ -4,7 +4,7 @@ information removes).
     python fig_story.py            collect from the result files if they are present, then draw
     python fig_story.py --draw     draw from story-test-main.json only
 
-(a) Text-condition excess cost over the oracle by decision (Proposition 1), for the four API models; the questions and
+(a) Text-condition excess cost over the oracle by decision (Proposition 1), for the five API models; the questions and
     checks that could change the order but are worth less than their price (exploratory class (b), Appendix voi) are
     highlighted, with their share of the excess.
 (b) In the 621 main-test scenarios in which nothing is worth its price at the opening message, the share in which each
@@ -16,8 +16,9 @@ information removes).
 
 Sources (none of them is tracked except restraint-test-main.json; story-test-main.json keeps the numbers read and the
 SHA-256 of every file): the frozen T1 analysis (results-T1-primary-2026-12-13.json, five registered models) and its
-Flash counterpart (results-T1-flash-2026-12-13.json), both from the experiment session; the exploratory value classes
-(outputs/voiclass/voiclass-TPF-api.json); the restraint counts (restraint-test-main.json). Gemma 4 31B's split is on
+Flash and GPT-6.3 Astra counterparts (results-T1-flash-2026-12-13.json, results-T1-astra-2026-12-20.json), all from
+the experiment session; the exploratory value classes (outputs/voiclass/voiclass-TPF-api.json and
+voiclass-TPF-astra.json, the same classify_qc.py); the restraint counts (restraint-test-main.json). Gemma 4 31B's split is on
 ORCD only (eval-runs-v2-test-main-20261218-063551.json, SHA-256 f9f438a6...); its two numbers are copied from the
 experiment session's note results-gemma-1000-2026-12-18.md and marked as such. Nothing here runs a model or reads a
 scenario.
@@ -36,14 +37,16 @@ ROOT = FIG.parent.parent
 NOTES = Path(r"C:\Users\chinc\AppData\Roaming\Claude\side-session-notes\local_d67f5b3c-ec05-45d1-90d2-a9b57a8bc10f")
 PRIMARY = NOTES / "results-T1-primary-2026-12-13.json"
 FLASH = NOTES / "results-T1-flash-2026-12-13.json"
+ASTRA = NOTES / "results-T1-astra-2026-12-20.json"
 VOICLASS = ROOT / "outputs" / "voiclass" / "voiclass-TPF-api.json"
+VOICLASS_ASTRA = ROOT / "outputs" / "voiclass" / "voiclass-TPF-astra.json"
 RESTRAINT = SRC / "restraint-test-main.json"
 DATA = SRC / "story-test-main.json"
 
 API = [("Claude Opus 5.5", "opus-test"), ("Claude Sonnet 5.5", "sonnet-test"), ("GPT-6.2 Sol", "psol62q-test"),
-       ("DeepSeek V4.1 Flash", "dsf41-test")]
+       ("GPT-6.3 Astra", "astra-test"), ("DeepSeek V4.1 Flash", "dsf41-test")]
 SPLIT = [("Claude Opus 5.5", "opus-test"), ("Claude Sonnet 5.5", "sonnet-test"), ("GPT-6.2 Sol", "psol62q-test"),
-         ("Qwen3.6-27B", "pre27b-test"), ("Qwen3-4B", "pre4b-test")]
+         ("GPT-6.3 Astra", "astra-test"), ("Qwen3.6-27B", "pre27b-test"), ("Qwen3-4B", "pre4b-test")]
 GEMMA = {"label": "Gemma 4 31B", "gap": 0.0531, "use": 0.0052,
          "source": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"}
 
@@ -55,11 +58,15 @@ def sha(path: Path) -> str:
 def collect() -> dict:
     prim = json.loads(PRIMARY.read_text(encoding="utf-8"))
     flash = json.loads(FLASH.read_text(encoding="utf-8"))
+    astra = json.loads(ASTRA.read_text(encoding="utf-8"))
     voi = json.loads(VOICLASS.read_text(encoding="utf-8"))["tags"]
+    voi.update(json.loads(VOICLASS_ASTRA.read_text(encoding="utf-8"))["tags"])
     res = json.loads(RESTRAINT.read_text(encoding="utf-8"))["methods"]
     decomp = dict(prim["decomp_summary"]["overall"])
     decomp.update(flash["decomp_summary"]["overall"])
-    three = {t["t"]: t for t in prim["eval_summary"]["three_part"] + flash["eval_summary"]["three_part"]}
+    decomp.update(astra["decomp_summary"]["overall"])
+    three = {t["t"]: t for t in prim["eval_summary"]["three_part"] + flash["eval_summary"]["three_part"]
+             + astra["eval_summary"]["three_part"]}
 
     loss = []
     for label, tag in API:
@@ -85,7 +92,7 @@ def collect() -> dict:
         "note": "Numbers drawn in fig-story.pdf; written by fig_story.py. Panels (a) and (b) are exploratory.",
         "loss": loss, "pay": pay, "text_prior_oracle_pay": res["OracleTextPrior"]["restraint"]["pay_rate"],
         "removed": removed,
-        "sources": {p.name: sha(p) for p in (PRIMARY, FLASH, VOICLASS, RESTRAINT)},
+        "sources": {p.name: sha(p) for p in (PRIMARY, FLASH, ASTRA, VOICLASS, VOICLASS_ASTRA, RESTRAINT)},
     }
 
 
@@ -120,8 +127,12 @@ def draw(data: dict) -> None:
         for v, col in ((r["below_price"], acc), (r["other_qc"], g3), (r["wrong_basis"], g2), (r["early_fail"], g1)):
             a.barh(y, v, left=left, height=0.55, color=col, edgecolor="white", linewidth=0.6)
             left += v
-        a.text(r["below_price"] / 2, y, f"{r['below_price'] / r['sum']:.0%}", ha="center", va="center",
-               color="white", fontsize=6.5, fontweight="bold")
+        share = f"{r['below_price'] / r['sum']:.0%}"
+        if r["below_price"] >= 0.012:
+            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color="white", fontsize=6.5,
+                   fontweight="bold")
+        else:                                # too narrow for the label: put it after the bar
+            a.text(left + 0.0015, y, share, ha="left", va="center", color=acc, fontsize=6.5, fontweight="bold")
     a.set_yticks(ys, [r["label"] for r in rows])
     a.set_xlim(0, 0.085)
     a.set_xlabel("excess cost over the oracle, text")
@@ -139,7 +150,7 @@ def draw(data: dict) -> None:
     tpo = data["text_prior_oracle_pay"]
     ys = list(range(len(rows)))[::-1]
     b.axvline(tpo, color=muted, linestyle=(0, (2, 1.5)), linewidth=0.7)
-    b.text(tpo + 0.01, len(rows) - 0.35, f"exact planner with\nthe text's priors: {tpo:.0%}", fontsize=6,
+    b.text(tpo + 0.01, len(rows) + 0.1, f"exact planner with\nthe text's priors: {tpo:.0%}", fontsize=6,
            color=muted, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
     for y, r in zip(ys, rows):
         t, p, f = r["rates"]
@@ -148,7 +159,7 @@ def draw(data: dict) -> None:
         b.scatter([p], [y], s=14, facecolor="white", edgecolor=g1, zorder=3, linewidth=0.8)
         b.scatter([t], [y], s=22, color=acc, zorder=4, linewidth=0)
     b.set_yticks(ys, [r["label"] for r in rows])
-    b.set_xlim(-0.02, 0.53); b.set_ylim(-0.6, len(rows) - 0.4)
+    b.set_xlim(-0.02, 0.53); b.set_ylim(-0.6, len(rows) + 0.1)
     b.set_xticks([0, .25, .5], ["0", "25%", "50%"])
     b.set_xlabel(f"share of the {rows[0]['scenarios']} scenarios with nothing\nworth its price in which the model pays")
     b.xaxis.grid(True, color=grid, linewidth=0.5); b.set_axisbelow(True)
@@ -177,7 +188,7 @@ def draw(data: dict) -> None:
     c.spines["left"].set_visible(False)
     c.set_title("(c) What information removes")
 
-    fig.subplots_adjust(left=0.135, right=0.97, top=0.91, bottom=0.36)
+    fig.subplots_adjust(left=0.135, right=0.955, top=0.91, bottom=0.36)
     fig.savefig(FIG / "fig-story.pdf")
     if "--png" in sys.argv:
         fig.savefig(sys.argv[sys.argv.index("--png") + 1], dpi=300)
@@ -185,7 +196,7 @@ def draw(data: dict) -> None:
 
 
 if __name__ == "__main__":
-    if "--draw" not in sys.argv and all(p.exists() for p in (PRIMARY, FLASH, VOICLASS, RESTRAINT)):
+    if "--draw" not in sys.argv and all(p.exists() for p in (PRIMARY, FLASH, ASTRA, VOICLASS, VOICLASS_ASTRA, RESTRAINT)):
         DATA.write_text(json.dumps(collect(), indent=1) + "\n", encoding="utf-8")
     draw(json.loads(DATA.read_text(encoding="utf-8")))
     print("wrote", FIG / "fig-story.pdf")

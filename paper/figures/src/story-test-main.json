@@ -29,6 +29,15 @@
    "sum": 0.0297685
   },
   {
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
+   "below_price": 0.008840192502116742,
+   "other_qc": 0.0002914159545029521,
+   "wrong_basis": 0.005184387818857898,
+   "early_fail": 0.006274480769481412,
+   "sum": 0.020590477044959008
+  },
+  {
    "label": "DeepSeek V4.1 Flash",
    "tag": "dsf41-test",
    "below_price": 0.049729042189533994,
@@ -70,6 +79,16 @@
    "scenarios": 621
   },
   {
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
+   "rates": [
+    0.2286634460547504,
+    0.10305958132045089,
+    0.00322061191626409
+   ],
+   "scenarios": 621
+  },
+  {
    "label": "DeepSeek V4.1 Flash",
    "tag": "dsf41-test",
    "rates": [
@@ -82,6 +101,13 @@
  ],
  "text_prior_oracle_pay": 0.16586151368760063,
  "removed": [
+  {
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
+   "gap": 0.020754373701559737,
+   "use": 5.796029901433654e-05,
+   "removed": 0.9972073212206841
+  },
   {
    "label": "Claude Opus 5.5",
    "tag": "opus-test",
@@ -129,7 +155,9 @@
  "sources": {
   "results-T1-primary-2026-12-13.json": "a4298430a6faf7ec58307bfa76c9f099bf8ceeb396287dc65e31a69a8282096f",
   "results-T1-flash-2026-12-13.json": "6857f19312320b01bc12f39e12426004a8f7b7c1c218adbf03a91ebfc8f10f1e",
+  "results-T1-astra-2026-12-20.json": "26c3ed95639bdc59469f9a14fdbfdf288339bd0479d64b051cd7087278d6df31",
   "voiclass-TPF-api.json": "89ef8fc44bbd42201c1da1a113e9817410c2f3fa928ebd63a6c99578ce5e83e1",
-  "restraint-test-main.json": "17e1527b0993a7bce90200971ce7f51a5b2eb755d0850bf23bad971a2c884912"
+  "voiclass-TPF-astra.json": "ccedb8c1098b57deee64063abeeeef43484a5ecc0bfa341d9ea5cc1d6c757c5e",
+  "restraint-test-main.json": "77b2afe4adc1d357bfe7aed9dd33457be5bc9d7a088c19f51640d4bdd7642802"
  }
 }
