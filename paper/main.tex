@@ -104,8 +104,10 @@ each model on the text alone, then with the probabilities of the hidden facts, t
 under every truth splits its gap to this policy into what it lacks and how it uses what it has. Reading only the
 text, frontier models rarely pay for a fact that cannot change the order but often pay for one worth less than its
 price, and this is most of their loss; a test fixed in advance on a second retailer confirms it for two of them.
-Given the probabilities and the costs, most models close more than half of their gap. The same construction gives a
-second benchmark, re-planning air cargo after flight delays.
+Given the probabilities and the costs, most models close more than half of their gap. Built a second time, for
+re-planning air cargo after flight delays, the benchmark finds the reverse for most models: they lose more in using
+the costs than from lacking them, so where the loss lies depends on the decision.
+% 2026-12-20: air-cargo finding restored as one sentence with the owner's approval ("航空那句发现加回摘要和结论吧").
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -626,7 +628,9 @@ Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 1
 replenishment sign only for Opus ($0.044$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
 the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus $0.02$.
 Opus looks up 13 cells per episode, Sonnet two; Qwen3.6-27B looks up 16 but ends $12\%$ of its full-table episodes
-without a plan. Given the probabilities, Sonnet asks a third as often and costs more. With opposite signs for Opus
+without a plan. Given the probabilities, Sonnet asks a third as often and costs more. Behind the same lookup tool,
+Sonnet's replenishment contrast stays positive (Appendix~\ref{app:followup}), so the lookup explains at most part of
+its negative sign here. With opposite signs for Opus
 and Sonnet, no group statement about the frontier models is allowed; a conservative cluster bootstrap keeps 9 of the
 12 rejections, among them every use part and the three negative contrasts.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
@@ -661,6 +665,9 @@ Appendix~\ref{app:limits}.
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks or fails to infer and how it uses what it has. In replenishment every model but one gains more from the
 probabilities and the table than it loses in using them, for the frontier models mostly by what they do not work out.
+In air cargo most models lose more in using the table than from lacking it, so where the loss lies has to be measured
+decision by decision.
+% 2026-12-20: the air-cargo sentence above added with the owner's approval ("航空那句发现加回摘要和结论吧").
 For practice, the results suggest that a solver doing the arithmetic is not enough: the probabilities of the hidden
 facts, computed from records, and the consequences of each choice should also be handed to the model, in a form it
 uses.
