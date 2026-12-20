@@ -601,6 +601,12 @@ the negative contrast of Flash ($-0.30$): 31 of its 1,000 full-table episodes hi
 Qwen3.6-27B and $31\%$ for Qwen3-4B. Except for Qwen3-4B, Flash and Gemma, the probability part is the largest. For the
 frontier models it is $2.3$--$5.6$ times the text-prior oracle's, so most of it is not missing rates but what the
 model does not work out from the text.
+% 2026-12-20: added with the owner's approval ("加吧"); parts from Table split (Sol 0.0159/0.0136, Astra 0.0150/0.0057,
+% Sonnet 0.0366/0.0261/0.0087, Opus 0.0356/0.0175/0.0004). Descriptive, no test across models.
+The newer GPT-6.3 Astra has under half of GPT-6.2 Sol's consequence part ($0.006$ against $0.014$) but about the same
+probability part ($0.015$ against $0.016$); Opus, likewise, has smaller consequence and use parts than Sonnet and the
+same probability part. The stronger models gain in working out consequences, not in inferring from the text how
+likely each hidden fact is.
 In text, only Sol and Astra cost less than the no-question oracle and the track-record rule; parse-then-solve costs
 less than the other six. Given the probabilities, all four frontier models cost less than both. The 4B probe
 never asks or checks; it beats its warm start but is not shown to beat No-ask, while the same model trained to
