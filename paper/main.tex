@@ -106,12 +106,13 @@ text, frontier models rarely pay for a fact that cannot change the order but oft
 price; this is the largest part of their loss, and a test fixed in advance on a second retailer confirms the pattern
 for two of them. What they lack is the consequences more than the odds: given the costs alone, Claude Opus 5.5 plans
 as well as an exact planner with the same information, and the three strongest of the five models tested this way gain
-more from the costs than from the probabilities. Given both, seven of eight models close more than half of their gap; in a second benchmark, re-planning
-air cargo after flight delays, where the costs must be looked up through a tool, most models lose more in using the
-costs than from lacking them.
+more from the costs than from the probabilities. Given both, seven of eight models close more than half of their gap;
+in a second benchmark, air-cargo re-planning, the costs must be looked up, and most models lose more in using them than
+from lacking them.
 % 2026-12-22: rewritten around condition C (tab:condC), approved by the owner ("放进正式稿"); the second-retailer
 % test covers the buying pattern (U1-U3, UP), not the share of loss.
 % 2026-12-20: air-cargo finding restored as one sentence with the owner's approval ("航空那句发现加回摘要和结论吧").
+% 2026-12-22: last sentence shortened ("现在改").
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -642,6 +643,9 @@ way gain more from the table than from the probabilities (Table~\ref{tab:condC},
 costs $0.013$ less than with the probabilities alone $[0.007, 0.020]$, Sonnet $0.020$ less $[0.006, 0.038]$ and Gemma
 $0.015$ less $[0.002, 0.029]$. For Qwen3.6-27B it is the reverse, $0.043$ more $[0.017, 0.072]$, and Qwen3-4B's difference is
 too noisy to tell.
+Table~\ref{tab:split} adds the probabilities first, so its probability part can include what the table alone would also
+have supplied; averaged over both orders of adding, the table is worth more to the three models by these same amounts
+(Appendix~\ref{app:followup}).
 The stricter test is an exact planner with the same information, the text-prior oracle. Given the table alone, Opus
 matches it: the difference, $-0.002$ $[-0.005, 0.003]$, stays under the bound of $0.005$ fixed before the run, and
 where nothing is worth its price it pays in $13\%$ of scenarios, down from $39\%$ in text and no more than the planner's
@@ -650,21 +654,25 @@ wrong order would cost. Sonnet and Gemma come within $0.02$ of the planner but n
 from it even with the table.
 
 \paragraph{Where the loss arises.}
-In text, questions and checks the oracle would not make carry most of the gap for five models ($63$--$82\%$;
-Table~\ref{tab:decomp}); for Qwen3-4B, failures do ($56\%$); for Gemma 4 31B, wrong bases carry the largest part ($49\%$), and for
-GPT-6.3 Astra, questions and checks do ($44\%$), with $30\%$ in its one failed episode. The frontier models ask
-$1.7$--$2.9$ times as often as the oracle, yet only $1$--$3\%$ of their questions and checks are one-step valueless ($4$--$48\%$ for the other models;
-Table~\ref{tab:behav}). The five API models ask more often than the oracle at every price and, but for Astra at the
-lowest, than the text-prior oracle (Figure~\ref{fig:parts}(b), Appendix~\ref{app:rules}), $0.05$--$0.25$ times per
-episode at $c_q=0.40$, where the oracle never asks. In two
-exploratory splits (Figure~\ref{fig:story}(a, b); Appendix~\ref{app:voi}), $30$--$53\%$ of their paid questions
-and checks in text could change the order but are worth less than their price, carrying nearly all of their
-question-and-check loss; in the $621$ scenarios in which nothing is worth its price, they pay
-in $23$--$50\%$, the text-prior oracle in $17\%$, and with the probabilities and the table in $10$--$25\%$ and under
-$3\%$. A test planned in advance on Online Retail II confirms this buying pattern for Opus and Sonnet
-(Appendix~\ref{app:followup}). Counts miss this: they ask about $83$--$96\%$ of the facts worth their price at the opening message (the
-oracle, $92\%$), and the Minimax-regret rule, which buys any fact whose worst case could save more than its price,
-as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ yet is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
+In text, most models lose most by asking and checking too much. Questions and checks that the oracle would not make carry
+$63$--$82\%$ of the gap for five of the eight models (Table~\ref{tab:decomp}) and the largest part, $44\%$, for GPT-6.3
+Astra, whose one failed episode carries another $30\%$. The largest part is failures to order for Qwen3-4B and wrong bases
+for Gemma 4 31B.
+
+These purchases are rarely useless. Only $1$--$3\%$ of the frontier models' questions and checks are one-step valueless
+(Table~\ref{tab:behav}), and the five API models, these four and Flash, ask about $83$--$96\%$ of the facts worth their
+price at the opening message (the oracle, $92\%$).
+
+They are overpriced. In two exploratory splits (Figure~\ref{fig:story}(a, b); Appendix~\ref{app:voi}), $30$--$53\%$ of the
+API models' paid questions and checks could change the order but are worth less than their price, and these carry nearly
+all of their question-and-check loss. Where nothing is worth its price, the API models still pay in $23$--$50\%$ of
+scenarios, against $17\%$ for the text-prior oracle and under $3\%$ once they see the probabilities and the table. At the
+highest price, where the oracle never asks, they ask $0.05$--$0.25$ times per episode (Table~\ref{tab:byprice}). A test
+planned in advance on Online Retail II confirms this buying pattern for Opus and Sonnet (Appendix~\ref{app:followup}).
+
+Counting what a model asks misses this. The Minimax-regret rule, which buys any fact whose worst case could save more than
+its price, as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ of the facts worth
+their price, yet it is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
 models know which facts matter, not what they are worth.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
