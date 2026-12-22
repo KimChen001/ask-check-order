@@ -79,7 +79,7 @@
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Ask, Check, or Order?\\A Value-of-Information Benchmark for Language Agents}
+  \icmltitle{Ask, Check, or Order?\texorpdfstring{\\}{ }A Value-of-Information Benchmark for Language Agents}
   % 2026-12-13: authors as the owner gave them (both at MIT). In blind-review mode the style prints "Anonymous
   % Authors" and an anonymous institution instead; the names appear only with the [accepted] or [preprint] option.
   \begin{icmlauthorlist}
@@ -2401,7 +2401,9 @@ questions about a supply chain optimization model; our full table is what an ide
 \paragraph{Asking benchmarks.}
 Decision-oriented dialogue \citep{lin2024decision} pairs an assistant with users holding preferences it lacks. Models
 seldom notice or ask about ambiguous requests
-\citep{kuhn2022clam,zhang2024clamber,deoliveira2025infoquest,wang2025learnask}. MediQ \citep{li2024mediq} tests asking
+\citep{kuhn2022clam,zhang2024clamber,deoliveira2025infoquest,wang2025learnask}. Qulac \citep{aliannejadi2019asking}
+collects clarifying questions for open-domain search, and KnowNo \citep{ren2023robots} has a robot planner ask for
+help when a conformal prediction set holds more than one action. MediQ \citep{li2024mediq} tests asking
 in clinical interviews, Ask-before-Plan \citep{zhang2024askbeforeplan} in planning, $\tau$-bench \citep{yao2025taubench}
 and $\tau^2$-bench \citep{barres2026tau2} tool use with simulated users, QuestBench \citep{li2025questbench} whether a
 model asks for a reasoning task's missing variable, and AR-Bench and 20 Questions
@@ -2417,7 +2419,10 @@ which our oracle carries out in full.
 
 \paragraph{Value of information and question selection.}
 \citet{rao2018learning} ranked clarification questions by a learned expected value of perfect information
-\citep{howard1966}. DeLLMa \citep{liu2025dellma} applies utility theory, STEER \citep{raman2024steer} tests economic
+\citep{howard1966}. When only the decision matters, choosing tests that separate hypotheses calling for different
+decisions is near-optimal by adaptive submodularity \citep{golovin2010near,javdani2014near}, and the knowledge
+gradient values a measurement by the expected one-step gain in the final choice \citep{frazier2008knowledge}; our
+oracle solves the recursion exactly (Appendix~\ref{app:rules}), so it needs no such approximation. DeLLMa \citep{liu2025dellma} applies utility theory, STEER \citep{raman2024steer} tests economic
 rationality, and models in bandits rarely explore unless their history is summarized \citep{krishnamurthy2024explore}.
 GATE \citep{li2025gate} elicits preferences. \citet{kobalczyk2025active}, \citet{piriyakulkij2023active}, Uncertainty
 of Thoughts \citep{hu2024uncertainty} and BED-LLM \citep{choudhury2026bedllm} choose questions by expected information
@@ -2430,7 +2435,8 @@ episode's total cost, a verifiable reward for the whole interaction, not only fo
 and code \citep{lambert2025tulu}.
 
 \paragraph{Costly information acquisition.}
-Choosing which inputs to pay for before a decision is studied as active feature acquisition
+Choosing which inputs to pay for before a decision is studied as Pandora's problem, where opening a box at a
+price reveals its value and an index rule is optimal \citep{weitzman1979optimal}, as active feature acquisition
 \citep{aronsson2025afasurvey,janisch2019costly,li2025costsensitive}, in MDPs where observing the state is costly
 \citep{nam2021acno,krale2023actthenmeasure}, and as preference elicitation in a POMDP \citep{boutilier2002pomdp}. Our
 episodes have this shape, but the unknowns are facts held by a person or a record, recovered from text, and one may
