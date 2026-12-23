@@ -216,6 +216,60 @@
    "episodes": 348,
    "rb_cost_mean": 0.144393446314146
   },
+  "opus56-test | 0.05": {
+   "asks_per_ep": 0.878419452887538,
+   "checks_per_ep": 0.3829787234042553,
+   "episodes": 329,
+   "rb_cost_mean": 0.0650903012153709
+  },
+  "opus56-test | 0.15": {
+   "asks_per_ep": 0.47058823529411764,
+   "checks_per_ep": 0.24148606811145512,
+   "episodes": 323,
+   "rb_cost_mean": 0.12392612821643163
+  },
+  "opus56-test | 0.4": {
+   "asks_per_ep": 0.04885057471264368,
+   "checks_per_ep": 0.20114942528735633,
+   "episodes": 348,
+   "rb_cost_mean": 0.15625929541111366
+  },
+  "opus56-test-F | 0.05": {
+   "asks_per_ep": 0.48328267477203646,
+   "checks_per_ep": 0.3799392097264438,
+   "episodes": 329,
+   "rb_cost_mean": 0.05192764988653738
+  },
+  "opus56-test-F | 0.15": {
+   "asks_per_ep": 0.15479876160990713,
+   "checks_per_ep": 0.20743034055727555,
+   "episodes": 323,
+   "rb_cost_mean": 0.09402311352104134
+  },
+  "opus56-test-F | 0.4": {
+   "asks_per_ep": 0.0,
+   "checks_per_ep": 0.15517241379310345,
+   "episodes": 348,
+   "rb_cost_mean": 0.11536585504113508
+  },
+  "opus56-test-P | 0.05": {
+   "asks_per_ep": 0.6170212765957447,
+   "checks_per_ep": 0.4072948328267477,
+   "episodes": 329,
+   "rb_cost_mean": 0.0571326828068888
+  },
+  "opus56-test-P | 0.15": {
+   "asks_per_ep": 0.16408668730650156,
+   "checks_per_ep": 0.26006191950464397,
+   "episodes": 323,
+   "rb_cost_mean": 0.09875011243689658
+  },
+  "opus56-test-P | 0.4": {
+   "asks_per_ep": 0.0028735632183908046,
+   "checks_per_ep": 0.21551724137931033,
+   "episodes": 348,
+   "rb_cost_mean": 0.12996914515554164
+  },
   "psol62q-test | 0.05": {
    "asks_per_ep": 0.9057750759878419,
    "checks_per_ep": 0.48328267477203646,
@@ -330,6 +384,7 @@
   "eval-runs-v2-test-main-20261211-213612.json": "805cac2ac061325ae865985a8dcb7d1167f83ec43ebda6578aa839758950e2a4",
   "eval-runs-v2-test-main-20261213-094512.json": "155088e8a4b04d12d5c94335603f8b2ca870b5ad4ad01e4029dcdc7b0f4ee43d",
   "eval-runs-v2-test-main-20261220-090054.json": "8d0d345ab2df2c2094e4062d6997cc61fcde45e589baec8670629568d2cd172f",
+  "eval-runs-v2-test-main-20261223-012138.json": "407742e207217582d412e41e7e233fb9cb3443ba8946cb2200384ec57e3ee97d",
   "runs/psol62q-test{,-P,-F}/*.json (3000 files)": "6955d53d8da8eb808139b2d1bcac5a99693fe8ae7cee1dbd04da00f60951f115"
  },
  "split": "test-main"

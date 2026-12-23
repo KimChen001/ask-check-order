@@ -25,10 +25,11 @@ IA = SRC.parents[2]                      # .../interaction-agent
 OUT = SRC / "byprice-test-main.json"
 FROZEN = [IA / "outputs" / "eval-runs-v2-test-main-20261211-213612.json",
           IA / "outputs" / "eval-runs-v2-test-main-20261213-094512.json",
-          IA / "outputs" / "eval-runs-v2-test-main-20261220-090054.json"]   # GPT-6.3 Astra (frozen, 12/20)
+          IA / "outputs" / "eval-runs-v2-test-main-20261220-090054.json",   # GPT-6.3 Astra (frozen, 12/20)
+          IA / "outputs" / "eval-runs-v2-test-main-20261223-012138.json"]   # Claude Opus 5.6 (frozen, 12/23)
 KEEP = ["B5", "OracleTextPrior", "OracleNoAsk", "opus-test", "opus-test-P", "opus-test-F", "sonnet-test",
         "sonnet-test-P", "sonnet-test-F", "dsf41-test", "dsf41-test-P", "dsf41-test-F",
-        "astra-test", "astra-test-P", "astra-test-F"]
+        "astra-test", "astra-test-P", "astra-test-F", "opus56-test", "opus56-test-P", "opus56-test-F"]
 SOL = ["psol62q-test", "psol62q-test-P", "psol62q-test-F"]
 FIELDS = ["episodes", "asks_per_ep", "checks_per_ep", "rb_cost_mean"]
 

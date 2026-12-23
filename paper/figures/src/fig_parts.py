@@ -10,7 +10,7 @@
 Every number is read from the experiment session's T1 results file, which is not tracked; its SHA-256 is written
 into the generated .tex. Since 2026-12-13 that is the frozen primary analysis with all five registered models
 (eval_summary.three_part and decomp_summary.overall), and the same frozen analysis of DeepSeek V4.1 Flash and of
-GPT-6.3 Astra (2026-12-20), each in its own file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
+GPT-6.3 Astra (2026-12-20) and Claude Opus 5.6 (2026-12-23), each in its own file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
 Models without results get an empty dashed bar. A model with a part of negative sign has shares outside 0..1,
 which cannot be stacked: it gets a dashed bar that states its shares. Nothing here runs a model or reads a scenario.
 """
@@ -25,11 +25,12 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 NOTES = Path(r"C:\Users\chinc\AppData\Roaming\Claude\side-session-notes\local_d67f5b3c-ec05-45d1-90d2-a9b57a8bc10f")
 DEFAULT = [NOTES / "results-T1-primary-2026-12-13.json", NOTES / "results-T1-flash-2026-12-13.json",
-           NOTES / "results-T1-astra-2026-12-20.json"]
+           NOTES / "results-T1-astra-2026-12-20.json", NOTES / "results-T1-opus56-2026-12-23.json"]
 
 # Display order, top to bottom: the frontier models, the open models, then the model added after the plan.
 # (label, name in the descriptive file, text-condition run tag in the primary file)
-MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
+MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Opus 5.6", None, "opus56-test"),
+          ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
           ("GPT-6.2 Sol", None, "psol62q-test"), ("GPT-6.3 Astra", None, "astra-test"),
           ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
           ("Qwen3-4B", "Qwen3-4B", "pre4b-test"), ("DeepSeek V4.1 Flash", None, "dsf41-test")]
@@ -45,7 +46,7 @@ COLOURS = {"pUse": "4F86D0", "pCon": "3FAF8F", "pPro": "E6A020",
            "dAsk": "8E7CC3", "dEarly": "F0954F", "dBasis": "C9719F"}
 
 X0, W = 2.10, 4.85          # bar area: x from X0 to X0 + W (cm)
-BAR, PITCH = 0.25, 0.305    # bar height and row pitch (cm); six models fit in the five-model figure's height
+BAR, PITCH = 0.25, 0.305    # bar height and row pitch (cm); eight models since 12/23
 LABEL_MIN = 0.08            # print a share inside its segment only if it is at least this wide
 HATCH = ", pattern=north east lines, pattern color=muted"
 
@@ -134,7 +135,8 @@ PRICE_MODELS = [("Claude Opus 5.5", "opus-test", "sOpus", "257DE0", "circle"),
                 ("Claude Sonnet 5.5", "sonnet-test", "sSon", "F47230", "square"),
                 ("GPT-6.2 Sol", "psol62q-test", "sSol", "00B894", "triangle"),
                 ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "F2A600", "diamond"),
-                ("GPT-6.3 Astra", "astra-test", "sAst", "EE7FAC", "invtriangle")]   # slot 5 (validated 12/20)
+                ("GPT-6.3 Astra", "astra-test", "sAst", "EE7FAC", "invtriangle"),   # slot 5 (validated 12/20)
+                ("Claude Opus 5.6", "opus56-test", "sOpx", "008A17", "pentagon")]   # slot 6 (validated 12/23)
 CONDS = [("", "Text (T)"), ("-P", "+ probabilities (P)"), ("-F", "+ outcome table (F)")]
 PX0, PW, PGAP, PH = 0.55, 2.13, 0.22, 1.25   # first panel's left edge, panel width, gap, plot height (cm)
 XMAX, YMAX = 0.45, 1.10
@@ -155,6 +157,10 @@ def marker(shape: str, x: float, y: float, fill: str, draw: str) -> str:
     if shape == "invtriangle":
         pts = f"({x:.3f},{y - 0.065:.3f}) -- ({x - 0.058:.3f},{y + 0.040:.3f}) -- ({x + 0.058:.3f},{y + 0.040:.3f}) -- cycle"
         return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
+    if shape == "pentagon":
+        pts = (f"({x:.3f},{y + 0.060:.3f}) -- ({x - 0.057:.3f},{y + 0.019:.3f}) -- ({x - 0.035:.3f},{y - 0.049:.3f}) -- "
+               f"({x + 0.035:.3f},{y - 0.049:.3f}) -- ({x + 0.057:.3f},{y + 0.019:.3f}) -- cycle")
+        return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
     pts = f"({x:.3f},{y + 0.065:.3f}) -- ({x - 0.055:.3f},{y:.3f}) -- ({x:.3f},{y - 0.065:.3f}) -- ({x + 0.055:.3f},{y:.3f}) -- cycle"
     return f"\\filldraw[fill={fill}, {ring}] {pts};\\draw[{draw}, line width=0.3pt] {pts};"
 
@@ -162,7 +168,7 @@ def marker(shape: str, x: float, y: float, fill: str, draw: str) -> str:
 def price_panels(y_top: float, by: dict) -> tuple[list[str], float]:
     """Three panels (T, P, F): questions per episode against c_q; the oracle in each, the text-prior oracle in T."""
     out = []
-    # legend in two rows: the two references, Opus and Sonnet, then the other three models (fixed order)
+    # legend in two rows: the two references, Opus 5.5 and Sonnet, then the other four models (fixed order)
     entries = [("Oracle", None), ("Text-prior oracle", None)] + [(m[0], m) for m in PRICE_MODELS]
     rows = [entries[:4], entries[4:]]
     y = y_top
