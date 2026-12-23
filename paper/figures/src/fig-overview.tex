@@ -1,8 +1,9 @@
 % Method overview (full two-column width). Build: python build_figures.py overview (see ../FIGURES-README.md).
 % Drawn 17.0 cm (6.7 in) wide, the ICML text width; include with width=\textwidth.
 % v4 (12/07, panel request): the left two-thirds is the environment (buyer and records, the agent with its four
-% actions, the exact solver, the episode's cost); the right third is the three information conditions and one
-% schematic bar of the gap to the oracle split into probability, consequence and use parts. No training, no model
+% actions, the exact solver, the episode's cost); the right third is the information conditions and one
+% schematic bar of the gap to the oracle split into probability, consequence and use parts. v5 (12/23): condition C
+% added below the bar, apart from it, since Equation (1) uses T, P and F only; text moved clear of the lines. No training, no model
 % names. The buyer's sentence and track record are those of v2 validation scenario val-00038 (the scenario of
 % fig-episode and fig-table-heatmap since 12/13; before, val-00234, whose "can ship ... as soon as" named a ship
 % date the generator read as the arrival date); the order-assumption example is illustrative; the small table grid is a motif and
@@ -23,18 +24,18 @@
 \newcommand{\cond}[5]{%
   \draw[chip] (12.00,#1) rectangle (16.85,{#1+#2});
   #3
-  \node[anchor=north west, align=left, inner sep=0pt, text width=4.05cm] at (12.62,{#1+#2-0.11})
+  \node[anchor=north west, align=left, inner sep=0pt, text width=4.05cm] at (12.62,{#1+#2-0.072})
     {\textbf{#4}\\[1pt]{\sixhalf #5}};}
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,text=ink]
 
 % ================================================================== left two-thirds: the environment
-\draw[panel=env] (0.00,1.05) rectangle (3.25,5.80);
-\draw[panel=agt] (4.25,1.05) rectangle (8.10,5.80);
-\draw[panel=sol] (8.85,1.05) rectangle (11.40,5.80);
-\node[grptitle] at (0.14,5.67) {Buyer and records};
-\node[grptitle] at (4.39,5.67) {Language agent};
-\node[grptitle] at (8.99,5.67) {Exact SAA solver};
+\draw[panel=env] (0.00,1.35) rectangle (3.25,5.98);
+\draw[panel=agt] (4.25,1.35) rectangle (8.10,5.98);
+\draw[panel=sol] (8.85,1.35) rectangle (11.40,5.98);
+\node[grptitle] at (0.14,5.85) {Buyer and records};
+\node[grptitle] at (4.39,5.85) {Language agent};
+\node[grptitle] at (8.99,5.85) {Exact SAA solver};
 
 % ------------------------------------------------------------------ buyer, message, snapshot vs records, hidden facts
 \iconf[ink]{user}{0.46,4.93}{0.72}
@@ -47,58 +48,58 @@
 
 % snapshot (seen) and live records (hidden): 3 x 3 grids, the claimed field highlighted in both
 \foreach \gx/\gf in {0.40/envF, 2.10/white} {
-  \fill[\gf] (\gx,2.62) rectangle ++(0.66,0.66);
-  \fill[hilF] ({\gx+0.22},3.06) rectangle ++(0.22,0.22);
-  \draw[envD, line width=0.4pt, step=0.22, shift={(\gx,2.62)}] (0,0) grid (0.66,0.66);
-  \draw[hil, line width=0.8pt] ({\gx+0.22},3.06) rectangle ++(0.22,0.22);
+  \fill[\gf] (\gx,2.95) rectangle ++(0.66,0.66);
+  \fill[hilF] ({\gx+0.22},3.39) rectangle ++(0.22,0.22);
+  \draw[envD, line width=0.4pt, step=0.22, shift={(\gx,2.95)}] (0,0) grid (0.66,0.66);
+  \draw[hil, line width=0.8pt] ({\gx+0.22},3.39) rectangle ++(0.22,0.22);
 }
-\iconf[ink]{eye}{0.36,2.38}{0.24}
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (0.52,2.38) {snapshot};
-\iconf[ink]{lock}{1.96,2.38}{0.22}
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (2.11,2.38) {live records};
+\iconf[ink]{eye}{0.36,2.69}{0.24}
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (0.52,2.69) {snapshot};
+\iconf[ink]{lock}{1.88,2.69}{0.22}
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (2.03,2.69) {live records};
 % the claim is about that field
 \draw[hil, line width=0.6pt, dash pattern=on 1.2pt off 1.2pt, -{Stealth[length=3pt,width=2.6pt]}]
-  ([xshift=5pt]bubble.south west) .. controls +(0,-0.40) and +(0,0.40) .. (0.73,3.31);
+  ([xshift=5pt]bubble.south west) .. controls +(0,-0.40) and +(0,0.40) .. (0.73,3.64);
 
-\draw[box=env] (0.14,1.15) rectangle (3.11,2.10);
-\iconf[ink]{lock}{0.36,1.625}{0.24}
-\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (0.56,1.625)
+\draw[box=env] (0.14,1.45) rectangle (3.11,2.40);
+\iconf[ink]{lock}{0.36,1.925}{0.24}
+\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (0.56,1.925)
   {\textbf{Hidden facts:} the priority\\[0.6pt] item, the budget, whether\\[0.6pt] the claim is true};
 
 % ------------------------------------------------------------------ the agent and its four actions
-\draw[box=agt] (4.38,4.62) rectangle (7.96,5.42);
-\icon[ink]{robot}{4.74,5.02}{0.50}
-\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (5.08,5.02)
+\draw[box=agt] (4.38,4.70) rectangle (7.96,5.42);
+\icon[ink]{robot}{4.74,5.06}{0.50}
+\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (5.08,5.06)
   {one action per turn;\\[0.6pt] never sets order quantities};
-\act{4.10}{message}{ask the buyer}{price $c_q$}
-\act{3.64}{eye}{preview a plan}{free, at most 3}
-\act{3.18}{zoomcheck}{check a record}{price $c_c$}
-\act{2.72}{shoppingcart}{order}{ends the episode}
+\act{4.18}{message}{ask the buyer}{price $c_q$}
+\act{3.72}{eye}{preview a plan}{free, at most 3}
+\act{3.26}{zoomcheck}{check a record}{price $c_c$}
+\act{2.80}{shoppingcart}{order}{ends the episode}
 % preview and order take a set of order assumptions
-\draw[ink, line width=0.6pt] (7.68,3.83) -- (7.84,3.83) (7.68,2.91) -- (7.84,2.91);
-\draw[arr] (7.84,3.83) -- (7.84,2.62);
-\draw[box=agt] (4.38,1.15) rectangle (7.96,2.62);
-\node[anchor=north west, align=left, inner sep=0pt, text width=3.40cm, font=\sixhalf] at (4.50,2.53)
+\draw[ink, line width=0.6pt] (7.68,3.91) -- (7.84,3.91) (7.68,2.99) -- (7.84,2.99);
+\draw[arr] (7.84,3.91) -- (7.84,2.70);
+\draw[box=agt] (4.38,1.45) rectangle (7.96,2.70);
+\node[anchor=north west, align=left, inner sep=0pt, text width=3.40cm, font=\sixhalf] at (4.50,2.61)
   {{\scriptsize\textbf{Order assumptions}} (basis)\\[1pt]
-   the solver plans on them, e.g.\\[3pt]
+   the solver plans on them, e.g.\\[1pt]
    {\itshape yogurt is the priority $\cdot$ budget fixed\\ $\cdot$ the records are right}};
 
 % ------------------------------------------------------------------ buyer and records <-> agent
-\draw[arr] (3.12,4.95) -- (4.38,4.95);
-\node[lab, anchor=south] at (3.75,4.95) {message};
-\draw[arr] (4.38,4.38) -- (3.25,4.38);
-\node[lab, anchor=south] at (3.75,4.38) {question};
-\draw[arr] (3.25,4.20) -- (4.38,4.20);
-\node[lab, anchor=north] at (3.75,4.20) {answer};
-\draw[arr] (4.38,3.47) -- (2.43,3.47) -- (2.43,3.31);
-\node[lab, anchor=south] at (3.75,3.47) {check};
-\draw[arr] (2.79,3.27) -- (4.38,3.27);
-\node[lab, anchor=north] at (3.75,3.27) {true value};
+\draw[arr] (3.12,5.00) -- (4.38,5.00);
+\node[lab, anchor=south, yshift=0.6pt] at (3.75,5.00) {message};
+\draw[arr] (4.38,4.46) -- (3.25,4.46);
+\node[lab, anchor=south, yshift=1.0pt] at (3.75,4.46) {question};
+\draw[arr] (3.25,4.28) -- (4.38,4.28);
+\node[lab, anchor=north] at (3.75,4.28) {answer};
+\draw[arr] (4.38,3.54) -- (2.79,3.54);
+\node[lab, anchor=south, yshift=0.6pt] at (3.75,3.54) {check};
+\draw[arr] (2.79,3.36) -- (4.38,3.36);
+\node[lab, anchor=north] at (3.75,3.36) {true value};
 
 % ------------------------------------------------------------------ solver and its table of costs
 \draw[box=sol] (9.00,4.42) rectangle (11.26,5.42);
-\iconf[ink]{calculator}{9.33,4.92}{0.44}
-\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (9.62,4.92)
+\iconf[ink]{calculator}{9.27,4.92}{0.40}
+\node[anchor=west, align=left, inner sep=0pt, font=\sixhalf] at (9.53,4.92)
   {\textbf{SAA MILP}, 200\\[0.6pt] demand samples,\\[0.6pt] proven optimal};
 \draw[arr] (10.13,4.42) -- (10.13,3.72);
 \node[tag, anchor=west] at (10.20,4.07) {in advance};
@@ -114,55 +115,56 @@
 \draw[agtD, line width=0.9pt] (9.50,1.55) rectangle (10.75,1.80);       % row: the assumptions ordered on
 \draw[envD, line width=0.9pt] (10.00,1.55) rectangle (10.25,2.80);      % column: the truth
 \draw[hil, line width=0.9pt] (10.00,1.55) rectangle ++(0.25,0.25);
-\node[anchor=south, inner sep=0.8pt, font=\sixpt] at (10.125,2.80) {truth};
+\node[anchor=south, inner sep=0pt, font=\sixpt] at (10.125,2.88) {truth};
 \node[anchor=north, align=center, inner sep=0pt, font=\sixpt, text=muted] at (10.13,3.66)
   {cost of every order\\under every truth};
 % the agent's assumptions pick the row
 \draw[arr] (7.96,1.675) -- (9.50,1.675);
 
 % ------------------------------------------------------------------ the episode's cost
-\draw[box=sco] (0.00,0.00) rectangle (11.40,0.78);
-\iconf[ink]{target}{0.40,0.39}{0.44}
-\node[anchor=west, inner sep=0pt] at (0.76,0.56)
+\draw[box=sco] (0.00,0.18) rectangle (11.40,0.96);
+\iconf[ink]{target}{0.40,0.57}{0.44}
+\node[anchor=west, inner sep=0pt] at (0.76,0.74)
   {\footnotesize\textbf{Cost = regret + prices paid}\enspace
    $=r+\psi\,\mathbf{1}_{\text{cut}}+c_q\,n_{\text{ask}}+c_c\,n_{\text{check}}$};
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (0.76,0.21)
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (0.76,0.39)
   {$r$: what the order costs above the best order for the true facts; $\psi$: overspend charge, counted with the
    regret};
-\draw[darr] (1.62,1.15) -- (1.62,0.78);
-\node[lab, anchor=west] at (1.66,0.965) {true facts};
-\draw[arr] (10.125,1.55) -- (10.125,0.78);
-\node[lab, anchor=west] at (10.18,0.965) {regret};
+\draw[darr] (1.62,1.45) -- (1.62,0.96);
+\node[lab, anchor=west] at (1.66,1.15) {true facts};
+\draw[arr] (10.125,1.55) -- (10.125,0.96);
+\node[lab, anchor=west] at (10.18,1.15) {regret};
 
-% ================================================================== right third: three information conditions
-\draw[grp, fill=white] (11.85,0.00) rectangle (17.00,5.80);
-\node[grptitle] at (11.99,5.67) {Three information conditions};
-\cond{4.66}{0.76}{\iconf[ink]{message}{12.31,5.04}{0.34}}{(T) Text only}{the message, the snapshot and the prices}
-\cond{3.80}{0.76}{\icon[ink]{scale}{12.31,4.18}{0.36}}{(P) + probabilities}{of the hidden facts, given the message}
-\cond{2.75}{0.95}{\iconf[ink]{table}{12.31,3.22}{0.34}}{(F) + outcome table}{what each order would cost under each
-  truth; the truth stays hidden}
-\draw[arr] (14.30,2.75) -- (14.30,1.67);
-\node[lab, anchor=west, align=left] at (14.38,2.24) {each model's cost gap\\to the oracle};
+% ================================================================== right third: the information conditions
+\draw[grp, fill=white] (11.85,0.18) rectangle (17.00,5.98);
+\node[grptitle] at (11.99,5.85) {Four information conditions};
+\cond{4.76}{0.66}{\iconf[ink]{message}{12.31,5.09}{0.34}}{(T) Text only}{the message, the snapshot and the prices}
+\cond{4.03}{0.66}{\icon[ink]{scale}{12.31,4.36}{0.36}}{(P) + probabilities}{of the hidden facts, given the message}
+\cond{3.30}{0.66}{\iconf[ink]{table}{12.31,3.63}{0.34}}{(F) + outcome table}{what each order costs under each truth}
+\draw[arr] (14.55,3.30) -- (14.55,2.40);
+\node[lab, anchor=west, align=left] at (14.63,2.97) {each model's cost gap\\to the oracle};
 
 % one schematic bar on a cost axis: the oracle's mean cost m_O at the left, the text condition's m_T at the right;
 % the ticks are the mean costs of Equation (1) in the paper
-\fill[agtF] (12.45,1.25) rectangle (13.65,1.63);
-\fill[solF] (13.65,1.25) rectangle (15.15,1.63);
-\fill[envF] (15.15,1.25) rectangle (16.65,1.63);
-\draw[ink, line width=0.5pt] (12.45,1.25) rectangle (16.65,1.63);
-\foreach \x in {13.65,15.15} \draw[ink, line width=0.5pt] (\x,1.25) -- (\x,1.63);
-\node[font=\sixhalf, inner sep=0pt] at (13.05,1.44) {use};
-\node[font=\sixhalf, inner sep=0pt] at (14.40,1.44) {consequence};
-\node[font=\sixhalf, inner sep=0pt] at (15.90,1.44) {probability};
+\fill[agtF] (12.45,2.00) rectangle (13.65,2.36);
+\fill[solF] (13.65,2.00) rectangle (15.15,2.36);
+\fill[envF] (15.15,2.00) rectangle (16.65,2.36);
+\draw[ink, line width=0.5pt] (12.45,2.00) rectangle (16.65,2.36);
+\foreach \x in {13.65,15.15} \draw[ink, line width=0.5pt] (\x,2.00) -- (\x,2.36);
+\foreach \x/\w in {13.05/use,14.40/consequence,15.90/probability}
+  \node[font=\sixhalf, inner sep=0pt, anchor=base] at (\x,2.11) {\w};
 \foreach \x/\t in {12.45/{$m_O$},13.65/{$m_F$},15.15/{$m_P$},16.65/{$m_T$}} {
-  \draw[ink, line width=0.5pt] (\x,1.63) -- (\x,1.71);
-  \node[anchor=south, inner sep=0pt, font=\sixpt] at (\x,1.74) {\t};
+  \draw[ink, line width=0.5pt] (\x,2.36) -- (\x,2.43);
+  \node[anchor=south, inner sep=0pt, font=\sixpt] at (\x,2.46) {\t};
 }
-\draw[decorate, decoration={brace, mirror, amplitude=3pt}, line width=0.5pt] (12.47,1.18) -- (13.63,1.18);
-\draw[decorate, decoration={brace, mirror, amplitude=3pt}, line width=0.5pt] (13.67,1.18) -- (16.63,1.18);
-\node[anchor=north, inner sep=0pt] at (13.05,0.98) {use};
-\node[anchor=north, inner sep=0pt] at (15.15,0.98) {missing information};
-\node[tag, anchor=south east] at (16.85,0.12) {schematic: no results};
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}, line width=0.5pt] (13.67,1.95) -- (16.63,1.95);
+\node[anchor=north, inner sep=0pt] at (15.15,1.77) {missing information};
+\node[tag, anchor=north west] at (12.45,1.88) {schematic};
+
+% condition C, apart from the bar: it is not one of the three costs that the bar splits
+\draw[rule, line width=0.4pt] (12.00,1.40) -- (16.85,1.40);
+\cond{0.28}{1.00}{\iconf[ink]{table}{12.31,0.78}{0.34}}{(C) Table alone}{the outcome table, no probabilities;\\[0.6pt]
+  C vs.\ P: the input a model lacks more}
 
 \end{tikzpicture}
 \end{document}
