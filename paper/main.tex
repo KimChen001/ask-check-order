@@ -104,15 +104,17 @@ models on the text alone, then add the probabilities of the hidden facts, the co
 or both; this splits their gap to the policy into what they lack and how they use what they have. Reading only the
 text, frontier models rarely pay for a fact that cannot change the order but often pay for one worth less than its
 price; this is the largest part of their loss, and a test fixed in advance on a second retailer confirms the pattern
-for two of them. What they lack is the consequences more than the odds: given the costs alone, Claude Opus 5.5 and 5.6
-plan at least as well as an exact planner with the same information, and the four strongest of the six models tested this
-way gain more from the costs than from the probabilities. Given both, eight of nine models close more than half of their gap;
+for two of them. What they lack differs by model. The Claude models gain more from the costs, and given the costs alone Opus
+5.5 and 5.6 plan at least as well as an exact planner with the same information; GPT-6.3 Astra, which loses least in text,
+gains more from the probabilities. Given both, eight of nine models close more than half of their gap;
 in a second benchmark, air-cargo re-planning, the costs must be looked up, and most models lose more in using them than
 from lacking them.
 % 2026-12-22: rewritten around condition C (tab:condC), approved by the owner ("放进正式稿"); the second-retailer
 % test covers the buying pattern (U1-U3, UP), not the share of loss.
 % 2026-12-20: air-cargo finding restored as one sentence with the owner's approval ("航空那句发现加回摘要和结论吧").
 % 2026-12-22: last sentence shortened ("现在改").
+% 2026-12-24: "What they lack differs by model" (abstract, contributions, overview, results, conclusion) after Astra's
+% condition C, approved by the owner ("改成新版"). Previous wording: git 3ec73d7.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -257,7 +259,7 @@ oracle $0.088$ (Table~\ref{tab:main}).
   consequence and use parts, with a pre-registered test of information against use (\S\ref{sec:setup}).
 \item An evaluation of nine prompted models against rule baselines and parse-then-solve, with each model's excess
   cost split exactly by decision: given the text alone, frontier models know which facts matter, not what they
-  are worth; what they lack is the consequences more than the odds (\S\ref{sec:results}).
+  are worth; whether they lack the consequences or the odds more differs by model (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -446,7 +448,7 @@ reads the opening message and each reply into the structured fields, and the ora
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, five frontier
 models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol, Astra and Flash on the air-cargo test;
-the Claude models, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios.
+the Claude models, Astra, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios.
 \emph{Opus} without a version is Opus 5.5.
 % 2026-12-23: Claude Opus 5.6 (Claude Code 2.1.339, effort medium) from results-T1-opus56-2026-12-23.md (d67f5b3c notes,
 % sha 9287ef12; .json 1929dc35): frozen ia_eval --three (Opus 5.6 alone, Holm over its own 4), ia_decomp, analyze_C;
@@ -537,7 +539,7 @@ Gemma 4 31B & .141/.125/.093 & $-$3/28/90 & .23/.35/.18 & .38/.37/.26\\
 \caption{One input at a time, first 300 main-test scenarios. Cost by condition: text (T), probabilities alone (P), table
 alone (C), both (F). Closed: \% of the text gap that the probabilities alone\,/\,the table alone remove. $D$: cost with
 the table alone minus that of the text-prior oracle ($0.096$), an exact planner with the same information; brackets: 95\%
-two-way cluster bootstrap. The oracle costs $0.089$.}
+two-way cluster bootstrap. The oracle costs $0.089$. Without its one failed text episode, Astra has T .103, closed 76\,/\,17.}
 \label{tab:condC}
 \setlength{\tabcolsep}{2.5pt}\scriptsize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcccccc}
@@ -547,6 +549,7 @@ Model & T & P & C & F & Closed & $D$\\
 Claude Opus 5.5 & .137 & .107 & .094 & .089 & 62\,/\,88 & $-.002$ $[-.005, .003]$\\
 Claude Opus 5.6 & .117 & .098 & .092 & .089 & 68\,/\,87 & $-.004$ $[-.007, -.001]$\\
 Claude Sonnet 5.5 & .158 & .130 & .110 & .096 & 40\,/\,70 & .013 $[.007, .021]$\\
+GPT-6.3 Astra & .123 & .092 & .100 & .089 & 90\,/\,66 & .004 $[.001, .009]$\\
 Gemma 4 31B & .142 & .129 & .114 & .093 & 23\,/\,52 & .018 $[.008, .030]$\\
 Qwen3.6-27B & .478 & .207 & .249 & .132 & 70\,/\,59 & .153 $[.122, .190]$\\
 Qwen3-4B & 1.418 & 1.164 & .849 & .495 & 19\,/\,43 & .753 $[.502, 1.108]$\\
@@ -623,8 +626,8 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 Figure~\ref{fig:story} gives the picture. Reading only the text, the API models lose most where a question or check
 could change the order but is worth less than its price (a), and they pay even where nothing is worth its price, more
 often than an exact planner with the text's priors (b). Given the probabilities and the table, every model but
-Flash removes more than half of its text gap (c). For the stronger models, the table
-matters more than the probabilities (Table~\ref{tab:condC}).
+Flash removes more than half of its text gap (c). Which input matters more differs by
+model (Table~\ref{tab:condC}).
 
 \paragraph{Main comparison.}
 Table~\ref{tab:main} gives the costs and Table~\ref{tab:split} the split. After Holm's correction, 19 of the 20
@@ -644,24 +647,27 @@ costs less than the other six. Given the probabilities, all five frontier models
 % Open models, same method on ORCD (experiment session 12/22, analyze_PminusC.py 67f7fcdc, output
 % PminusC-free-models-20261222.json; end of results-condition-C-free-models-2026-12-17.md), cluster intervals: Gemma
 % 0.0151 [0.0022, 0.0294]; Qwen3.6-27B -0.0426 [-0.0722, -0.0172]; Qwen3-4B 0.3155 [-0.1182, 0.7544]. P-C is not in the
-% 12/14 plan. "Strongest" = lowest cost in text on these scenarios (.137, .158, .142 against .478 and 1.418).
+% 12/14 plan. Astra: results-T1-astra-C-2026-12-24.md (97bab230, d67f5b3c notes), recomputed from the raw records by the
+% writing session 12/24: P-C -.0085, cluster [-.0134, -.0047]; pay rate at V_s=0 .098 (P), .210 (C), .215 (T). Its one
+% failed episode is test-main-00102 in text; P, C and F have none.
 \paragraph{Odds or consequences.}
-Which of the two inputs do the models lack? With one of them at a time, the four strongest of the six models run this
-way gain more from the table than from the probabilities (Table~\ref{tab:condC}, exploratory): with the table alone Opus 5.5
+Which input a model lacks more differs by model (Table~\ref{tab:condC}, exploratory). The Claude models and
+Gemma gain more from the table: with it alone Opus 5.5
 costs $0.013$ less than with the probabilities alone $[0.007, 0.020]$, Opus 5.6 $0.005$ less $[0.001, 0.011]$, Sonnet $0.020$
-less $[0.006, 0.038]$ and Gemma $0.015$ less $[0.002, 0.029]$. For Qwen3.6-27B it is the reverse, $0.043$ more $[0.017, 0.072]$, and Qwen3-4B's difference is
-too noisy to tell.
+less $[0.006, 0.038]$ and Gemma $0.015$ less $[0.002, 0.029]$. GPT-6.3 Astra, which loses least in text, gains more from
+the probabilities: the table alone costs it $0.009$ more $[0.005, 0.013]$, and where nothing is worth its price it
+pays in $21\%$ of scenarios, against $10\%$ with the probabilities. Qwen3.6-27B is also reversed;
+Qwen3-4B's difference is too noisy to tell.
 Table~\ref{tab:split} adds the probabilities first, so its probability part can include what the table alone would also
-have supplied; averaged over both orders of adding, the table is worth more to the four models by these same amounts
-(Appendix~\ref{app:followup}).
+have supplied (Appendix~\ref{app:followup}).
 The stricter test is an exact planner with the same information, the text-prior oracle. Given the table alone, Opus 5.5
 plans as well as it does: the difference, $-0.002$ $[-0.005, 0.003]$, stays under the bound of $0.005$ fixed before the run,
 and where nothing is worth its price it pays in $13\%$ of scenarios, down from $39\%$ in text and no more than the planner's
 $18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. Both thus judge the
 odds from the text at least as well as the planner does; they overpay because they cannot see what a wrong order would
 cost. The two cost rates that the text omits are not what is missing: stating them to Opus 5.5 saves $0.001$
-$[-0.012, 0.013]$, against $0.043$ for the table alone. Sonnet and Gemma come within $0.02$ of the planner but not to it, and the Qwen models stay far
-from it even with the table.
+$[-0.012, 0.013]$, against $0.043$ for the table alone. Astra, Sonnet and Gemma come within $0.02$ of the planner but not to it; the Qwen models stay far
+off.
 
 \paragraph{Where the loss arises.}
 In text, most models lose most by asking and checking too much. Questions and checks that the oracle would not make carry
@@ -714,8 +720,8 @@ field, unlike real records, and the probabilities of hints, claims and errors ar
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
 other two are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
-both parts price the inputs as delivered, not information alone. The table alone was run for three of the five frontier
-models, and the cost rates, which the text omits, were stated only to Opus 5.5.
+both parts price the inputs as delivered, not information alone. The table alone was not run for Sol or Flash, and the cost
+rates, which the text omits, were stated only to Opus 5.5.
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
 bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
 variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The prompted models ran through interfaces with different tool-call controls
@@ -733,9 +739,9 @@ Appendix~\ref{app:limits}.
 % model-plus-solver work (cited in Appendix app:related).
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks and how it uses what it has. In replenishment, frontier models reading only the text know which facts matter
-but pay for ones that are not worth their price. What they lack is the consequences more than the odds: shown what every
-order would cost under every truth, Claude Opus 5.5 and 5.6 plan at least as well as an exact planner with the same
-information, and with the probabilities too, four of the five frontier models all but reach the oracle.
+but pay for ones that are not worth their price. What they lack differs by model: the Claude models the consequences more, GPT-6.3 Astra the odds. Shown what every
+order would cost under every truth, Opus 5.5 and 5.6 plan at least as well as an exact planner with the same
+information; with the probabilities too, four of the five frontier models all but reach the oracle.
 In air cargo, where the costs must be looked up, most models lose more in using them than from lacking them.
 % 2026-12-20: the air-cargo sentence added with the owner's approval ("航空那句发现加回摘要和结论吧"); 2026-12-22: it now
 % names the lookup, since the two benchmarks also differ in how the table is delivered.
@@ -966,7 +972,8 @@ environment tools of the scenario were served over the Model Context Protocol. A
 ended the episode as a failure; none occurred. Its prompts are byte-identical to those of the Opus runs, and no reply
 held more than one tool call. Its main-test runs took place on December 19--20, 2026; an episode cut by the
 account's usage limit before its order was not written and was run again, and one cut after its order is scored as
-written.
+written. Its table-alone runs followed on December 24, on a second subscription, with the same program file, model name
+and settings.
 % 2026-12-20: Astra interface from ia_run_codex.py's header and results-T1-astra-2026-12-20.md section 5 (all 3,000
 % records: 0 non-env items, prompts equal to opus-test/-P/-F, binary 99abe8e6, catalog 37f24e1d, effort medium; run
 % record files dated 12/19 00:06 to 12/20 08:59; F test-main-00871 hit the limit after place_order).
@@ -1488,7 +1495,7 @@ and $0.085$).
 % experiment session's 12/18 message; Opus and Sonnet checked against the local JSON. Pay rates price-standardized;
 % R2 boundary 0.313 = midpoint of TPO 0.179 and B4 0.446 (prerun-test-main-0-299.json, a5e7f50e).
 \paragraph{The table without the probabilities.}
-Six models also ran with the outcome table but without the probabilities (condition C; Tables~\ref{tab:condC}
+Seven models also ran with the outcome table but without the probabilities (condition C; Tables~\ref{tab:condC}
 and~\ref{tab:cellC}).
 With C's information the exact planner is the text-prior oracle, so the planned reading compares each model's cost
 with it, $D=m_C-m_{\mathrm{TPO}}$, against a bound of $0.005$, and its pay rate at $V_s=0$, $r_C$, with $0.313$,
@@ -1496,7 +1503,8 @@ halfway between the text-prior oracle ($0.179$) and the Minimax-regret rule ($0.
 literally becomes when the table is given without the odds. Only the two Opus versions plan as well as the exact
 planner or better, $D=-0.002$ $[-0.005, 0.003]$ for 5.5 and $-0.004$ $[-0.007, -0.001]$ for 5.6: what they do not work out
 from the text is chiefly the consequences. The planner puts uniform priors on what the text leaves open, so a model that
-reads the odds better can cost less. Sonnet and Gemma
+reads the odds better can cost less. Astra's interval, $0.004$ $[0.001, 0.009]$, contains the bound, so its reading is
+open; it pays at $V_s=0$ less often than the boundary allows. Sonnet and Gemma
 lose more than the exact planner even given the table, and they pay at $V_s=0$ less often than the boundary allows,
 so they do not apply the literal rule: what they do not work out from the text includes the odds, and the
 probabilities still lower their cost once the table is there. The two Qwen models also lose more than the exact
@@ -1504,14 +1512,16 @@ planner, but they pay at $V_s=0$ in $62\%$ and $91\%$ of these scenarios, above 
 tell the literal rule from ignoring the table, so condition C says nothing about how they value information.
 
 The order in which the inputs are added matters for the split of Equation~\eqref{eq:split}. From text to the table alone to the full table, the table removes
-more than the probabilities then do, for all six models; for Opus 5.5, $0.043$ against $0.005$, while from text to
+more than the probabilities then do, for every model but Astra: without its one failed text episode the table alone saves
+Astra $0.003$ $[-0.002, 0.009]$ and the probabilities then $0.012$ $[0.008, 0.017]$. On these $299$ scenarios its text cost is already
+only $0.007$ $[0.002, 0.013]$ above that of the exact planner with the table, so little is left for the table to add. For Opus 5.5 the two are $0.043$ against $0.005$, while from text to
 probabilities to the full table its probability part, $0.030$, exceeds its consequence part, $0.018$. Its
 interaction, $T-P-C+F=0.025$ $[0.014, 0.039]$, is positive, as is that of Opus 5.6, $0.016$ $[0.008, 0.027]$: the probabilities help less once the table is there, so
 the probability part, taken in the order of the main runs, includes some of what the table alone would supply. The
-other four interaction intervals include zero. Averaged over the two orders, the table accounts for $0.030$ and the
+other five interaction intervals include zero. Averaged over the two orders, the table accounts for $0.030$ and the
 probabilities for $0.018$ of the $0.048$ between Opus 5.5's text and full-table costs. For any model the difference between
 these two averages is $m_P-m_C$, the comparison of Table~\ref{tab:condC}: $0.013$ $[0.007, 0.020]$ for Opus 5.5, $0.005$ $[0.001, 0.011]$ for Opus 5.6, $0.020$
-$[0.006, 0.038]$ for Sonnet, $0.015$ $[0.002, 0.029]$ for Gemma, $-0.043$ $[-0.072, -0.017]$ for Qwen3.6-27B and $0.32$
+$[0.006, 0.038]$ for Sonnet, $-0.009$ $[-0.013, -0.005]$ for Astra, $0.015$ $[0.002, 0.029]$ for Gemma, $-0.043$ $[-0.072, -0.017]$ for Qwen3.6-27B and $0.32$
 $[-0.12, 0.75]$ for Qwen3-4B. The averages and this comparison are exploratory.
 
 \begin{table}[h]
@@ -1530,6 +1540,7 @@ Model & $m_C$ & $D$ & $r_C$ & $T-C$ & $C-F$ & $I$\\
 Claude Opus 5.5 & .094 & $-.002$ $[-.005, .003]$ & .128 $[.078, .184]$ & .043 & .005 & .025 $[.014, .039]$\\
 Claude Opus 5.6 & .092 & $-.004$ $[-.007, -.001]$ & .108 $[.059, .162]$ & .025 & .004 & .016 $[.008, .027]$\\
 Claude Sonnet 5.5 & .110 & .013 $[.007, .021]$ & .200 $[.139, .264]$ & .048 & .013 & .015 $[-.005, .033]$\\
+GPT-6.3 Astra & .100 & .004 $[.001, .009]$ & .210 $[.145, .279]$ & .023 & .012 & .019 $[-.006, .087]$\\
 Gemma 4 31B & .114 & .018 $[.008, .030]$ & .113 $[.063, .167]$ & .028 & .021 & $-.009$ $[-.029, .011]$\\
 Qwen3.6-27B & .249 & .153 $[.122, .190]$ & .616 $[.538, .692]$ & .229 & .118 & .154 $[-.010, .505]$\\
 Qwen3-4B & .849 & .753 $[.502, 1.108]$ & .908 $[.855, .950]$ & .569 & .354 & $-.100$ $[-.815, .575]$\\
