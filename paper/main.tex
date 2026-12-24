@@ -600,7 +600,7 @@ untested (Appendix~\ref{app:cargo}). Flash, Gemma, Astra and Opus 5.6 have their
 Five reading rules, fixed before testing, are listed in Appendix~\ref{app:release}.
 \emph{Secondary} tests are in the appendix: a 4B model trained by reinforcement learning on the total cost alone, the
 \emph{probe} (Appendix~\ref{app:train}), and choosing a model by the value of information, which does not beat chance
-(Appendix~\ref{app:choice}). The runs with the table alone are outside these families, with a reading rule fixed
+(Appendix~\ref{app:choice}). The runs with the table alone or with the cost rates stated are outside these families, with a reading rule fixed
 before each run (Appendix~\ref{app:followup}). The primary quantities changed twice on validation runs, before any test set was
 generated, so the test checks a pattern seen on validation (Appendix~\ref{app:release}).
 
@@ -659,7 +659,8 @@ plans as well as it does: the difference, $-0.002$ $[-0.005, 0.003]$, stays unde
 and where nothing is worth its price it pays in $13\%$ of scenarios, down from $39\%$ in text and no more than the planner's
 $18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. Both thus judge the
 odds from the text at least as well as the planner does; they overpay because they cannot see what a wrong order would
-cost. Sonnet and Gemma come within $0.02$ of the planner but not to it, and the Qwen models stay far
+cost. The two cost rates that the text omits are not what is missing: stating them to Opus 5.5 saves $0.001$
+$[-0.012, 0.013]$, against $0.043$ for the table alone. Sonnet and Gemma come within $0.02$ of the planner but not to it, and the Qwen models stay far
 from it even with the table.
 
 \paragraph{Where the loss arises.}
@@ -692,7 +693,7 @@ models know which facts matter, not what they are worth.
 % random.
 \paragraph{Air cargo.}
 Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo},
-Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject. The contrast has its
+Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject, 9 of them also under a conservative cluster bootstrap. The contrast has its
 replenishment sign only for Opus ($0.044$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
 the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus $0.02$.
 Opus looks up 13 cells per episode, Sonnet two; Qwen3.6-27B looks up 16 but ends $12\%$ of its full-table episodes
@@ -700,8 +701,7 @@ without a plan. To separate the decision from how
 the table is delivered, we also ran replenishment with its table behind the same lookup tool
 (Appendix~\ref{app:followup}). Sonnet's contrast falls from $0.054$ to $0.024$ $[-0.007, 0.054]$ and Opus's stays
 positive: the lookup explains part of the difference but does not alone reverse the sign. With opposite signs for Opus
-and Sonnet, we make no group statement about frontier models; a conservative cluster bootstrap keeps 9 of the
-12 rejections, among them every use part and the three negative contrasts.
+and Sonnet, we make no group statement about frontier models.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -715,7 +715,7 @@ oracle computable. The text condition rates prompted models against probabilitie
 other two are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
 both parts price the inputs as delivered, not information alone. The table alone was run for three of the five frontier
-models, and the text omits two cost rates, so part of what the table adds could not have been worked out from it.
+models, and the cost rates, which the text omits, were stated only to Opus 5.5.
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
 bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
 variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The prompted models ran through interfaces with different tool-call controls
@@ -1451,8 +1451,8 @@ DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
 \section{Follow-up Runs}
 \label{app:followup}
 
-Four further runs answer questions the main results raise; each was analysed as planned. The first uses the Online
-Retail II test; the other three use the first 300 main-test scenarios, 195 of them with $V_s=0$, paired with the
+Five further runs answer questions the main results raise; each was analysed as planned. The first uses the Online
+Retail II test; the other four use the first 300 main-test scenarios, 195 of them with $V_s=0$, paired with the
 main runs of the same models. Intervals are 95\% two-way cluster
 bootstrap intervals over store-item series and decision weeks unless marked. Pay rates at $V_s=0$ are standardized
 to the main test's mix of prices (113, 214 and 294 of its 621 such scenarios at $c_q=0.05$, $0.15$ and $0.40$), so
@@ -1536,6 +1536,24 @@ Qwen3-4B & .849 & .753 $[.502, 1.108]$ & .908 $[.855, .950]$ & .569 & .354 & $-.
 \bottomrule
 \end{tabular}
 \end{table}
+
+% 2026-12-23: condition R (text plus the two cost rates), Opus 5.5, test-main 0-299. Plan
+% cost-rates-in-text-plan-2026-12-22.md (sha 2f3dfe80, fixed before any run; owner 12/22 "5.6 跑完后把写明成本的小实验也跑了");
+% results-condition-R-2026-12-23.md (13631a4e, d67f5b3c notes); outputs/rates/R-analysis-20261223-215151.json (69122a26),
+% analyze_R.py 63adddb5. Reading (a) applies. 300/300 answered by claude-opus-5-5, no failure, prompts = T + one line.
+\paragraph{The cost rates stated.}
+The text gives neither the holding cost nor the base shortage cost, so the table might help only because it carries
+them. To test this, Opus 5.5 reran the text condition with one line added after the nominal budget (condition R). The
+line gives the holding cost, $25\%$ of the unit price per year, with its value over the scenario's horizon, and the cost
+of a unit short, 5 times the holding cost and 20 times for the key item; nothing else changes. The planned reading is
+that the rates are not what the text lacks if the interval of $m_R-m_C$ lies above zero and stating them recovers less
+than half of what the table alone removes. Both hold. Opus 5.5 costs $0.137$, as in text: the rates save $0.001$
+$[-0.012, 0.013]$, $2\%$ $[-31, 26]$ of the $0.043$ that the table alone removes, and the table alone still costs $0.042$
+$[0.031, 0.056]$ less. The exact planner, the text-prior oracle, costs $0.040$ $[0.029, 0.054]$ less. Behavior does
+not move either: at $V_s=0$ Opus 5.5 pays in $0.406$ of scenarios (text $0.391$, table alone $0.128$), and it takes $0.45$
+steps worth less than their price per episode (text $0.45$, table alone $0.15$). What it does not work out from the text
+is thus what each order would cost under each truth, even when it is told the rates. The run covers one model and one
+wording of the line.
 
 \paragraph{Wording.}
 In text, the API models pay for questions and checks in scenarios with $V_s=0$ more often than the text-prior
