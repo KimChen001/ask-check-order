@@ -445,14 +445,14 @@ scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, five frontier
-models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Opus 5.6, Sol, Astra and Flash on the air-cargo test;
+models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol, Astra and Flash on the air-cargo test;
 the Claude models, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios.
 \emph{Opus} without a version is Opus 5.5.
 % 2026-12-23: Claude Opus 5.6 (Claude Code 2.1.339, effort medium) from results-T1-opus56-2026-12-23.md (d67f5b3c notes,
 % sha 9287ef12; .json 1929dc35): frozen ia_eval --three (Opus 5.6 alone, Holm over its own 4), ia_decomp, analyze_C;
 % prompts byte-equal to Opus 5.5's, 0 failures, 0 replies from another model. Value classes: outputs/voiclass/
 % voiclass-TPF-opus56.json (classify_qc.py 79844f54, run 12/23); by-price and restraint rows from
-% eval-runs-v2-test-main-20261223-012138.json (407742e2). Air cargo for Opus 5.6 is still running.
+% eval-runs-v2-test-main-20261223-012138.json (407742e2). Air cargo for Opus 5.6: see Appendix app:cargo.
 % 2026-12-20: GPT-6.3 Astra (Codex CLI, effort medium) from results-T1-astra-2026-12-20.md (d67f5b3c notes, sha d742a3e3;
 % frozen ia_eval 775dbc03 and ia_decomp 1eb0dac7, Astra alone in its own --three call, Holm over its own 4). Owner plan
 % ("跑完以后，Astra 作为普通的一行加进表和图"). Value classes: outputs/voiclass/voiclass-TPF-astra.json (classify_qc.py
@@ -694,14 +694,14 @@ models know which facts matter, not what they are worth.
 \paragraph{Air cargo.}
 Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo},
 Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject, 9 of them also under a conservative cluster bootstrap. The contrast has its
-replenishment sign only for Opus ($0.044$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
-the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus $0.02$.
+replenishment sign for Opus 5.5 and 5.6 ($0.044$, $0.049$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
+the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus 5.5 and 5.6 $0.02$ and $0.002$.
 Opus looks up 13 cells per episode, Sonnet two; Qwen3.6-27B looks up 16 but ends $12\%$ of its full-table episodes
 without a plan. To separate the decision from how
 the table is delivered, we also ran replenishment with its table behind the same lookup tool
 (Appendix~\ref{app:followup}). Sonnet's contrast falls from $0.054$ to $0.024$ $[-0.007, 0.054]$ and Opus's stays
-positive: the lookup explains part of the difference but does not alone reverse the sign. With opposite signs for Opus
-and Sonnet, we make no group statement about frontier models.
+positive: the lookup explains part of the difference but alone does not reverse the sign. With opposite signs for Opus
+and Sonnet, we make no group statement (\S\ref{sec:setup}).
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -2006,6 +2006,9 @@ Main test & Claude Opus 5.5 & T & 17,204 & 12,504 & 1,129 (301) & 3.96 & 0.063\\
 Air cargo & Claude Opus 5.5 & T & 31,670 & 24,873 & 1,858 (653) & 5.16 & 0.097\\
  & & P & 29,838 & 22,664 & 1,998 (801) & 4.62 & 0.102\\
  & & F & 56,945 & 46,499 & 3,660 (670) & 6.33 & 0.166\\
+ & Claude Opus 5.6 & T & 27,305 & 20,862 & 1,758 (602) & 4.74 & 0.091\\
+ & & P & 27,655 & 20,793 & 1,909 (762) & 4.53 & 0.097\\
+ & & F & 50,027 & 39,478 & 3,765 (458) & 5.53 & 0.168\\
  & Claude Sonnet 5.5 & T & 25,985 & 19,676 & 1,203 (225) & 4.42 & 0.039\\
  & & P & 22,224 & 16,103 & 1,190 (199) & 3.65 & 0.038\\
  & & F & 25,689 & 18,144 & 1,246 (214) & 3.57 & 0.044\\
@@ -2408,13 +2411,24 @@ test routes & \texttt{5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d
 \paragraph{Results.}
 Table~\ref{tab:cargosplit} gives the three-part split and Table~\ref{tab:cargomain} the costs and behaviour. The
 frontier group rule allows no statement, since Opus's and Sonnet's contrasts reject with opposite signs. With the
-table, Opus looks up $13.4$ cells per episode, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Qwen3-4B $3.3$ and Sonnet $1.9$,
+table, Opus looks up $13.4$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Qwen3-4B $3.3$ and Sonnet $1.9$,
 and Sonnet's full-table cost, $0.340$, stays above its text cost, $0.304$. Given the probabilities, Sonnet asks $0.33$
 questions per episode against $1.11$ in text, and its cost rises to $0.350$. Qwen3.6-27B ends $12\%$ of its
 full-table episodes without a plan, 59 of the 60 on a lookup call with empty or malformed arguments. Qwen3-4B places
 no plan in $25\%$, $31\%$ and $18\%$ of its text, probabilities and full-table episodes, nearly all because it wrote a
 call, mostly a check, as text instead of making it, and the cap binds in $31$--$40\%$ of its episodes, against at most $15\%$ for any other model
-in any condition.
+in any condition. Opus 5.6 loses less than Opus 5.5 in every condition. The probabilities, added first, close most of its gap, and with
+the full table it costs $0.002$ more than the oracle, a difference the test does not separate from zero.
+% 2026-12-24: Opus 5.6 rows from results-cargo-opus56-rerun-2026-12-24.md (d67f5b3c notes, sha 4a7ea93f): T and P of tag
+% opus56-c5test, F of opus56-c5ifix (interface ifix.py 94fc11b5, all 500 episodes run again); frozen cg_eval 5a936b50, Opus 5.6
+% alone, Holm over its own 4. Means, CGM intervals, behaviour and spend recomputed from the records by the writing session
+% (same digits). Calls with the plan under "basis", all test records on the laptop: opus56-c5test/F 150 episodes, 145 failed;
+% 0 in opus-, sonnet-, pre4b- and pre27b-c5test. 353 = scenarios without a failure of Opus 5.5 or 5.6 in the first run.
+In the first full-table run of Opus 5.6, 145 of the 500 episodes ended without a plan because the model sent its plan as one
+argument named \texttt{basis}, the name our instructions use, where the tool took five separate fields. We made the tool accept
+both forms and ran the condition again for all 500 scenarios; the tables report this second run. In the $353$ scenarios without a
+failure, the two runs cost the same ($0.0004$ apart, $[-0.003, 0.003]$). No episode of the other Claude models or the two Qwen
+models sent a plan this way, and Gemma had one episode without a plan.
 
 \begin{table}[h]
 \centering\small
@@ -2424,7 +2438,9 @@ Holm's correction over the 16 registered tests, 12 reject; the four that do not 
 probability parts and Sonnet's consequence part. Under the scenario bootstrap the same 12 reject; under the two-way
 cluster bootstrap 9 do, all but Opus's contrast, Sonnet's probability part and Qwen3-4B's consequence part. Without
 the cap 11 reject, all but Sonnet's probability part, and Opus's contrast is $0.068$ $[0.021, 0.116]$. Gemma 4 31B
-has its own Holm family of four, all of which reject; without the cap only its use part and contrast do.}
+has its own Holm family of four, all of which reject; without the cap only its use part and contrast do. In Opus 5.6's own
+family all but the use part reject; under the cluster bootstrap the consequence part does not, and without the cap only
+the probability part does, since its one episode without a plan then adds $0.012$ to its full-table cost.}
 \label{tab:cargosplit}
 \setlength{\tabcolsep}{2pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
@@ -2435,6 +2451,7 @@ Qwen3-4B & 0.476 & $-$0.015 $[-0.053, 0.023]$ & 0.078 $[0.029, 0.127]$ & 0.413 $
 Qwen3.6-27B & 0.140 & 0.020 $[0.003, 0.037]$ & $-$0.073 $[-0.101, -0.045]$ & 0.193 $[0.167, 0.218]$ & $-$0.245 $[-0.299, -0.192]$\\
 Gemma 4 31B & 0.106 & 0.045 $[0.028, 0.063]$ & $-$0.059 $[-0.097, -0.021]$ & 0.120 $[0.087, 0.152]$ & $-$0.133 $[-0.199, -0.068]$\\
 Claude Opus 5.5 & 0.082 & 0.013 $[-0.012, 0.039]$ & 0.050 $[0.033, 0.066]$ & 0.019 $[0.012, 0.026]$ & 0.044 $[0.019, 0.069]$\\
+Claude Opus 5.6 & 0.053 & 0.041 $[0.027, 0.054]$ & 0.010 $[0.003, 0.018]$ & 0.002 $[-0.002, 0.006]$ & 0.049 $[0.033, 0.065]$\\
 Claude Sonnet 5.5 & 0.139 & $-$0.052 $[-0.077, -0.027]$ & 0.003 $[-0.019, 0.025]$ & 0.188 $[0.157, 0.220]$ & $-$0.237 $[-0.298, -0.176]$\\
 \bottomrule
 \end{tabular}
@@ -2460,6 +2477,7 @@ Qwen3-4B & 1.048/1.122/.859 & $-$335/$-$369/$-$247 & 2.18/2.21/1.97 & 1.07/.97/.
 Qwen3.6-27B & .268/.246/.447 & 28/39/$-$55 & 2.23/1.33/1.03 & .82/.86/.45 & .002/0/.12\\
 Gemma 4 31B & .247/.228/.271 & 38/47/27 & 1.76/1.23/.66 & .56/.57/.26 & 0/0/.002\\
 Claude Opus 5.5 & .224/.194/.135 & 49/63/90 & 1.26/.62/.80 & .37/.39/.41 & 0/0/.002\\
+Claude Opus 5.6 & .180/.127/.126 & 69/94/94 & 1.30/.91/.92 & .39/.47/.42 & 0/0/.002\\
 Claude Sonnet 5.5 & .304/.350/.340 & 12/$-$10/$-$5 & 1.11/.33/.26 & .33/.22/.17 & 0/0/.004\\
 \bottomrule
 \end{tabular}
