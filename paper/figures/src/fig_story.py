@@ -120,8 +120,8 @@ def draw(data: dict) -> None:
         "axes.titlelocation": "left", "axes.titlepad": 4,
     })
     ink, muted, grid = "#1F1F1F", "#5F5F5F", "#E6E6E6"
-    acc = "#D55E00"  # Figure 1's highlight colour ('hil' in figstyle.tex)
-    g1, g2, g3 = "#4D4D4D", "#9A9A9A", "#CFCFCF"
+    acc = "#F7A98A"  # as in fig_teaser.py
+    g1, g2, g3 = "#8A7FB5", "#8EC1E4", "#D9DEE4"
 
     fig = plt.figure(figsize=(6.75, 2.3))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 1.0, 1.0], wspace=0.85)
@@ -137,10 +137,9 @@ def draw(data: dict) -> None:
             left += v
         share = f"{r['below_price'] / r['sum']:.0%}"
         if r["below_price"] >= 0.012:
-            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color="white", fontsize=6.5,
-                   fontweight="bold")
+            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color=ink, fontsize=6.5)
         else:                                # too narrow for the label: put it after the bar
-            a.text(left + 0.0015, y, share, ha="left", va="center", color=acc, fontsize=6.5, fontweight="bold")
+            a.text(left + 0.0015, y, share, ha="left", va="center", color=ink, fontsize=6.5)
     a.set_yticks(ys, [r["label"] for r in rows])
     a.set_xlim(0, 0.085)
     a.set_xlabel("excess cost over the oracle, text")
@@ -158,7 +157,7 @@ def draw(data: dict) -> None:
     tpo = data["text_prior_oracle_pay"]
     ys = list(range(len(rows)))[::-1]
     b.axvline(tpo, color=muted, linestyle=(0, (2, 1.5)), linewidth=0.7)
-    b.text(tpo + 0.01, len(rows) + 0.35, f"exact planner with\nthe text's priors: {tpo:.0%}", fontsize=6,
+    b.text(tpo + 0.01, len(rows) + 0.35, f"exact planner,\nsame text: {tpo:.0%}", fontsize=6,
            color=muted, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
     for y, r in zip(ys, rows):
         t, p, f = r["rates"]

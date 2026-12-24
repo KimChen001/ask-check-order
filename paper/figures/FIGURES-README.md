@@ -22,6 +22,9 @@ dashed bar instead.
 | `fig-episode.pdf` | 3.23 x 3.46 in, one column | One v2 validation episode (val-00038 since 12/13): what the agent sees, what is hidden, what the oracle checks, skips and orders, and the No-ask rule against the oracle |
 | `fig-table-heatmap.pdf` | 3.08 x 3.03 in, one column | The 16 x 16 regret table of the same scenario. The true type, the No-ask row and the diagonal are marked |
 | `fig-parts.pdf` | 3.01 x 2.26 in, one column | Figure 3. (a) Each prompted model's text-condition gap to the oracle as shares of the use, consequence and probability parts, with the use share's 95% interval and the gap; (b) the same gap by decision (Proposition 1) |
+| `fig-teaser.pdf` | 3.25 x 3.20 in, one column | Figure 1 since 12/24. (a) test-main-00054: what each answer is worth against its price; (b) every paid question and check of the nine models by exact value, with total cost (`fig_teaser.py`, `teaser-test-main.json`) |
+| `fig-paying.pdf` | one column | Results: how often the API models pay when nothing is worth its price (`fig_paying.py`, `story-test-main.json`) |
+| `fig-story.pdf` | full width | Appendix C since 12/24 (`fig_story.py`, `story-test-main.json`) |
 
 `fig-parts` uses mid-tone fills instead of the pastels (blue use, green consequence, yellow probability, as in
 Figure 1; purple, orange, rose and hatching in panel b). The pastels failed the dataviz palette validator's

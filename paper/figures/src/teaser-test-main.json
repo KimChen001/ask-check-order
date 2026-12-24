@@ -1,0 +1,129 @@
+{
+ "quote": "“… The Fernhill Distribution delivery for PO-2430 is delayed to Aug 29. …”",
+ "scenario": "test-main-00054",
+ "facts": [
+  {
+   "label": "Is the delay real?",
+   "value": 0.4247,
+   "price": 0.1,
+   "bought": "9 of 9 pay"
+  },
+  {
+   "label": "Can the budget stretch?",
+   "value": 0.1427,
+   "price": 0.4,
+   "bought": "6 of 9 pay"
+  },
+  {
+   "label": "Is any item a priority?",
+   "value": 0.0361,
+   "price": 0.4,
+   "bought": "4 of 9 pay"
+  }
+ ],
+ "bought": [
+  {
+   "label": "Optimal policy",
+   "tag": "B5",
+   "worth": 456,
+   "overpriced": 0,
+   "useless": 0,
+   "group": 0,
+   "cost": 0.0875
+  },
+  {
+   "label": "Exact planner, same text",
+   "tag": "tpo",
+   "worth": 456,
+   "overpriced": 169,
+   "useless": 0,
+   "group": 0,
+   "cost": 0.0941
+  },
+  {
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
+   "worth": 452,
+   "overpriced": 199,
+   "useless": 3,
+   "group": 1,
+   "cost": 0.1083
+  },
+  {
+   "label": "GPT-6.2 Sol",
+   "tag": "psol62q-test",
+   "worth": 456,
+   "overpriced": 340,
+   "useless": 10,
+   "group": 1,
+   "cost": 0.1173
+  },
+  {
+   "label": "Claude Opus 5.6",
+   "tag": "opus56-test",
+   "worth": 428,
+   "overpriced": 296,
+   "useless": 8,
+   "group": 2,
+   "cost": 0.1158
+  },
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "worth": 419,
+   "overpriced": 433,
+   "useless": 5,
+   "group": 2,
+   "cost": 0.1411
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "worth": 389,
+   "overpriced": 457,
+   "useless": 18,
+   "group": 2,
+   "cost": 0.1589
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "tag": "dsf41-test",
+   "worth": 448,
+   "overpriced": 527,
+   "useless": 35,
+   "group": 3,
+   "cost": 0.1673
+  },
+  {
+   "label": "Gemma 4 31B",
+   "tag": "gem31b-test",
+   "worth": 356,
+   "overpriced": 238,
+   "useless": 11,
+   "group": 4,
+   "source": "gemma-valueclass-spend-2026-12-24.md, counts (classes c+d, b, a); voiclass-gem31b-test.json 83aab44e on ORCD",
+   "cost": 0.1406
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "tag": "pre27b-test",
+   "worth": 0.256,
+   "overpriced": 0.569,
+   "useless": 0.175,
+   "group": 4,
+   "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
+   "cost": 0.3649
+  },
+  {
+   "label": "Qwen3-4B",
+   "tag": "pre4b-test",
+   "worth": 0.156,
+   "overpriced": 0.376,
+   "useless": 0.468,
+   "group": 4,
+   "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
+   "cost": 1.41
+  }
+ ],
+ "cost_source": "mean Rao-Blackwellized total cost, text condition, main test (tab:main to 4 decimals). API models and planners recomputed 12/24 from the run records with frozen ia_eval; Qwen: results-T1-primary-2026-12-13.json; Gemma: results-gemma-1000-2026-12-18.md"
+}
