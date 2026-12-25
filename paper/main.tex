@@ -440,7 +440,7 @@ training scenarios, makes every decision; it shows what parsing and estimation c
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, five frontier
 models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol and Flash on the air-cargo test;
 the Claude models, Astra, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios,
-the two Opus versions on the air-cargo test too.
+and all of these but Astra on the air-cargo test too.
 \emph{Opus} without a version is Opus 5.5.
 % 2026-12-23: Claude Opus 5.6 (Claude Code 2.1.339, effort medium) from results-T1-opus56-2026-12-23.md (d67f5b3c notes,
 % sha 9287ef12; .json 1929dc35): frozen ia_eval --three (Opus 5.6 alone, Holm over its own 4), ia_decomp, analyze_C;
@@ -708,10 +708,13 @@ stays positive (Appendix~\ref{app:followup}): the lookup explains part of the di
 % Air cargo, table alone (condition C), 2026-12-24: plan cargo-table-alone-plan-2026-12-23.md (sha256 9e6f941f), runs
 % cargo/c5/runs/opus-c5table/C and opus56-c5table/C (500 each, complete 12/24 17:29), analysis
 % cargo/c5/ctable/outputs/analysis-20261224-173039.json; re-scored independently by the writing session, same numbers.
-The table alone and the probabilities alone cannot be told apart for Opus 5.5 ($0.000$ $[-0.024, 0.024]$; without 21
-failed episodes, $0.038$ for the table) or 5.6 ($-0.001$ $[-0.007, 0.005]$), so which input a model lacks more
-is a replenishment result. So is planning as well as the exact planner given the table alone: Opus 5.5 costs $0.065$
-$[0.044, 0.087]$ more, 5.6 $0.010$ $[0.003, 0.017]$.
+% Sonnet, Gemma and the two Qwen models added 2026-12-25 (addendum 2, sha256 043a71fb): results-cargo-C-sonnet, -gemma31b,
+% -qwen27b (2026-12-25) and -qwen4b (2026-12-24) in the d67f5b3c notes; all re-scored independently, same numbers.
+% Order of the runs left out of the text on the owner's word, 12/25; the rule for each model was fixed before its runs.
+Which input a model lacks more does not carry over from replenishment. Gemma here gains more from the probabilities alone, by
+$0.051$ $[0.027, 0.074]$, the reverse; Sonnet still does better with the table alone, by $0.057$ $[0.034, 0.080]$, but only
+because the probabilities raise its cost; for the other four we claim neither (Table~\ref{tab:cargoC}). Nor does planning
+as well as the exact planner given the table alone: Opus 5.6 costs $0.010$ $[0.003, 0.017]$ more, the others at least $0.065$.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -726,7 +729,7 @@ oracle computable. The text condition rates prompted models against probabilitie
 other two are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
 both parts price the inputs as delivered, not information alone. The table alone was not run for Sol or Flash,
-in air cargo only for Opus 5.5 and 5.6, and the cost
+nor in air cargo for Astra, and the cost
 rates, which the text omits, were stated only to Opus 5.5.
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
 bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
@@ -2602,8 +2605,8 @@ GPT-6.3 Astra & .128/.122/.131 & 94/96/92 & 1.27/.95/.92 & .46/.51/.48 & 0/0/.01
 % Added 2026-12-06: work moved here from Section 2 to shorten the main text; every citation was moved, none dropped;
 % grand2026shoot is newly cited.
 \paragraph{The table without the probabilities.}
-Opus 5.5 and 5.6 also ran the 500 test scenarios with the lookup tool but without the probabilities (condition C,
-Table~\ref{tab:cargoC}). The reading rule, fixed before the run, takes the interval of $m_P-m_C$, the cost with the
+Six models also ran the 500 test scenarios with the lookup tool but without the probabilities (condition C,
+Table~\ref{tab:cargoC}). The reading rule, fixed before the runs, takes the interval of $m_P-m_C$, the cost with the
 probabilities alone minus the cost with the table alone: above zero, the model gains more from the table; below zero, more
 from the probabilities; containing zero, the two cannot be told apart. If leaving out failed episodes changes the reading,
 neither reading is claimed. For Opus 5.6 the interval contains zero. Each input alone removes about $80\%$ of the
@@ -2612,8 +2615,24 @@ work of both. For Opus 5.5 the interval also contains zero, but 21 of its episod
 the booking in the situation as \texttt{adopt} or \texttt{reject}, the values of a basis, where the tool's schema allows
 \texttt{right} or \texttt{wrong}; in one the basis was malformed; and in two the model stopped without a call. Without
 these episodes it gains more from the table, $0.038$ $[0.022, 0.054]$, so for Opus 5.5 we claim neither reading.
-Against the exact planner with the same information, the text-prior oracle, Opus 5.5 loses more than the bound of $0.005$,
-with and without the failed episodes; for Opus 5.6 the interval contains the bound.
+
+For Sonnet the interval lies above zero, $0.057$ $[0.034, 0.080]$, with and without its 2 failed episodes. The table does not
+help it: with the table alone it costs about as much as from the text ($T-C$ $0.005$ $[-0.015, 0.025]$), and in $179$ of the $500$
+episodes it looks no cost up. The probabilities hurt it, alone ($T-P$ $-0.052$ $[-0.077, -0.027]$) and added to the table
+($C-F$ $-0.054$ $[-0.086, -0.022]$).
+For Gemma the interval lies below zero, $-0.051$ $[-0.074, -0.027]$, with and without its 8 failed episodes, each ended by a
+lookup that gave the space in the situation as \texttt{adopt} or \texttt{reject}. The probabilities alone save it $0.045$
+$[0.028, 0.062]$ and the table alone nothing that can be told from zero, where in replenishment the table alone saves it
+more. Without the cap of 1 its interval contains zero, $-0.021$ $[-0.108, 0.066]$.
+
+For the two Qwen models the reading changes without the failed episodes, so we claim neither. Qwen3.6-27B gains more from the
+probabilities over all episodes, $-0.057$ $[-0.078, -0.035]$, as in replenishment, but $38$ of them failed, $31$ on a lookup sent
+without the basis; without them the difference is $-0.006$ $[-0.026, 0.014]$. Qwen3-4B fails in every condition, least often with
+the table alone ($62$ episodes, against $124$ in text and $156$ with the probabilities), and its $0.092$ $[0.051, 0.133]$
+becomes $-0.019$ $[-0.056, 0.018]$.
+
+Against the exact planner with the same information, the text-prior oracle, every model but Opus 5.6 loses more than the
+bound of $0.005$, with and without the failed episodes; for Opus 5.6 the interval contains the bound.
 
 \begin{table}[h]
 \centering\small
@@ -2621,7 +2640,7 @@ with and without the failed episodes; for Opus 5.6 the interval contains the bou
 $m_C$: mean cost; $D=m_C-m_{\mathrm{TPO}}$, read against $0.005$; $P-C$: positive if the model gains more from the table
 alone than from the probabilities alone; $T-C$: what the table alone removes; $C-F$: what the probabilities then remove;
 $I=T-P-C+F$. Brackets: 95\% two-way cluster-robust intervals over routes and ISO weeks. The text-prior oracle costs
-$0.117$. Second row: without the scenarios in which a condition of the quantity has a failed episode; no episode of Opus
+$0.117$. Second rows: without the scenarios in which a condition of the quantity has a failed episode; no episode of Opus
 5.6 failed in C.}
 \label{tab:cargoC}
 \setlength{\tabcolsep}{2.5pt}\fontsize{7.5}{9}\selectfont
@@ -2632,6 +2651,14 @@ Model & $m_C$ & $D$ & $P-C$ & $T-C$ & $C-F$ & $I$\\
 Claude Opus 5.5 & .183 & .065 $[.044, .087]$ & .000 $[-.024, .024]$ & .014 $[-.014, .041]$ & .049 $[.027, .071]$ & $-.036$ $[-.070, -.002]$\\
 \quad without failed & .147 & .029 $[.019, .039]$ & .038 $[.022, .054]$ & .053 $[.032, .074]$ & .014 $[.003, .025]$ & .001 $[-.027, .029]$\\
 Claude Opus 5.6 & .128 & .010 $[.003, .017]$ & $-.001$ $[-.007, .005]$ & .040 $[.027, .052]$ & .011 $[.003, .019]$ & .029 $[.014, .045]$\\
+Claude Sonnet 5.5 & .248 & .131 $[.103, .159]$ & .057 $[.034, .080]$ & .005 $[-.015, .025]$ & $-.054$ $[-.086, -.022]$ & .002 $[-.029, .033]$\\
+\quad without failed & .245 & .128 $[.100, .156]$ & .059 $[.036, .082]$ & .008 $[-.011, .028]$ & $-.055$ $[-.088, -.023]$ & .004 $[-.026, .035]$\\
+Gemma 4 31B & .226 & .108 $[.092, .125]$ & $-.051$ $[-.074, -.027]$ & $-.005$ $[-.023, .012]$ & $-.008$ $[-.042, .025]$ & .053 $[.016, .090]$\\
+\quad without failed & .213 & .096 $[.079, .114]$ & $-.038$ $[-.061, -.015]$ & .007 $[-.011, .026]$ & $-.020$ $[-.053, .013]$ & .068 $[.029, .106]$\\
+Qwen3.6-27B & .291 & .174 $[.156, .191]$ & $-.057$ $[-.078, -.035]$ & $-.037$ $[-.058, -.016]$ & $-.016$ $[-.043, .011]$ & .036 $[.005, .066]$\\
+\quad without failed & .233 & .119 $[.099, .138]$ & $-.006$ $[-.026, .014]$ & .013 $[-.001, .028]$ & .016 $[-.001, .033]$ & .006 $[-.008, .020]$\\
+Qwen3-4B & .513 & .395 $[.364, .427]$ & .092 $[.051, .133]$ & .077 $[.045, .110]$ & $-.014$ $[-.061, .032]$ & $-.001$ $[-.060, .059]$\\
+\quad without failed & .444 & .326 $[.293, .359]$ & $-.019$ $[-.056, .018]$ & .002 $[-.036, .040]$ & .030 $[.000, .060]$ & .012 $[-.038, .061]$\\
 \bottomrule
 \end{tabular}
 \end{table}
