@@ -157,7 +157,7 @@ def draw(data: dict) -> None:
     tpo = data["text_prior_oracle_pay"]
     ys = list(range(len(rows)))[::-1]
     b.axvline(tpo, color=muted, linestyle=(0, (2, 1.5)), linewidth=0.7)
-    b.text(tpo + 0.01, len(rows) + 0.35, f"exact planner,\nsame text: {tpo:.0%}", fontsize=6,
+    b.text(tpo + 0.01, len(rows) + 0.35, f"exact planner,\ntext + costs: {tpo:.0%}", fontsize=6,
            color=muted, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
     for y, r in zip(ys, rows):
         t, p, f = r["rates"]

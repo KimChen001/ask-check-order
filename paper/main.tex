@@ -99,7 +99,7 @@ are worth. We show this with a benchmark that prices every question and check ex
 replenishment order but may leave out a preference or misstate a stock count or due date; the agent can ask, check a
 record or order; a solver computes the order from public retail sales; and the Bayes-optimal policy gives each step's
 value. From the text alone, almost everything frontier models pay for could change the order, but $30$--$53\%$ of it
-is worth less than its price, against $27\%$ for an exact planner reading the same text; this is the largest part of
+is worth less than its price, against $27\%$ for an exact planner given text and costs; this is the largest part of
 their loss, and a test fixed in advance on a second retailer confirms the pattern for two of them. In replenishment, adding the hidden
 facts' probabilities, the cost of every order under every truth, or both shows what they lack, which differs by model:
 the Claude models gain more from the costs, GPT-6.3 Astra from the probabilities. The gap can be closed: given both, eight of nine models close more than half of it, and given the

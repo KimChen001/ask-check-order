@@ -32,7 +32,7 @@
    "cost": 0.0875
   },
   {
-   "label": "Exact planner, same text",
+   "label": "Exact planner, text + costs",
    "tag": "tpo",
    "worth": 456,
    "overpriced": 169,

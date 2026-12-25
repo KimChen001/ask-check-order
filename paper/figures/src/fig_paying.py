@@ -15,7 +15,7 @@ ORDER = ["astra-test", "psol62q-test", "opus56-test", "opus-test", "sonnet-test"
 rows = sorted(D["pay"], key=lambda r: ORDER.index(r["tag"])); n = len(rows); tpo = D["text_prior_oracle_pay"]
 fig = plt.figure(figsize=(3.25, 1.62)); b = fig.add_axes([0.32, 0.30, 0.66, 0.58])
 b.axvline(tpo, color=muted, linestyle=(0, (2, 1.5)), linewidth=0.8)
-b.text(tpo + 0.008, n - 0.35, f"exact planner, same text: {tpo:.0%}", fontsize=7, color=muted, va="bottom", ha="center")
+b.text(tpo + 0.008, n - 0.35, f"exact planner, text + costs: {tpo:.0%}", fontsize=7, color=muted, va="bottom", ha="center")
 for i, r in enumerate(rows):
     y = n - 1 - i; t, p, f = r["rates"]
     b.plot([f, t], [y, y], color=g3, linewidth=1.3, zorder=1)
