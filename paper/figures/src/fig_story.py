@@ -120,8 +120,8 @@ def draw(data: dict) -> None:
         "axes.titlelocation": "left", "axes.titlepad": 4,
     })
     ink, muted, grid = "#1F1F1F", "#5F5F5F", "#E6E6E6"
-    acc = "#F7A98A"  # as in fig_teaser.py
-    g1, g2, g3 = "#8A7FB5", "#8EC1E4", "#D9DEE4"
+    acc = "#1B7F8C"  # as in fig_teaser.py
+    g1, g2, g3 = "#0B3954", "#A3D2D6", "#DCE5E8"
 
     fig = plt.figure(figsize=(6.75, 2.3))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 1.0, 1.0], wspace=0.85)
@@ -137,7 +137,7 @@ def draw(data: dict) -> None:
             left += v
         share = f"{r['below_price'] / r['sum']:.0%}"
         if r["below_price"] >= 0.012:
-            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color=ink, fontsize=6.5)
+            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color="white", fontsize=6.5)
         else:                                # too narrow for the label: put it after the bar
             a.text(left + 0.0015, y, share, ha="left", va="center", color=ink, fontsize=6.5)
     a.set_yticks(ys, [r["label"] for r in rows])

@@ -10,7 +10,7 @@ D = json.loads((SRC / "story-test-main.json").read_text(encoding="utf-8"))
 plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.5,
     "xtick.major.width": 0.5, "xtick.major.size": 2, "ytick.major.size": 0, "axes.spines.top": False,
     "axes.spines.right": False, "axes.spines.left": False, "pdf.fonttype": 42, "legend.frameon": False, "legend.fontsize": 7})
-acc, g1, g3, muted = "#F08A5D", "#5B9BD5", "#D9DEE4", "#5F5F5F"
+acc, g1, g3, muted = "#1B7F8C", "#0B3954", "#D5E3E6", "#5F5F5F"      # as in fig_teaser.py
 ORDER = ["astra-test", "psol62q-test", "opus56-test", "opus-test", "sonnet-test", "dsf41-test"]   # as in fig_teaser.py
 rows = sorted(D["pay"], key=lambda r: ORDER.index(r["tag"])); n = len(rows); tpo = D["text_prior_oracle_pay"]
 fig = plt.figure(figsize=(3.25, 1.62)); b = fig.add_axes([0.32, 0.30, 0.66, 0.58])

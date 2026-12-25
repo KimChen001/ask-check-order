@@ -9,9 +9,9 @@ plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix
     "xtick.major.width": 0.5, "xtick.major.size": 2, "ytick.major.size": 0, "axes.spines.top": False,
     "axes.spines.right": False, "axes.spines.left": False, "pdf.fonttype": 42})
 ink, muted = "#1F1F1F", "#5F5F5F"
-PAL = ("#8EC1E4", "#F7A98A", "#B9B0DA")
+PAL = ("#A3D2D6", "#1B7F8C", "#0B3954")      # one hue, light to dark: the darker, the worse the purchase
 good, bad, none = PAL
-goodt, badt, nonet = "#2F6FA8", "#C2542A", "#6A5CA8"            # darker steps of the same hues, for text
+goodt, badt, nonet = "#4B9DA5", "#14626E", "#0B3954"            # the same hue, for text
 H = 3.20
 fig = plt.figure(figsize=(3.25, H))
 Y = lambda f: 1 - (1 - f) * 3.05 / H      # positions kept in inches from the top
@@ -46,10 +46,10 @@ for y, r in zip(ys, rows):
     b.barh(y, o, left=w, height=0.74, color=bad, edgecolor="white", linewidth=0.5)
     b.barh(y, u, left=w + o, height=0.74, color=none, edgecolor="white", linewidth=0.3)
     b.text(w / 2, y, f"{w:.0f}%", ha="center", va="center_baseline", fontsize=7, color=ink)
-    if u > 8: b.text(w + o + u / 2, y, f"{u:.0f}%", ha="center", va="center_baseline", fontsize=7, color=ink)
+    if u > 8: b.text(w + o + u / 2, y, f"{u:.0f}%", ha="center", va="center_baseline", fontsize=7, color="white")
     c = 100 * r["cost"]
     b.text(1.29, y, f"{c:.2f}%", transform=b.get_yaxis_transform(), ha="right", va="center_baseline", fontsize=7.5, color=ink, fontweight="bold")
-    if o: b.text(w + o / 2, y, f"{o:.0f}%", ha="center", va="center_baseline", fontsize=7, color=ink)
+    if o: b.text(w + o / 2, y, f"{o:.0f}%", ha="center", va="center_baseline", fontsize=7, color="white")
 top = ys[0] + 0.85
 for x, ha, txt, col in ((0, "left", "worth it", goodt), (52, "center", "not worth it", badt), (100, "right", "useless", nonet)):
     b.text(x, top, txt, fontsize=7.2, color=col, fontweight="bold", va="center_baseline", ha=ha)
