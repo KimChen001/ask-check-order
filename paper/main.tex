@@ -438,7 +438,7 @@ scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
 \emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, five frontier
-models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol, Astra and Flash on the air-cargo test;
+models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol and Flash on the air-cargo test;
 the Claude models, Astra, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios,
 the two Opus versions on the air-cargo test too.
 \emph{Opus} without a version is Opus 5.5.
@@ -668,8 +668,7 @@ and where nothing is worth its price it pays in $13\%$ of scenarios, down from $
 $18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. Both thus judge the
 odds from the text at least as well as the planner does; they overpay because they cannot see what a wrong order would
 cost. The two cost rates that the text omits are not what is missing: stating them to Opus 5.5 saves $0.001$
-$[-0.012, 0.013]$, against $0.043$ for the table alone. Astra, Sonnet and Gemma come within $0.02$ of the planner but not to it; the Qwen models stay far
-off.
+$[-0.012, 0.013]$, against $0.043$ for the table alone. Astra, Sonnet and Gemma come within $0.02$ of the planner; the Qwen models do not.
 
 \paragraph{Where the loss arises.}
 In text, most models lose most by asking and checking too much. Questions and checks that the oracle would not make carry
@@ -700,19 +699,19 @@ models know which facts matter, not what they are worth.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
 \paragraph{Air cargo.}
-Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo},
-Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject. The contrast has its
+Here most of the value lies in checking, above all the booking
+(Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject. The contrast has its
 replenishment sign for Opus 5.5 and 5.6 ($0.044$, $0.049$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
-the largest: given the table, looked up cell by cell, they still lose $0.12$ to $0.41$ to the oracle, Opus 5.5 and 5.6 $0.02$ and $0.002$.
+the largest: given the table, looked up cell by cell, they lose $0.12$ to $0.41$ to the oracle, Opus 5.5 and 5.6 $0.02$ and $0.002$. Astra is within $0.013$ of the oracle from the text alone; none of its tests rejects.
 Behind the same lookup tool, replenishment gives Sonnet a contrast of $0.024$ $[-0.007, 0.054]$, down from $0.054$, and Opus's
 stays positive (Appendix~\ref{app:followup}): the lookup explains part of the difference, not the sign.
 % Air cargo, table alone (condition C), 2026-12-24: plan cargo-table-alone-plan-2026-12-23.md (sha256 9e6f941f), runs
 % cargo/c5/runs/opus-c5table/C and opus56-c5table/C (500 each, complete 12/24 17:29), analysis
 % cargo/c5/ctable/outputs/analysis-20261224-173039.json; re-scored independently by the writing session, same numbers.
-The table alone and the probabilities alone cannot be told apart for Opus 5.5 ($0.000$ $[-0.024, 0.024]$; without its 21
-failed episodes, $0.038$ in the table's favor) or 5.6 ($-0.001$ $[-0.007, 0.005]$), so which input a model lacks more
-is a replenishment result. So is planning as well as the exact planner given the table alone: here Opus 5.5 costs $0.065$ more
-$[0.044, 0.087]$ than that planner and 5.6 $0.010$ more $[0.003, 0.017]$.
+The table alone and the probabilities alone cannot be told apart for Opus 5.5 ($0.000$ $[-0.024, 0.024]$; without 21
+failed episodes, $0.038$ for the table) or 5.6 ($-0.001$ $[-0.007, 0.005]$), so which input a model lacks more
+is a replenishment result. So is planning as well as the exact planner given the table alone: Opus 5.5 costs $0.065$
+$[0.044, 0.087]$ more, 5.6 $0.010$ $[0.003, 0.017]$.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -974,13 +973,16 @@ model that wrote it.
 GPT-6.3 Astra ran in the Codex CLI (version 0.178.0-alpha.5, one unchanged program file) in non-interactive mode,
 one fresh session per episode in a new, empty, read-only folder, on a ChatGPT subscription's usage quota: our system
 prompt replaced the CLI's base instructions; no user configuration, rules or project files were loaded; the CLI's
-shell, file, web, patch, image, browser and sub-agent tools and its environment text were off; and the four
-environment tools of the scenario were served over the Model Context Protocol. A call to any other tool would have
-ended the episode as a failure; none occurred. Its prompts are byte-identical to those of the Opus runs, and no reply
-held more than one tool call. Its main-test runs took place on December 19--20, 2026; an episode cut by the
+shell, file, web, patch, image, browser and sub-agent tools and its environment text were off; and the scenario's
+environment tools were served over the Model Context Protocol. A call to any other tool would have
+ended the episode as a failure; none occurred. Its prompts are byte-identical to those of the Opus runs. The CLI's
+record does not show which calls shared a reply. Its main-test runs took place on December 19--20, 2026; an episode cut by the
 account's usage limit before its order was not written and was run again, and one cut after its order is scored as
-written. Its table-alone runs followed on December 24, on a second subscription, with the same program file, model name
-and settings.
+written. Its air-cargo runs took place on December 20--24 and its table-alone runs on December 24; the latter, and the
+former from scenario 210 on, used a second subscription, with the same program file, model name and settings.
+% 2026-12-24: air cargo T/P/F of tag astra-c5test: 871 of 1,500 episodes run 12/24 on the MIT account; all 1,500 with
+% codex 0.178.0-alpha.5 (99abe8e6), effort medium, 0 non-env items, prompts equal to opus-c5test. The multi-call zero in the
+% frozen evaluation was a default of its API branch (cg_run_codex.py header: Codex items carry no reply grouping).
 % 2026-12-20: Astra interface from ia_run_codex.py's header and results-T1-astra-2026-12-20.md section 5 (all 3,000
 % records: 0 non-env items, prompts equal to opus-test/-P/-F, binary 99abe8e6, catalog 37f24e1d, effort medium; run
 % record files dated 12/19 00:06 to 12/20 08:59; F test-main-00871 hit the limit after place_order).
@@ -1080,7 +1082,7 @@ Hedged oracle & structured & table & yes & 0.084 & 106 & 0.20 & 0.23\\
 and checks are per episode. Valueless: share of questions and checks that are one-step valueless
 (Appendix~\ref{app:voi}). Adopted: share of the 229 episodes with a false claim in which the order rests on the
 claim. Rejected: share of the 383 episodes with a true claim in which it does not. Multi-call: share of replies with
-more than one tool call. A dash marks a value that does not apply.}
+more than one tool call. A dash marks a value that does not apply or is not recorded.}
 \label{tab:behav}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llccccccc}
@@ -1105,9 +1107,9 @@ Claude Sonnet 5.5 & T & 0.61 & 0.25 & 0.025 & 0.193 & 0.120 & 0.001 & 0.193\\
 GPT-6.2 Sol & T & 0.47 & 0.34 & 0.017 & 0.157 & 0.089 & 0.000 & 0.000\\
  & P & 0.24 & 0.34 & 0.010 & 0.183 & 0.110 & 0.000 & 0.000\\
  & F & 0.22 & 0.25 & 0.002 & 0.253 & 0.178 & 0.000 & 0.000\\
-GPT-6.3 Astra & T & 0.36 & 0.29 & 0.008 & 0.201 & 0.113 & 0.001 & 0.000\\
- & P & 0.22 & 0.29 & 0.004 & 0.223 & 0.112 & 0.000 & 0.000\\
- & F & 0.21 & 0.24 & 0.002 & 0.271 & 0.154 & 0.000 & 0.000\\
+GPT-6.3 Astra & T & 0.36 & 0.29 & 0.008 & 0.201 & 0.113 & 0.001 & --\\
+ & P & 0.22 & 0.29 & 0.004 & 0.223 & 0.112 & 0.000 & --\\
+ & F & 0.21 & 0.24 & 0.002 & 0.271 & 0.154 & 0.000 & --\\
 DeepSeek V4.1 Flash & T & 0.67 & 0.34 & 0.041 & 0.157 & 0.126 & 0.002 & 0.126\\
  & P & 0.37 & 0.33 & 0.020 & 0.198 & 0.121 & 0.006 & 0.162\\
  & F & 0.17 & 0.22 & 0.000 & 0.275 & 0.179 & 0.032 & 0.032\\
@@ -2056,8 +2058,8 @@ subscription's usage quota and has no bill.
 Appendix~\ref{app:cargo}).
 Cache: input tokens read from the prompt cache. Output includes thinking tokens (in parentheses). Replies: model
 messages per episode. Dollars: for the Claude models, the cost at API prices that Claude Code reports; for GPT-6.2
-Sol, our estimate at list prices; for DeepSeek V4.1 Flash, its list prices in yuan at 7.1 per dollar (text). GPT-6.3
-Astra's replies include the closing message that ends each session. A dash marks a value that is not
+Sol, our estimate at list prices; for DeepSeek V4.1 Flash, its list prices in yuan at 7.1 per dollar (text). For GPT-6.3
+Astra, Replies counts tool calls and the closing message that ends each session. A dash marks a value that is not
 reported.}
 \label{tab:spend}
 \begin{tabular}{llcrrrcc}
@@ -2101,6 +2103,9 @@ Air cargo & Claude Opus 5.5 & T & 31,670 & 24,873 & 1,858 (653) & 5.16 & 0.097\\
  & Claude Sonnet 5.5 & T & 25,985 & 19,676 & 1,203 (225) & 4.42 & 0.039\\
  & & P & 22,224 & 16,103 & 1,190 (199) & 3.65 & 0.038\\
  & & F & 25,689 & 18,144 & 1,246 (214) & 3.57 & 0.044\\
+ & GPT-6.3 Astra & T & 20,758 & 16,166 & 340 (42) & 6.24 & --\\
+ & & P & 21,588 & 17,044 & 347 (61) & 6.10 & --\\
+ & & F & 49,213 & 42,633 & 690 (26) & 11.20 & --\\
  & Gemma 4 31B & T & 29,528 & -- & 4,207 & 6.02 & --\\
  & & P & 31,569 & -- & 4,758 & 5.95 & --\\
  & & F & 103,108 & -- & 5,844 & 13.77 & --\\
@@ -2503,14 +2508,22 @@ test routes & \texttt{5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d
 \paragraph{Results.}
 Table~\ref{tab:cargosplit} gives the three-part split and Table~\ref{tab:cargomain} the costs and behaviour. The
 frontier group rule allows no statement, since Opus's and Sonnet's contrasts reject with opposite signs. With the
-table, Opus looks up $13.4$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Qwen3-4B $3.3$ and Sonnet $1.9$,
+table, Opus looks up $13.4$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Astra $5.8$, Qwen3-4B $3.3$ and Sonnet $1.9$,
 and Sonnet's full-table cost, $0.340$, stays above its text cost, $0.304$. Given the probabilities, Sonnet asks $0.33$
 questions per episode against $1.11$ in text, and its cost rises to $0.350$. Qwen3.6-27B ends $12\%$ of its
 full-table episodes without a plan, 59 of the 60 on a lookup call with empty or malformed arguments. Qwen3-4B places
 no plan in $25\%$, $31\%$ and $18\%$ of its text, probabilities and full-table episodes, nearly all because it wrote a
 call, mostly a check, as text instead of making it, and the cap binds in $31$--$40\%$ of its episodes, against at most $15\%$ for any other model
 in any condition. Opus 5.6 loses less than Opus 5.5 in every condition. The probabilities, added first, close most of its gap, and with
-the full table it costs $0.002$ more than the oracle, a difference the test does not separate from zero.
+the full table it costs $0.002$ more than the oracle, a difference the test does not separate from zero. GPT-6.3 Astra
+loses least in text, $0.013$ more than the oracle and $0.010$ $[0.007, 0.014]$ more than the text-prior oracle, so little is left to split. Six
+of its full-table episodes ended without a plan, each after a lookup gave the booking in the situation as \texttt{adopt},
+the slip Opus 5.5 makes with the table alone (below). They set the sign of its contrast: without them the full table
+costs $0.117$, the consequence part is $0.005$ $[0.002, 0.009]$ and the contrast $0.009$ $[0.002, 0.015]$, so we claim
+neither sign.
+% 2026-12-24: Astra from results-cargo-astra-2026-12-24.md (d67f5b3c notes, sha 999f56f9), tag astra-c5test, frozen cg_eval,
+% Astra alone, Holm over its own 4; re-scored from the 1,500 records by the writing session, same digits (note
+% cargo-astra-check-2026-12-24 in the e4ea6356 notes). Its first 629 episodes used the first interface.
 % 2026-12-24: Opus 5.6 rows from results-cargo-opus56-rerun-2026-12-24.md (d67f5b3c notes, sha 4a7ea93f): T and P of tag
 % opus56-c5test, F of opus56-c5ifix (interface ifix.py 94fc11b5, all 500 episodes run again); frozen cg_eval 5a936b50, Opus 5.6
 % alone, Holm over its own 4. Means, CGM intervals, behaviour and spend recomputed from the records by the writing session
@@ -2520,7 +2533,8 @@ In the first full-table run of Opus 5.6, 145 of the 500 episodes ended without a
 argument named \texttt{basis}, the name our instructions use, where the tool took five separate fields. We made the tool accept
 both forms and ran the condition again for all 500 scenarios; the tables report this second run. In the $353$ scenarios without a
 failure, the two runs cost the same ($0.0004$ apart, $[-0.003, 0.003]$). No episode of the other Claude models or the two Qwen
-models sent a plan this way, and Gemma had one episode without a plan.
+models sent a plan this way, and Gemma had one episode without a plan. Astra sent one plan this way, and that episode
+was run again.
 
 \begin{table}[h]
 \centering\small
@@ -2532,7 +2546,8 @@ cluster bootstrap 9 do, all but Opus's contrast, Sonnet's probability part and Q
 the cap 11 reject, all but Sonnet's probability part, and Opus's contrast is $0.068$ $[0.021, 0.116]$. Gemma 4 31B
 has its own Holm family of four, all of which reject; without the cap only its use part and contrast do. In Opus 5.6's own
 family all but the use part reject; under the cluster bootstrap the consequence part does not, and without the cap only
-the probability part does, since its one episode without a plan then adds $0.012$ to its full-table cost.}
+the probability part does, since its one episode without a plan then adds $0.012$ to its full-table cost. In Astra's own family no test rejects,
+with or without the cap; under the scenario bootstrap its probability and use parts do.}
 \label{tab:cargosplit}
 \setlength{\tabcolsep}{2pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
@@ -2545,6 +2560,7 @@ Gemma 4 31B & 0.106 & 0.045 $[0.028, 0.063]$ & $-$0.059 $[-0.097, -0.021]$ & 0.1
 Claude Opus 5.5 & 0.082 & 0.013 $[-0.012, 0.039]$ & 0.050 $[0.033, 0.066]$ & 0.019 $[0.012, 0.026]$ & 0.044 $[0.019, 0.069]$\\
 Claude Opus 5.6 & 0.053 & 0.041 $[0.027, 0.054]$ & 0.010 $[0.003, 0.018]$ & 0.002 $[-0.002, 0.006]$ & 0.049 $[0.033, 0.065]$\\
 Claude Sonnet 5.5 & 0.139 & $-$0.052 $[-0.077, -0.027]$ & 0.003 $[-0.019, 0.025]$ & 0.188 $[0.157, 0.220]$ & $-$0.237 $[-0.298, -0.176]$\\
+GPT-6.3 Astra & 0.013 & 0.006 $[0.001, 0.010]$ & $-$0.006 $[-0.017, 0.006]$ & 0.013 $[0.002, 0.025]$ & $-$0.013 $[-0.036, 0.010]$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2571,6 +2587,7 @@ Gemma 4 31B & .247/.228/.271 & 38/47/27 & 1.76/1.23/.66 & .56/.57/.26 & 0/0/.002
 Claude Opus 5.5 & .224/.194/.135 & 49/63/90 & 1.26/.62/.80 & .37/.39/.41 & 0/0/.002\\
 Claude Opus 5.6 & .180/.127/.126 & 69/94/94 & 1.30/.91/.92 & .39/.47/.42 & 0/0/.002\\
 Claude Sonnet 5.5 & .304/.350/.340 & 12/$-$10/$-$5 & 1.11/.33/.26 & .33/.22/.17 & 0/0/.004\\
+GPT-6.3 Astra & .128/.122/.131 & 94/96/92 & 1.27/.95/.92 & .46/.51/.48 & 0/0/.012\\
 \bottomrule
 \end{tabular}
 \end{table}
