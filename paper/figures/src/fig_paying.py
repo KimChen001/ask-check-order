@@ -23,7 +23,7 @@ for i, r in enumerate(rows):
     b.scatter([p], [y], s=16, facecolor="white", edgecolor="#5F5F5F", zorder=3, linewidth=0.8)
     b.scatter([t], [y], s=24, color=acc, zorder=4, linewidth=0)
 b.set_yticks(range(n)[::-1], [r["label"] for r in rows]); b.set_xlim(-0.015, 0.53); b.set_ylim(-0.6, n - 0.4)
-b.set_xticks([0, .1, .2, .3, .4, .5], ["0", "10%", "20%", "30%", "40%", "50%"]); b.tick_params(axis="x", labelsize=6.5, pad=1.5)
+b.set_xticks([0, .1, .2, .3, .4, .5], ["0%", "10%", "20%", "30%", "40%", "50%"]); b.tick_params(axis="x", labelsize=6.5, pad=1.5)
 b.xaxis.grid(True, color="#E6E6E6", linewidth=0.5); b.set_axisbelow(True)
 fig.legend(handles=[Line2D([], [], marker="o", color="none", markerfacecolor=acc, markeredgewidth=0, markersize=4.8, label="text only"),
     Line2D([], [], marker="o", color="none", markerfacecolor="white", markeredgecolor="#5F5F5F", markersize=4.2, label="+ probabilities"),
