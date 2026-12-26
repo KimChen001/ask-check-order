@@ -635,8 +635,8 @@ primary tests reject, all but Qwen3-4B's probability part, and every information
 from $0.021$ for GPT-6.3 Astra to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
 the negative contrast of Flash ($-0.30$): 31 of its 1,000 full-table episodes hit the reply limit before ordering.
 Given both inputs, both Opus versions, Sol and Astra cost within $0.0005$ of the oracle: planning is not where they fail.
-The order of the models in text is thus one of restraint, not of planning skill. Opus 5.5 costs $0.024$ more than Sol, and $0.017$ of
-this comes from asking about the priority item when that is not worth the price.
+Nor is reading: with Opus 5.6 or Gemma only reading the messages, parse-then-solve costs within $0.001$ of it (Table~\ref{tab:readers}).
+The order of the models in text is thus one of restraint, not of planning skill.
 In text, only Opus 5.6, Sol and Astra cost less than the no-question oracle and the track-record rule; parse-then-solve
 costs less than the other six. Given the probabilities, all five frontier models cost less than both. From Opus 5.5 to
 5.6 the text gap falls by about half, by $0.025$ $[0.018, 0.033]$, but its parts keep about the same shares
@@ -1049,16 +1049,51 @@ Table~\ref{tab:more} reports references that the main text leaves out. \emph{Ask
 unknown, then orders on what it learned. \emph{Solver impact} and \emph{Minimax regret} (above) ask by
 solver-computed scores and use no probabilities; parse-then-solve also runs with Minimax regret deciding in
 place of the oracle.
-% 2026-12-25: perfect_read.py (e4ea6356 notes), ia_r1.run_one with a reader that returns the truth, 1,000 main-test scenarios.
-Parse-then-solve loses to the oracle only through fields read wrongly: its reader gets every field right in $758$ of the
-$1{,}000$ episodes, and with a reader that made no mistake it would cost $0.088$, as the oracle does (exploratory). A few of
-the wrong fields come from our reading prompt. It asks whether the budget is fixed or can go over but does not show the order's
-budget, so an answer that names only the new amount (``Yes, \$208.00 is the max.'') can be taken either way: the reader took
-$11$ of the $57$ flexible budgets for fixed, and none of the $70$ fixed ones for flexible.
 The \emph{hedged} oracles may also order off a basis, on the posterior mixture
 of the truths (below). Two references in the analysis plan were not run, for cost: prompted models without the
 ask and check tools, and one-shot models that write order quantities with no tools; the no-question oracle prices
 ordering without questions.
+
+% 2026-12-25: perfect_read.py (e4ea6356 notes) for the reader without mistakes; results-parse-then-solve-gemma31b-2026-12-25.md
+% (4a76dc9f) and results-parse-then-solve-budget-shown-2026-12-25.md (888ca305, plan a160f755; owner "\xe4\xb8\x89\xe4\xb8\xaa\xe9\x83\xbd\xe9\x87\x8d\xe8\xb7\x91"), d67f5b3c notes.
+% Opus 5.6 re-scored on the laptop: .08847, 993 (check_reader_opus56.py, e4ea6356 notes).
+\paragraph{Stronger readers.}
+Parse-then-solve loses to the oracle only through fields read wrongly: with a reader that made no mistake it would cost
+$0.088$, as the oracle does. We therefore also ran it with Gemma 4 31B and Claude Opus 5.6 as the reader
+(Table~\ref{tab:readers}; descriptive). The first prompt for budget answers asks whether the budget is fixed or can go over
+but does not show the order's budget, so an answer that names only the new amount (``Yes, \$208.00 is the max.'') can be
+taken either way: Gemma read $27$ of $54$ flexible budgets as fixed, and Qwen3-4B $11$ of $57$. A second prompt, written after
+Gemma's first run, states the order's budget, as the prompted models' runs do. With it, the three readers get all $363$ budget
+answers right, and the cost is $0.0009$ $[0.0000, 0.0026]$ above the oracle's with Opus 5.6 reading and $0.0009$
+$[0.0000, 0.0025]$ with Gemma. Qwen3-4B, which still misses claims and priority items in the opening message, leaves
+$0.030$ $[0.021, 0.044]$ (two-way cluster bootstrap). The pipeline has the outcome table and probabilities counted on training scenarios, so
+its closest comparison is the full-table condition, where the same model decides itself and is
+given the true probabilities. Against that, letting the model only
+read saves $0.004$ $[0.002, 0.007]$ for Gemma and $0.385$ $[0.315, 0.478]$ for Qwen3-4B, and makes no clear difference for
+Opus 5.6 ($0.0009$ more, $[-0.0001, 0.0025]$).
+
+\begin{table}[h]
+\centering\small
+\caption{Parse-then-solve by reader, main test (M5, 1,000 scenarios); total cost and gap closed as in Table~\ref{tab:main}.
+Budget prompt: whether the prompt for a budget answer states the order's budget. All right: episodes in which every field is
+read correctly.}
+\label{tab:readers}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llccccc}
+\toprule
+Reader & Budget prompt & Total cost & Closed & Asks & Checks & All right\\
+\midrule
+Qwen3-4B (Table~\ref{tab:main}) & not stated & 0.127 & 24 & 0.20 & 0.23 & 758\\
+Gemma 4 31B & not stated & 0.105 & 66 & 0.21 & 0.24 & 958\\
+\midrule
+Qwen3-4B & stated & 0.118 & 41 & 0.20 & 0.23 & 767\\
+Gemma 4 31B & stated & 0.088 & 98 & 0.20 & 0.24 & 988\\
+Claude Opus 5.6 & stated & 0.088 & 98 & 0.21 & 0.24 & 993\\
+\midrule
+No mistakes & -- & 0.088 & 100 & 0.20 & 0.24 & 1,000\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[h]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -1192,6 +1227,8 @@ ordering.}
 Table~\ref{tab:byprice} splits the main test by question price, as planned (\S\ref{sec:setup}), and
 Figure~\ref{fig:parts}(b) plots its questions. In text, the six API models ask more often than the oracle at every price, and more often than the
 text-prior oracle at every price but Astra at $c_q=0.05$ ($0.70$ against $0.78$); with the table, their questions fall to about the oracle's or below.
+In text, Opus 5.5 costs $0.024$ more than Sol, and $0.017$ of
+this comes from asking about the priority item when that is not worth the price.
 
 \begin{table}[h]
 \centering\small
