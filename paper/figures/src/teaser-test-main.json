@@ -107,9 +107,9 @@
   {
    "label": "Qwen3.6-27B",
    "tag": "pre27b-test",
-   "worth": 0.256,
-   "overpriced": 0.569,
-   "useless": 0.175,
+   "worth": 418,
+   "overpriced": 929,
+   "useless": 285,
    "group": 4,
    "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
    "cost": 0.3649
@@ -117,9 +117,9 @@
   {
    "label": "Qwen3-4B",
    "tag": "pre4b-test",
-   "worth": 0.156,
-   "overpriced": 0.376,
-   "useless": 0.468,
+   "worth": 423,
+   "overpriced": 1020,
+   "useless": 1269,
    "group": 4,
    "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
    "cost": 1.41

@@ -142,7 +142,7 @@ requests (Figure~\ref{fig:episode}, Appendix~\ref{app:example}).
 \includegraphics[width=\textwidth]{figures/fig-overview.pdf}
 \caption{The benchmark. Left: the agent reads the buyer's message and last night's records; in each turn it asks the
 buyer, checks a record, previews a plan for free, or orders on the assumptions it chose (its basis), and a solver
-computes the order; the episode's cost is the order's regret plus the prices paid. Right: three runs, on the text alone,
+computes the order; the episode's cost is the order's regret plus all charges. Right: three runs, on the text alone,
 with the hidden facts' probabilities, and also with what every order would cost under every truth (the truth stays
 hidden), split each model's gap to the Bayes-optimal oracle into the three parts of Equation~\eqref{eq:split}; a
 fourth, for some models, gives the table alone. Schematic, no results. Costs are read from a table solved in advance.}
@@ -171,23 +171,20 @@ requester's own statement of a solver input, and checking it is priced in one sc
 requester's preferences. The second step of the split adds the consequences of each decision, not the truth, and a
 text-prior oracle prices the rates that the text withholds.
 
-Replenishment is a natural place to study this decision. Orders are usually computed by a planning model from
-inventory records and a few parameters, and the weak point is the inputs, not the arithmetic. Records are
-often wrong: of nearly 370,000 inventory records from 37 stores of one retailer, 65\% were inaccurate
-\citep{dehoratius2008inaccuracy}. Some facts that change an order, such as an item that must not run out or a budget
-that can stretch, may be known only to the buyer. An ordering assistant thus
-works on the model's inputs: what to ask the buyer, what to check in the records, and whose number to
-use when the two disagree. We model record error as a stale snapshot; a check returns the current value.
+Replenishment is a natural place to study this decision. A planning model usually computes the order, and the weak point
+is its inputs. Records are often wrong: of nearly 370,000 inventory records from 37 stores of one retailer, 65\% were
+inaccurate \citep{dehoratius2008inaccuracy}. Other facts, such as an item that must not run out or a budget that can
+stretch, may be known only to the buyer. We model record error as a stale snapshot; a check returns the current value.
 
 Replenishment is also a setting where the value of a question can be computed rather than judged. This holds
 whenever an agent supplies the inputs of an optimization model, a solver makes the decision, and the unknowns have
-few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). The agent never writes
+known odds and few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). The agent never writes
 order quantities. It chooses only the \emph{basis} of the order, the assumptions it rests on: which item, if any, is
 the priority (its shortages cost more), whether the budget is fixed or may stretch, and whether to use the buyer's
 number or the records'. A sample-average-approximation (SAA) model of holding and shortage cost turns the basis into
-the optimal order, so all regret comes from the assumptions the agent chose. An episode's \emph{cost} is that order's
-regret, relative to the order the true assumptions give, plus the prices of the questions and checks it bought,
-which are stated in the prompt on the same scale. Buyers' preferences, hints and claims are drawn from known
+the optimal order, so an order's regret comes only from the assumptions the agent chose. An episode's \emph{cost} is that order's
+regret, relative to the order the true assumptions give, plus the prices of its questions and checks and any charge for
+overspending, which the prompt states on the same scale. Buyers' preferences, hints and claims are drawn from known
 distributions over a few values, and true and false claims share wording and values, so the Bayes-optimal
 ask--check--order policy, the \emph{oracle}, which knows these distributions but not the hidden facts, follows by
 backward induction. The same recipe gives a second benchmark in air cargo, where a forwarder re-plans shipments
@@ -198,8 +195,8 @@ measurement carries over to another decision (\S\ref{sec:env}, \S\ref{sec:result
 The oracle knows the generator's probabilities and the whole \emph{outcome table}: what each basis's order would
 cost under each possible truth. A language agent reads only the text and may preview at most three bases, each
 showing what that basis's order would cost \emph{if that basis were true} (Table~\ref{tab:info}). We run each
-prompted model three times: on the text alone (\emph{text}, T); also with each hidden fact's probability given the
-opening message (\emph{probabilities}, P); and also with the whole outcome table (\emph{full table}, F), the truth
+prompted model in three conditions: on the text alone (\emph{text}, T); also with each hidden fact's probability given
+the opening message (\emph{probabilities}, P); and also with the whole outcome table (\emph{full table}, F), the truth
 staying hidden. With $m$ a method's mean total cost and O the oracle, a model's gap in text splits into three parts:
 \begin{equation}
 \underbrace{m_T-m_O}_{\text{text gap}}=\underbrace{m_T-m_P}_{\text{probability}}+\underbrace{m_P-m_F}_{\text{consequence}}
@@ -209,48 +206,45 @@ staying hidden. With $m$ a method's mean total cost and O the oracle, a model's 
 The \emph{probability part} is what the probabilities are worth to the model. The \emph{consequence part} is what the
 table adds: the value of an ideal what-if tool, including the computation it does for the model. The \emph{use part}
 is what the model still loses with everything the oracle uses, in choosing what to buy, when to stop and which basis
-to order on. \emph{Information} is thus what the oracle uses that the agent's tools do not return, and \emph{use} is
-everything else. How information divides from use does not depend on the order in which information is added, and our
+to order on. The first two together are \emph{information}. Their sum does not depend on which is added first, and our
 pre-registered test asks whether the first two parts together exceed the third (\S\ref{sec:setup}). How the first two
-divide does depend on it, so a fourth condition gives the table without the probabilities (\emph{table alone}, C):
-comparing C with P shows which input a model lacks more.
+divide does, so a fourth condition gives the table without the probabilities (\emph{table alone}, C):
+comparing C with P shows which input a model lacks more, the one that, given alone, saves it more.
 
 \paragraph{What the split is for.}
 Each part points to a different remedy for an assistant built around a solver: probabilities computed from
 calibrated rates, a what-if tool that reports an order's cost under every possible truth, or a better model. The text
 condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact planner
-with the table that knows only what the text states, the \emph{text-prior oracle}, prices the missing rates. A model
+with the table that knows only what the text states, with uniform priors on the rest (the \emph{text-prior oracle}), prices the missing rates. A model
 with the table alone holds the same information as this planner, so claims about judgment rest on that comparison, the
 use part and its split by decision.
 
 \paragraph{Where the loss arises.}
 The oracle's policy is a schedule, so each decision can be scored against the best next step, and an agent's expected
-excess cost over the oracle splits exactly into needless or mistimed questions and checks, early orders and wrong bases
-(Proposition~\ref{prop:decomp}). Counting what a model asks misses the main loss: almost everything the frontier models pay for could
-change the order, yet $30$--$53\%$ of it is worth less than its price (Figure~\ref{fig:teaser}(b), \S\ref{sec:results}).
+excess cost over the oracle splits exactly into needless or mistimed questions and checks, early orders, wrong bases and
+failures to order (Proposition~\ref{prop:decomp}). It shows what a count of questions misses (Figure~\ref{fig:teaser}(b)).
 
 \paragraph{Why a scripted task.}
 Exact values need known rates, so the buyers are scripted on purpose, and the wording is drawn from phrase banks.
-The task is small by design: three unknowns and at most one false claim keep
-the oracle exact. What is tested is which fact the agent buys and when it stops, not how it phrases a question. The task leaves room to gain: in units of the optimal
-order's expected cost, ordering at once on the basis best in expectation costs $0.139$ on the main test and the
-oracle $0.088$ (Table~\ref{tab:main}).
+The task is small by design: at most three unknowns and one false claim keep
+the oracle exact. What is tested is which facts the agent buys, when it stops and what it assumes, not how it phrases a question.
+Ordering at once on the basis best in expectation costs $0.139$ of the best order's cost on average, the oracle $0.088$ (Table~\ref{tab:main}).
 
 % 2026-12-18: the "Two domains, two diagnoses" paragraph (approved 12/13) was removed at the owner's direction
 % ("我这也看你"): air cargo is now a second benchmark, not a second finding. Its facts stay in the text: the lookup
 % (Environment, Limitations), failures counted as use (Metrics, Results), Sol on 150 scenarios and the clustering
 % (Results, Appendix app:cargo). Previous version: git 16235ac.
 \paragraph{Contributions.}
+\makeatletter\@beginparpenalty=10000\makeatother % keep the heading with the list
 \begin{itemize}\setlength\itemsep{1pt}
 \item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
-  question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 4,000 training, 500 validation
-  and 1,000 main test scenarios on public M5 sales, and four shifted test sets; and a second domain, air cargo, with 500 test scenarios on public U.S. flight
-  records; M5 scenarios are rebuilt by code (Appendix~\ref{app:release}).
+  question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 1,000 main test scenarios on public M5
+  sales, four shifted test sets, and a second domain, air cargo, with 500 test scenarios on public U.S. flight records.
 \item The measurement: information conditions that split each prompted model's gap to the oracle into probability,
   consequence and use parts, with a pre-registered test of information against use (\S\ref{sec:setup}).
 \item An evaluation of nine prompted models against rule baselines and parse-then-solve, with each model's excess
-  cost split exactly by decision: given the text alone, frontier models know which facts matter, not what they
-  are worth; in replenishment, whether they lack consequences or odds more differs by model (\S\ref{sec:results}).
+  cost split exactly by decision: given the text alone, frontier models know which facts matter but pay
+  for ones that are not worth their price; in replenishment, whether they lack consequences or odds more differs by model (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -261,10 +255,9 @@ oracle $0.088$ (Table~\ref{tab:main}).
 \paragraph{Scoring information seeking.}
 Table~\ref{tab:related} compares the closest work. In \citet{chu2026reliance}, a model relies on, verifies at a
 price, or assists a partner whose reliability is latent; models buy tests with zero expected value of information,
-and stating the exact posterior fixes some errors and introduces others. Their prompts state the costs and rules,
-from which the posterior follows.
+and stating the exact posterior fixes some errors and introduces others.
 \citet{lee2026diva} score the checks of 20 open-weight models on records and filings against an exact
-dynamic-programming optimum; their DIVA has the model state a small decision model and values each check by its
+dynamic-programming optimum and tell overpriced checks from irrelevant ones; their DIVA has the model state a small decision model and values each check by its
 imagined outcomes, net of its price, much as our parse-then-solve baseline does with exact backward induction. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
 regret \citep{savage1951} a solver computes, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
 reduction in recommendation regret.\looseness=-1
@@ -300,7 +293,7 @@ second step instead adds the solver's outcome table and keeps the truth hidden, 
 condition of HiL-Bench \citep{trinh2026hilbench} reveal. \citet{sun2026diagnosing} split decision loss into a component from inaccurate probabilities and one from optimizing poorly given them, with all evidence given up front. Calibrate-Then-Act
 \citep{ding2026calibrate} gives an agent a prior over the hidden state, which raises how often its choices match the
 optimal policy; it is a precedent for our probabilities condition.
-Using the buyer's number unchecked resembles sycophancy \citep{sharma2023sycophancy}, here with a computable price.
+
 Appendix~\ref{app:related} covers claims and checks, solvers and inventory decisions, training agents to ask, and
 costly information acquisition.
 
@@ -327,8 +320,8 @@ Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})
 \label{eq:saa}
 \end{equation}
 subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $I_i$ is the inventory position computed
-from $x$ and $D_{is}$ are demand samples over the protection period from a 7-day block bootstrap of the last 90 days
-\citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item, and
+from $x$ and $D_{is}$ are demand samples over the protection period (lead time plus review period) from a 7-day block bootstrap of the last 90 days
+\citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item ($\pi_{0,i}$ for the others), and
 $B(\theta)=B_0$ if the budget is fixed and $(1+\varphi)B_0$ if it is flexible. We write $q^*(x,\theta)$ for an optimal
 order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), the only sense in which
 we call it exact: the samples are a bootstrap of past sales, so $q^*$ is optimal for the SAA problem, not necessarily
@@ -347,7 +340,7 @@ Answers and checks are always true; only the buyer's opening claim can be false.
 
 \paragraph{Reward.}
 The order is scored under the true state and type with $N'=20{,}000$ demand samples drawn independently from the
-same bootstrap. If its spend exceeds the true budget, which happens only when the basis assumes a flexible budget and
+same bootstrap; $Z_{x,\theta}$ below is $Z^{N'}_{x,\theta}$. If its spend exceeds the true budget, which happens only when the basis assumes a flexible budget and
 the true budget is fixed, a fixed rule $\mathrm{cut}_\theta$ first cuts it back without re-optimizing
 (Appendix~\ref{app:params}), and it pays a charge $\psi=0.25$ for the approval and rework it causes; the agent's
 prompt states both. The normalized regret and the reward are
@@ -358,8 +351,7 @@ r&=\frac{Z_{x,\theta}\big(\mathrm{cut}_\theta(\hat q)\big)-Z_{x,\theta}\big(q^*(
 \label{eq:reward}
 \end{align}
 and we call $-\text{reward}$ the \emph{total cost}. Because the normalizer depends on the true type, the oracle
-minimizes expected normalized cost, which weights each type by the inverse of its optimal cost. This puts stores of all
-sizes and currencies on one scale. Question and check prices are in the same units: $c_q$ is drawn per episode from
+minimizes expected normalized cost, which weights each type by the inverse of its optimal cost. Question and check prices are in the same units: $c_q$ is drawn per episode from
 $\{0.05,0.15,0.40\}$ and stated in the prompt, and a check costs $1.5\,c_q$ when it means counting a shelf and
 $0.25\,c_q$ when it is a system lookup (an order's due date, or a check with no claim).
 
@@ -371,7 +363,7 @@ $0.25\,c_q$ when it is a system lookup (an order's due date, or a check with no 
 Demand comes from public data: M5 daily Walmart sales \citep{makridakis2022m5}, every store--item series selling
 on at least 80\% of the open days of a one-year selection period (2,354 series of 625 items), for training,
 validation and the main test; and Online Retail II \citep{chen2012onlineretail} as a transfer test. Items are split
-by item-id hash: 139 items (527 series) appear only in the main test. Supply-side quantities are assumed: lead times from $\{7,14,28\}$ days with weekly review,
+by item-id hash: 139 items (527 series) are held out for the main test. Supply-side quantities are assumed: lead times from $\{7,14,28\}$ days with weekly review,
 minimum orders of $\{0,0.5,1,2\}$ weeks of mean demand, on-hand stock of 3 to 12 days of demand, open orders with due
 dates, holding cost $h_i$, base shortage cost $\pi_{0,i}=5h_i$, and a nominal budget $B_0$ of $0.6$, $0.8$ or $1.5$
 times the spend of the snapshot's unconstrained optimal order. Shelf prices are unit costs.
@@ -382,7 +374,7 @@ probability $0.5$ ($\varphi=0.3$), independently. Each preference is hinted trut
 probability $0.5$ (a priority item only if there is one). With probability $0.6$ the message contains one claim that differs from the snapshot: an on-hand
 count off by $0.5$ to $2$ weeks of demand, or a purchase order said to arrive earlier or later than the records
 show, moving it into or out of the protection period. The claim is drawn first and only then made true or false.
-Each buyer has an error rate $\rho\in\{0.05,0.25,0.5,0.75\}$; the claim is true with probability $1-\rho$ (the snapshot is
+Each buyer has an error rate $\rho$, equally likely to be $0.05$, $0.25$, $0.5$ or $0.75$; the claim is true with probability $1-\rho$ (the snapshot is
 stale) and false otherwise (the buyer misremembers), and the message carries a track record
 \emph{``$j$ of my last 10 corrections were confirmed''} with $j\sim\mathrm{Bin}(10,1-\rho)$. True and false claims
 share wording and value distributions. All text comes from phrase banks: about 20 variants per slot for training
@@ -393,13 +385,12 @@ another AI agent (Appendix~\ref{app:release}).
 \paragraph{Solver and outcome tables.}
 A scenario has at most $(n+1)\cdot2\cdot2\le28$ bases, and the true type falls among the same combinations. For each
 scenario we solve the order for every basis and score every order under every true combination, giving a table of
-at most $28\times28$ total costs, the \emph{outcome table}. Rewards, preview replies, the rule baselines and the oracle are all look-ups. The
+at most $28\times28$ losses, regret plus any overspend charge: the \emph{outcome table}. Rewards, preview replies, the rule baselines and the oracle are all look-ups. The
 MILP in \eqref{eq:saa} is separable across items except for the budget row, so we solve it to proven optimality with
 a branch-and-bound over per-item Pareto (spend, cost) points and the linear-relaxation bound of the multiple-choice
 knapsack, audited against HiGHS \citep{huangfu2018highs} (Appendix~\ref{app:checks}).
-Figures~\ref{fig:episode} and~\ref{fig:table} (Appendix~\ref{app:example}) show one validation
-episode and its table. Appendix~\ref{app:checks} checks the oracle by enumeration and by
-simulation, and tests whether a claim's text and value reveal its truth.
+Appendix~\ref{app:example} shows one episode and its table, and Appendix~\ref{app:checks} checks the oracle and tests
+whether a claim's text and value reveal its truth.
 
 \paragraph{A second domain: air cargo.}
 Air cargo keeps the recipe and changes the economics. A freight forwarder's planner has three to six shipments booked
@@ -414,8 +405,8 @@ All splits are cut by time inside the training windows of both datasets: 4,000 t
 main-test scenarios, the main test from November 2014 to November 2015 on held-out items only. Four further test sets
 reword the main test, shift the generator's rates, move to Online Retail II, and replay the main test at question
 prices not used in training (Appendix~\ref{app:params}). All test sets are generated once, after the method and
-analysis plan were frozen and hashed. The main-test and Online Retail II periods were development data for earlier
-work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}). Orders are
+analysis plan were frozen and hashed; earlier work of ours had used the same demand series and periods
+(Appendix~\ref{app:release}). Orders are
 scored on a bootstrap of each scenario's past 90 days, so the split holds out items, dates and scenarios, not future
 demand.
 
@@ -428,16 +419,16 @@ They fall into three groups (Table~\ref{tab:info}, Appendix~\ref{app:rules}).
 \emph{Rule baselines} read the opening message in structured form, which favors them. \emph{No-ask} fills hints
 where given, adopts the claim, assumes a fixed budget and no priority item, and orders. Two \emph{simple rules} are
 fitted on training scenarios for each question price: the best \emph{fixed rule} and a \emph{track-record rule}, which also adopts, checks or rejects the claim
-by its track record $j$ and so can express the two-threshold rule of Appendix~\ref{app:rules}.
+by its track record $j$.
 \emph{Oracles.} The \emph{oracle} knows the generator's probabilities and solves the ask--check--order problem by
 backward induction over at most 72 knowledge states; it is optimal among policies that order on a basis. The
 \emph{no-question oracle} orders at once on the basis best in expectation. The \emph{text-prior oracle}
 runs the same backward induction on what the text states: stated facts are used as given, the stated track record
 is treated as data under a uniform prior on the buyer's accuracy, and each unknown without a hint is uniform. It is
-scored under the true generator. In \emph{parse-then-solve}, the untrained Qwen3-4B only
+scored under the true generator. In \emph{parse-then-solve}, Qwen3-4B only
 reads the opening message and each reply into the structured fields, and the oracle, with probabilities counted on
 training scenarios, makes every decision; it shows what parsing and estimation cost.
-\emph{Prompted models} use the same tools and prompt: Qwen3-4B before any training, Qwen3.6-27B, five frontier
+\emph{Prompted models} use the same tools and prompt: Qwen3-4B, Qwen3.6-27B, five frontier
 models (Claude Opus 5.5 and 5.6, Claude Sonnet 5.5, GPT-6.2 Sol and GPT-6.3 Astra), DeepSeek V4.1 Flash and the open-weight Gemma 4 31B. Each runs in the first three conditions on the main test, and all but Sol and Flash on the air-cargo test;
 the Claude models, Astra, Gemma and the two Qwen models also run with the table alone on the first 300 main-test scenarios
 and on the air-cargo test.
@@ -466,11 +457,11 @@ Rao--Blackwellization; Corollary~\ref{cor:rb});
 every episode counts, failures at their cost. The share of the gap closed is
 $(m_{\text{nq}}-m)/(m_{\text{nq}}-m_O)$, where $m_{\text{nq}}$ is the no-question oracle's cost; the
 denominator is the net value of optimal asking and checking, and the share is negative when a method does worse than
-the no-question oracle. We report it also from No-ask, which uses no probabilities.
+the no-question oracle; Table~\ref{tab:rates} gives it from No-ask, which uses no probabilities.
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
 rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes (No-ask's expected gap, given the message, to the perfect-information order).
+cost and by stakes (No-ask's expected gap, given the message, to the perfect-information order; Table~\ref{tab:stakes}).
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
@@ -482,12 +473,13 @@ the agent knew (Appendix~\ref{app:proofs}).
 Suppose that the wording of the opening message and of the answers is drawn independently of the hidden variables
 given what it states. Then for every policy $\pi$ that acts through the tools, however it reads the text,
 $\E[C_\pi]-\E[C^*]=\E\big[\sum_{t=0}^{T}\Delta_t\big]\ge0$, where $C_\pi$ and $C^*$ are the total costs of $\pi$
-and of the oracle.
+and of an optimal policy, which may also end without an order.
 \end{proposition}
 
 The identity is the performance-difference lemma \citep{kakade2002approximately}, with the knowledge state as the
-state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as a diagnostic, not a new result. The generator
-meets the condition by construction, and the leakage check (Appendix~\ref{app:checks}) finds no signal. Splitting
+state; DIVA scores an episode by the same sum \citep{lee2026diva}. We use it as a diagnostic, not a new result. The
+oracle must order, but its expected cost is that of the optimal policy in every main-test scenario (Appendix~\ref{app:proofs}). The generator
+meets the condition by construction, which real messages may not, and the leakage check (Appendix~\ref{app:checks}) finds no signal. Splitting
 the final order's loss at the value of ordering at once, our convention, gives four exact components of the expected
 excess cost: questions and checks the oracle would not make in that state, orders placed too early, wrong bases
 (including claims adopted or rejected against the evidence), and failures.
@@ -530,8 +522,8 @@ Gemma 4 31B & .141/.125/.093 & $-$3/28/90 & .23/.35/.18 & .38/.37/.26\\
 \centering\tabfont
 \caption{One input at a time, first 300 main-test scenarios. Cost by condition: text (T), probabilities alone (P), table
 alone (C), both (F). Closed: \% of the text gap that the probabilities alone\,/\,the table alone remove. $D$: cost with
-the table alone minus that of the text-prior oracle ($0.096$), an exact planner with the same information; brackets: 95\%
-two-way cluster bootstrap. The oracle costs $0.089$. Without its one failed text episode, Astra has T .103, closed 76\,/\,17.}
+the table alone minus that of the text-prior oracle ($0.096$), an exact planner with the same information, read against
+$0.005$; brackets: 95\% two-way cluster bootstrap. The oracle costs $0.089$. Without its one failed text episode, Astra has T .103, closed 76\,/\,17.}
 \label{tab:condC}
 \setlength{\tabcolsep}{2.5pt}\scriptsize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcccccc}
@@ -553,14 +545,9 @@ Qwen3-4B & 1.418 & 1.164 & .849 & .495 & 19\,/\,43 & .753 $[.502, 1.108]$\\
 \begin{table*}[t]
 \centering\small
 \caption{Three-part split of each prompted model's text-condition gap on the main test: mean $[95\%$ paired
-bootstrap interval$]$, unadjusted. Contrast: $m_T-2m_F+m_O$. The text-prior
-oracle's probability part, its cost minus the oracle's, is $0.0065$ $[0.0054, 0.0078]$. With Holm's correction over
-the 20 primary tests (the two Qwen models, Opus 5.5, Sonnet and Sol), all reject except Qwen3-4B's probability part (Holm
-$p=0.54$); under the two-way cluster bootstrap all agree except Sol's use part ($p=0.095$). The other four models have a
-Holm family of four each: all reject except the use parts of Astra ($p=0.078$) and Opus 5.6 ($p=0.090$); under the cluster
-bootstrap the probability parts of Astra ($p=0.13$) and Flash ($p=0.071$) do not reject either. On the scenarios with an
-order in all three conditions, the contrast is $0.003$ $[-0.064, 0.072]$ for Qwen3-4B (791), whose contrast thus comes from
-failures to order, and $0.063$ $[0.056, 0.071]$ for Flash (961).}
+bootstrap interval$]$, unadjusted. Contrast: $m_T-2m_F+m_O$. The text-prior oracle's gap is $0.0065$ $[0.0054, 0.0078]$. After
+Holm's correction every part and contrast differs from zero except Qwen3-4B's probability part and the use parts of Opus 5.6 and Astra;
+Table~\ref{tab:robust} gives clustered intervals and the split without failed episodes.}
 \label{tab:split}
 \setlength{\tabcolsep}{3pt}\fontsize{7.5}{9}\selectfont
 \begin{tabular}{lccccc}
@@ -581,21 +568,19 @@ Gemma 4 31B & 0.0531 & 0.0158 $[0.0086, 0.0237]$ & 0.0321 $[0.0262, 0.0383]$ & 0
 \end{table*}
 
 \paragraph{Statistics.}
-All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples).
+All comparisons are paired by scenario, with 95\% percentile bootstrap intervals (10{,}000 resamples) unless stated.
 \emph{Primary.} For each prompted model, four quantities: the three parts of its text gap \eqref{eq:split} and the
 \emph{information-vs-use contrast}, the first two parts minus the third, $m_T-2m_F+m_O$. It is positive when the probabilities and the table remove more
 than half of the text gap and, unlike the first two parts, does not depend on the order in which information is
 added. Each quantity is tested against zero by a two-sided paired
-$z$-test, with Holm's procedure \citep{holm1979simple} over five models and four quantities; intervals are
-unadjusted; Appendix~\ref{app:release} gives their power. Each part's share of the gap is descriptive. A
-statement about the frontier models as a group requires all of their contrasts to reject with the same sign.
+$z$-test, with Holm's procedure \citep{holm1979simple} over the five models planned first (the two Qwen models, Opus 5.5,
+Sonnet and Sol) and four quantities; intervals are unadjusted; Appendix~\ref{app:release} gives the detectable difference. A statement about the frontier models as a group requires all of their contrasts to reject with the same sign.
 Air cargo has its own Holm family, with two-way cluster-robust tests over routes and weeks
 \citep{cameron2011robust} on costs capped at 1 per episode; sign agreement across domains is reported per model,
 untested (Appendix~\ref{app:cargo}). Flash, Gemma, Astra and Opus 5.6 have their own families of four.
-Five reading rules, fixed before testing, are listed in Appendix~\ref{app:release}.
+
 \emph{Secondary} tests are in the appendix: a 4B model trained by reinforcement learning on the total cost alone, the
-\emph{probe} (Appendix~\ref{app:train}), and choosing a model by the value of information, which does not beat chance
-(Appendix~\ref{app:choice}). The runs with the table alone or with the cost rates stated are outside these families, with a reading rule fixed
+\emph{probe} (Appendix~\ref{app:train}), and choosing a model by the value of information (Appendix~\ref{app:choice}). The runs with the table alone or with the cost rates stated are outside these families, with a reading rule fixed
 before each run (Appendix~\ref{app:followup}). The primary quantities changed twice on validation runs, before any test set was
 generated, so the test checks a pattern seen on validation (Appendix~\ref{app:release}).
 
@@ -622,25 +607,18 @@ anyway; further left is better (exploratory, Appendix~\ref{app:voi}).}
 \label{fig:paying}
 \end{figure}
 
-\paragraph{Overview.}
-Reading only the text, the API models rarely pay for what cannot change the order and lose most on questions and checks
-worth less than their price (Figure~\ref{fig:teaser}(b)). They pay even where nothing is worth its price, more often than an
-exact planner with the text's odds (Figure~\ref{fig:paying}). Given the probabilities and the table, every model but
-Flash removes more than half of its text gap (Table~\ref{tab:split}). Which input matters more differs by
-model (Table~\ref{tab:condC}).
-
 \paragraph{Main comparison.}
-Table~\ref{tab:main} gives the costs and Table~\ref{tab:split} the split. After Holm's correction, 19 of the 20
-primary tests reject, all but Qwen3-4B's probability part, and every information-vs-use contrast but Flash's is positive,
-from $0.021$ for GPT-6.3 Astra to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes from failures to order, and so does
-the negative contrast of Flash ($-0.30$): 31 of its 1,000 full-table episodes hit the reply limit before ordering.
-Given both inputs, both Opus versions, Sol and Astra cost within $0.0005$ of the oracle: planning is not where they fail.
-Nor is reading: with Opus 5.6 or Gemma only reading the messages, parse-then-solve costs within $0.001$ of it (Table~\ref{tab:readers}).
-The order of the models in text is thus one of restraint, not of planning skill.
+Table~\ref{tab:main} gives the costs and Table~\ref{tab:split} the split. Of the 20 primary tests (five models), 19 reject after Holm's
+correction. Given the probabilities and the table, every model but Flash removes more than half of its text gap: the
+information-vs-use contrast is positive, from $0.021$ for GPT-6.3 Astra to $0.49$ for Qwen3-4B. Qwen3-4B's contrast comes
+from failures to order, and so does the negative contrast of Flash ($-0.30$): 31 of its 1,000 full-table episodes hit the
+reply limit before ordering. Without failed episodes the two are $0.003$ and $0.063$ (Table~\ref{tab:robust}).
+Given both inputs, both Opus versions, Sol and Astra plan almost perfectly, within $0.0005$ of the oracle. So does
+parse-then-solve with Opus 5.6 or Gemma only reading the messages, within $0.001$ (Table~\ref{tab:readers}).
+In text, over $80\%$ of the cost difference between Opus 5.5 and each of the other three comes from questions and checks
+(Table~\ref{tab:decomp}).
 In text, only Opus 5.6, Sol and Astra cost less than the no-question oracle and the track-record rule; parse-then-solve
-costs less than the other six. Given the probabilities, all five frontier models cost less than both. From Opus 5.5 to
-5.6 the text gap falls by about half, by $0.025$ $[0.018, 0.033]$, but its parts keep about the same shares
-(Figure~\ref{fig:parts}(a)).
+costs less than the other six. Given the probabilities, all five frontier models cost less than both.
 
 % 2026-12-22: condition C moved into the main text (review panel 12/22). Costs and D from the C-analysis files listed at
 % tab:cellC; shares are (T-P)/(T-O) and (T-C)/(T-O) with m_O = .0886 on the same 300 scenarios. P-C and its intervals:
@@ -653,44 +631,44 @@ costs less than the other six. Given the probabilities, all five frontier models
 % writing session 12/24: P-C -.0085, cluster [-.0134, -.0047]; pay rate at V_s=0 .098 (P), .210 (C), .215 (T). Its one
 % failed episode is test-main-00102 in text; P, C and F have none.
 \paragraph{Odds or consequences.}
-In replenishment, which input a model lacks more differs by model (Table~\ref{tab:condC}, exploratory). The Claude models and
+Table~\ref{tab:split} adds the probabilities first, so their part there can include gains the table alone would also bring.
+Given one input alone, which one a model lacks more differs by model in replenishment (Table~\ref{tab:condC}, exploratory). The Claude models and
 Gemma gain more from the table: with it alone Opus 5.5
 costs $0.013$ less than with the probabilities alone $[0.007, 0.020]$, Opus 5.6 $0.005$ less $[0.001, 0.011]$, Sonnet $0.020$
-less $[0.006, 0.038]$ and Gemma $0.015$ less $[0.002, 0.029]$. GPT-6.3 Astra, which loses least in text, gains more from
-the probabilities: the table alone costs it $0.009$ more $[0.005, 0.013]$, and where nothing is worth its price it
-pays in $21\%$ of scenarios, against $10\%$ with the probabilities. Qwen3.6-27B is also reversed;
+less $[0.006, 0.038]$ and Gemma $0.015$ less $[0.002, 0.029]$. GPT-6.3 Astra, which loses least in text on the main test, gains more from
+the probabilities: the table alone costs it $0.009$ more $[0.005, 0.013]$, and where nothing is worth its price ($195$ of these $300$ scenarios) it
+pays in $21\%$, against $10\%$ with the probabilities. Qwen3.6-27B is also reversed;
 Qwen3-4B's difference is too noisy to tell.
-Table~\ref{tab:split} adds the probabilities first, so its probability part can include what the table alone would also
-have supplied (Appendix~\ref{app:followup}).
+
 The stricter test is an exact planner with the same information, the text-prior oracle. Given the table alone, Opus 5.5
 plans as well as it does: the difference, $-0.002$ $[-0.005, 0.003]$, stays under the bound of $0.005$ fixed before the run,
 and where nothing is worth its price it pays in $13\%$ of scenarios, down from $39\%$ in text and no more than the planner's
-$18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. Both thus judge the
-odds from the text at least as well as the planner does; they overpay because they cannot see what a wrong order would
-cost. The two cost rates that the text omits are not what is missing: stating them to Opus 5.5 saves $0.001$
+$18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. For both, the table alone removes $87$--$88\%$ of the
+text gap. The two cost rates that the text omits are not what is missing: stating them to Opus 5.5 saves $0.001$
 $[-0.012, 0.013]$, against $0.043$ for the table alone. Astra, Sonnet and Gemma come within $0.02$ of the planner; the Qwen models do not.
 
 \paragraph{Where the loss arises.}
 In text, most models lose most by asking and checking too much. Questions and checks that the oracle would not make carry
 $60$--$82\%$ of the gap for six of the nine models (Table~\ref{tab:decomp}) and the largest part, $44\%$, for GPT-6.3
 Astra, whose one failed episode carries another $30\%$. The largest part is failures to order for Qwen3-4B and wrong bases
-for Gemma 4 31B.
+for Gemma 4 31B. This depends on the costs we set: at four times the shortage cost, questions and checks carry $14$--$39\%$
+of the gap of the six API models (the five frontier models and Flash) instead of $44$--$71\%$ (Appendix~\ref{app:params}), though
+they overpay about as often (Table~\ref{tab:costsens}).
 
-These purchases are rarely useless. Only $1$--$3\%$ of the frontier models' questions and checks are one-step valueless
-(Table~\ref{tab:behav}), and the six API models, these five and Flash, ask about $83$--$96\%$ of the facts worth their
-price at the opening message (the oracle, $92\%$).
+These purchases are rarely useless. Of the facts open at the opening message, the frontier models pay for $0$--$5\%$ of
+the useless ones, $19$--$41\%$ of those worth less than their price and $83$--$97\%$ of those worth it, against $0\%$, $17\%$ and
+$95\%$ for the text-prior oracle; the two Qwen models pay for $70$--$86\%$ of the useless ones (Table~\ref{tab:select}, exploratory).
 
 They are overpriced. In two exploratory splits (Figures~\ref{fig:teaser}(b) and~\ref{fig:paying}; Appendix~\ref{app:voi}), $30$--$53\%$ of the
-API models' paid questions and checks could change the order but are worth less than their price, and these carry nearly
+API models' questions and checks have value when paid for, but less than their price, and these carry nearly
 all of their question-and-check loss. Where nothing is worth its price, the API models still pay in $23$--$50\%$ of
-scenarios, against $17\%$ for the text-prior oracle and under $3\%$ once they see the probabilities and the table. At the
-highest price, where the oracle never asks, they ask $0.05$--$0.25$ times per episode (Table~\ref{tab:byprice}). A test
-planned in advance on Online Retail II confirms this buying pattern for Opus and Sonnet (Appendix~\ref{app:followup}).
+scenarios, against $17\%$ for the text-prior oracle and under $3\%$ once they see the probabilities and the table. A test
+planned in advance on Online Retail II confirms the overpaying for Opus and Sonnet (Appendix~\ref{app:followup}).
 
 Counting what a model asks misses this. The Minimax-regret rule, which buys any fact whose worst case could save more than
-its price, as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), asks about $97\%$ of the facts worth
-their price, yet it is no cheaper than ordering at once ($0.147$ against $0.139$; Table~\ref{tab:more}). In text, the
-models know which facts matter, not what they are worth.
+its price, as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), pays for $98\%$ of the facts worth
+their price but also for $48\%$ of those worth less, and is no cheaper than ordering at once ($0.147$ against $0.139$;
+Table~\ref{tab:more}). In text, the frontier models know which facts matter but pay for ones that are not worth their price.
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -698,13 +676,36 @@ models know which facts matter, not what they are worth.
 % oracle's curve; asking by stakes; each method's place on the value-of-information ladder of Appendix app:rules.
 % TBD plan: held-out phrase bank, shifted generator rates, Online Retail II; choosing a model by value against at
 % random.
+\begin{table}[t]
+\centering\tabfont
+\caption{Air cargo, 500 test scenarios, each episode's cost capped at 1. Information: the first two parts together,
+T$-$F. Cells: lookups per episode in F. No plan: failed episodes in F. Intervals: Table~\ref{tab:cargosplit}.}
+\label{tab:cargoshort}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Gap & Inform. & Use & Contrast & Cells & No plan\\
+\midrule
+Qwen3-4B & .476 & .063 & .413 & $-$.350 & 3.3 & 92\\
+Qwen3.6-27B & .140 & $-$.053 & .193 & $-$.245 & 16.2 & 60\\
+Gemma 4 31B & .106 & $-$.014 & .120 & $-$.133 & 9.1 & 1\\
+Claude Opus 5.5 & .082 & .063 & .019 & .044 & 13.4 & 1\\
+Claude Opus 5.6 & .053 & .051 & .002 & .049 & 14.7 & 1\\
+Claude Sonnet 5.5 & .139 & $-$.049 & .188 & $-$.237 & 1.9 & 2\\
+GPT-6.3 Astra & .013 & .000 & .013 & $-$.013 & 5.8 & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Air cargo.}
-Here most of the value lies in checking, above all the booking
-(Tables~\ref{tab:cargosplit} and~\ref{tab:cargomain}). Of the 16 primary tests, 12 reject. The contrast has its
-replenishment sign for Opus 5.5 and 5.6 ($0.044$, $0.049$); for Sonnet, both Qwen models and Gemma it is negative, as the use part is
-the largest: given the table, looked up cell by cell, they lose $0.12$ to $0.41$ to the oracle, Opus 5.5 and 5.6 $0.02$ and $0.002$. Astra is within $0.013$ of the oracle from the text alone; none of its tests rejects.
+Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo}), and in condition F the agent
+looks up the table's cells, at most $60$ of up to $12{,}544$. Of the 16 primary tests (both Qwen models, Opus 5.5 and
+Sonnet), 12 reject. The contrast has its replenishment sign for Opus 5.5 and 5.6; for Sonnet, Gemma and both Qwen models it
+is negative, as the use part is the largest: with the lookup they still lose $0.12$ to $0.41$ to the oracle
+(Table~\ref{tab:cargoshort}). Use here includes finding the right cells. No episode uses all $60$ lookups, and Opus 5.6 comes
+within $0.002$ of the oracle with $15$ on average. Astra is within $0.013$ of the oracle from the text alone; none of its primary tests rejects.
 Behind the same lookup tool, replenishment gives Sonnet a contrast of $0.024$ $[-0.007, 0.054]$, down from $0.054$, and Opus's
-stays positive (Appendix~\ref{app:followup}): the lookup explains part of the difference, not the sign.
+stays positive (Appendix~\ref{app:followup}): there the lookup narrows the contrast without turning it negative.
 % Air cargo, table alone (condition C), 2026-12-24: plan cargo-table-alone-plan-2026-12-23.md (sha256 9e6f941f), runs
 % cargo/c5/runs/opus-c5table/C and opus56-c5table/C (500 each, complete 12/24 17:29), analysis
 % cargo/c5/ctable/outputs/analysis-20261224-173039.json; re-scored independently by the writing session, same numbers.
@@ -713,10 +714,10 @@ stays positive (Appendix~\ref{app:followup}): the lookup explains part of the di
 % Astra added 2026-12-26: results-cargo-C-astra-2026-12-26.md (d67f5b3c notes, sha 83623fb7), runs cargo/c5/runs/astra-c5table/C,
 % analysis cargo/c5/school/outputs/analysis-20261226-084756.json; re-scored independently, same numbers.
 % Order of the runs left out of the text on the owner's word, 12/25; the rule for each model was fixed before its runs.
-Which input a model lacks more does not carry over from replenishment. Gemma here gains more from the probabilities alone, by
-$0.051$ $[0.027, 0.074]$, the reverse; Sonnet still does better with the table alone, by $0.057$ $[0.034, 0.080]$, but only
-because the probabilities raise its cost; for the other five we claim neither (Table~\ref{tab:cargoC}). Nor does planning
-as well as the exact planner given the table alone: Opus 5.6 costs $0.010$ more, Astra $0.015$, the others at least $0.065$.
+Which input a model lacks more can reverse: Gemma here gains more from the probabilities alone, by
+$0.051$ $[0.027, 0.074]$. Sonnet still does better with the table alone, by $0.057$ $[0.034, 0.080]$, but
+$0.052$ of this is the probabilities raising its cost; for the other five we claim neither (Table~\ref{tab:cargoC}). Given the table alone, no
+model meets the bound of $0.005$ against the exact planner here: Opus 5.6 costs $0.010$ more, Astra $0.015$, the others at least $0.065$.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -725,17 +726,15 @@ as well as the exact planner given the table alone: Opus 5.6 costs $0.010$ more,
 
 Our claims concern how agents price questions and checks for scripted buyers, not real ones, with orders scored by the
 SAA model at shortage costs we set (Table~\ref{tab:costsens} varies them). Their answers are always truthful, precise and complete, checked records
-are always correct, an episode contains at most one false statement, the snapshot is stale only in a claim's
-field, unlike real records, and the probabilities of hints, claims and errors are ours; this makes the
+are always correct, a replenishment episode contains at most one false statement, the snapshot is stale only in a claim's
+field, unlike real records, and the probabilities of hints, claims and errors are ours, in both domains; this makes the
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
-other two are idealized. Each added input
+other conditions are idealized. Each added input
 also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
 both parts price the inputs as delivered, not information alone. The table alone was not run for Sol or Flash, and the cost
 rates, which the text omits, were stated only to Opus 5.5.
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
-bank tests other wording, not free text), so the results speak only to these small, templated problems. Proposition~\ref{prop:decomp} needs wording that carries no information about the hidden
-variables, true here by construction, not for real messages. In air cargo, both error rates are assumed and the table is looked up. The prompted models ran through interfaces with different tool-call controls
-(Appendix~\ref{app:prompt}), and the five frontier models come from two providers. See also
+bank tests other wording, not free text), so the results speak only to these small, templated problems. The five frontier models come from two providers. See also
 Appendix~\ref{app:limits}.
 
 \section{Conclusion}
@@ -937,7 +936,7 @@ fixed on validation scenarios before any test run. Qwen3-4B decodes greedily wit
 Qwen3.6-27B samples in thinking mode (temperature 0.6, top-$p$ 0.95, its earlier reasoning kept in the conversation)
 with replies of up to 32,000 tokens. The five frontier models run at medium reasoning effort and are sent no
 sampling settings: the Claude models in Claude Code, which has no reply-length setting (its default never bound; the
-longest episode's whole output was 3,155 tokens), and GPT-6.2 Sol through the Responses API, as the provider's chat
+longest main-test episode's whole output was 3,155 tokens), and GPT-6.2 Sol through the Responses API, as the provider's chat
 route runs it without reasoning, with replies of up to 32,768 tokens (every reply completed) and statelessly, so no
 reasoning is passed back between turns; GPT-6.3 Astra runs in the Codex CLI (below), with no reply-length limit set. The frontier model reached through
 the Responses API must answer every turn with a tool call (\texttt{tool\_choice} set to \texttt{required}), in all
@@ -952,8 +951,8 @@ call, including one cut off at the limit, is a malformed call and places no orde
 order by the provider (a request that fails four times, each timing out after 900 s, or once with HTTP 400, 401,
 403 or 404; a Claude Code session that fails or exceeds 900 s) or by our spending limit is not scored and is run
 again. A scenario with no record after three such reruns (reruns stopped by a usage or spending limit do not
-count) is left out for that model only, in all its conditions, so its conditions and the oracle stay paired; the
-number left out is reported for each model and condition. Format failures are never left out. Except in the Claude Code and Codex runs (below), only
+count) is left out for that model only, in all its conditions, so its conditions and the oracle stay paired; in
+the end none was. Format failures are never left out. Except in the Claude Code and Codex runs (below), only
 the first tool call in a reply is executed; any others receive a fixed reply saying they were ignored, which is not a
 failure, and do not count toward the limit of eight calls.
 
@@ -997,7 +996,7 @@ written. Its air-cargo runs took place on December 20--26 and its table-alone ru
 \section{Rule Baselines and the Oracle}
 \label{app:rules}
 % 2026-12-18: Table tab:info moved here from Section 5 (layout), unchanged but for its last sentence.
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\tabfont
 \caption{What each method receives. \emph{Structured}: which preference is hinted, the claimed field, its value and
 the track record $j$. \emph{Table}: the cost of every basis under every true
@@ -1018,8 +1017,8 @@ Parse-then-solve & text, parsed & table & estimated\\
 \midrule
 Prompted models: text & text & $\le3$ previews & no\\
 \quad probabilities & text & $\le3$ previews & posterior\\
-\quad full table & text & table & posterior\\
-\quad table alone & text & table & no\\
+\quad full table & text & table, $\le3$ previews & posterior\\
+\quad table alone & text & table, $\le3$ previews & no\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1073,7 +1072,7 @@ given the true probabilities. Against that, letting the model only
 read saves $0.004$ $[0.002, 0.007]$ for Gemma and $0.385$ $[0.315, 0.478]$ for Qwen3-4B, and makes no clear difference for
 Opus 5.6 ($0.0009$ more, $[-0.0001, 0.0025]$).
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Parse-then-solve by reader, main test (M5, 1,000 scenarios); total cost and gap closed as in Table~\ref{tab:main}.
 Budget prompt: whether the prompt for a budget answer states the order's budget. All right: episodes in which every field is
@@ -1096,12 +1095,12 @@ No mistakes & -- & 0.088 & 100 & 0.20 & 0.24 & 1,000\\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Further references on the main test (M5, 1,000 scenarios); total cost and gap closed as in
 Table~\ref{tab:main}, and the information each receives as in Table~\ref{tab:info}. The hedged rows are exact
 expectations over the hidden variables at each scenario's opening message; on that basis the oracle costs 0.087 and
-the no-question oracle 0.139, and their questions and checks per episode are 0.21 and 0.25.}
+the no-question oracle 0.139, and the oracle asks 0.21 and checks 0.25 times per episode.}
 \label{tab:more}
 \begin{tabular}{llllcccc}
 \toprule
@@ -1122,12 +1121,12 @@ Hedged oracle & structured & table & yes & 0.084 & 106 & 0.20 & 0.23\\
 % from the same results file, updated 12/12 (eval-runs-v2-test-main-20261212-135931.json). GPT-6.2 Sol rows from
 % results-T1-primary-2026-12-13 (frozen T1 analysis, all five models; the other rows agree with it). DeepSeek V4.1
 % Flash rows from results-T1-flash-2026-12-13 (same frozen code, its own call); multi-call = 525/4182, 663/4095, 59/1847.
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Behaviour of the prompted models by condition on the main test, with the reference policies below. Asks
 and checks are per episode. Valueless: share of questions and checks that are one-step valueless
 (Appendix~\ref{app:voi}). Adopted: share of the 229 episodes with a false claim in which the order rests on the
-claim. Rejected: share of the 383 episodes with a true claim in which it does not. Multi-call: share of replies with
+claim. Rejected: share of the 383 episodes with a true claim in which it does not. Both leave out episodes without an order. Multi-call: share of replies with
 more than one tool call. A dash marks a value that does not apply or is not recorded.}
 \label{tab:behav}
 \setlength{\tabcolsep}{4pt}
@@ -1180,7 +1179,7 @@ Parse-then-solve & -- & 0.20 & 0.23 & 0.024 & 0.253 & 0.332 & 0.000 & --\\
 \end{table}
 
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{The text-condition gap by decision (Proposition~\ref{prop:decomp}), means on the main test. The four parts
 sum to the expected excess cost over the oracle; the gap uses the oracle's Rao--Blackwellized cost, so the two
@@ -1213,7 +1212,7 @@ Gemma 4 31B & 0.0531 & 0.0530 & 0.0216 & 0.0055 & 0.0259 & 0.0000\\
 % are in figures/src/fig-parts.tex. 2026-12-14: panel (b) is now the planned split by question price, from
 % figures/src/byprice-test-main.json (byprice.py: frozen evaluations of 12/11 and 12/13; Sol recomputed from its
 % local runs with ia_eval unchanged, Opus recomputed as a check); the decision split stays in Table decomp.
-\begin{figure}[h]
+\begin{figure}[!htbp]
 \centering
 \includegraphics{figures/fig-parts.pdf}
 \caption{Main test. (a) Text gap to the oracle by part, as shares, with the use share's 95\% interval; gap $=$
@@ -1224,6 +1223,10 @@ ordering.}
 \label{fig:parts}
 \end{figure}
 
+\paragraph{Between the two Opus versions.}
+From Opus 5.5 to 5.6 the text gap falls by about half, by $0.025$ $[0.018, 0.033]$, but its parts keep about the same shares
+(Figure~\ref{fig:parts}(a)).
+
 \paragraph{By question price.}
 Table~\ref{tab:byprice} splits the main test by question price, as planned (\S\ref{sec:setup}), and
 Figure~\ref{fig:parts}(b) plots its questions. In text, the six API models ask more often than the oracle at every price, and more often than the
@@ -1231,7 +1234,7 @@ text-prior oracle at every price but Astra at $c_q=0.05$ ($0.70$ against $0.78$)
 In text, Opus 5.5 costs $0.024$ more than Sol, and $0.017$ of
 this comes from asking about the priority item when that is not worth the price.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Questions and checks per episode and total cost (Rao--Blackwellized) by question price $c_q$ on the main
 test: 329, 323 and 348 scenarios. A check costs $1.5\,c_q$ or $0.25\,c_q$ (\S\ref{sec:setting}). Planned and
@@ -1283,7 +1286,7 @@ the sums running over the four error rates. Learning one unknown leaves the othe
 state fixes each unknown or leaves it open, so there are at most $(n+2)\cdot3\cdot3\le72$ states. With
 $S(K)=\max_{b}\,-\sum_{v}P(v\mid K)\,r(b,v)$, the oracle's value is
 \[
-V^*(K)=\max\Big\{S(K),\ \max_{u\ \text{open}}\Big[-c(u)+\sum_w P(u{=}w)\,V^*\big(K\cup\{u{=}w\}\big)\Big]\Big\},
+V(K)=\max\Big\{S(K),\ \max_{u\ \text{open}}\Big[-c(u)+\sum_w P(u{=}w)\,V\big(K\cup\{u{=}w\}\big)\Big]\Big\},
 \]
 where $c(u)$ is $c_q$ for a question and the applicable check price for the claim, computed by memoized recursion from
 the opening state. A learned unknown is never open again, so no question repeats. $V_{-u}(K)$ in \eqref{eq:voiinf}
@@ -1313,7 +1316,7 @@ value of perfect information to a decision maker who must commit to one basis. T
 Table~\ref{tab:more} measure what this restriction costs. At every knowledge state they may also place one of two
 SAA orders on the posterior mixture of the possible truths, each type's samples weighted by its posterior
 probability divided by its optimal cost, so that before any cut the objective is the expected normalized regret: one
-solved within the snapshot's spend $B_0$, one assuming a fixed budget. Every candidate is scored as the environment
+solved within the nominal budget $B_0$, one within the flexible limit $(1+\varphi)B_0$. Every candidate is scored as the environment
 scores an order, cut to the true budget and charged $\psi$. Among orders that spend at most $B_0$ the mixture order is
 exact; above $B_0$ the cut makes the problem non-separable, so the hedged references are feasible, not Bayes-optimal, and never worse than ordering on
 the best basis. On the 1,000 main-test scenarios, in expectation over the hidden variables, hedging lowers the cost
@@ -1338,7 +1341,7 @@ $c_q=0.40$, where a question is worth almost nothing and a check is still worth 
 defaults lose a further $0.193$. The text-prior oracle's costs on the main test, by question price, are in
 Table~\ref{tab:byprice}.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{Expected total cost of the oracle restricted in turn, and of the No-ask rule, on the 4,000 training
 scenarios, by question price. Columns hold different scenarios, so the EVPI differs slightly across them.}
@@ -1410,7 +1413,7 @@ As $\Delta=0$ forces $\mathrm{VOI}_\infty(K,u)\ge p$, the classes are disjoint a
 losses of a model's steps sum to its questions-and-checks part in Table~\ref{tab:decomp}, which the split reproduces
 to four decimals. Table~\ref{tab:voiclass} gives the text condition.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Questions and checks in the text condition by value class (exploratory), main test. Steps: paid questions
 and checks per episode. Shares of steps in classes (a)--(d) and of their loss in classes (a)--(c); class (d) has
@@ -1420,16 +1423,16 @@ none. Interval: 95\% scenario-bootstrap interval for class (b)'s share of the lo
 \toprule
 Model & Steps & Steps (a)\,/\,(b)\,/\,(c)\,/\,(d) & Loss (a)\,/\,(b)\,/\,(c) & (b) interval\\
 \midrule
-Qwen3-4B & 2.71 & .47\,/\,.38\,/\,.01\,/\,.15 & .504\,/\,.495\,/\,.001 & [.469, .521]\\
-Qwen3.6-27B & 1.63 & .18\,/\,.57\,/\,.02\,/\,.24 & .243\,/\,.756\,/\,.001 & [.726, .785]\\
+Qwen3-4B & 2.71 & .47\,/\,.38\,/\,.01\,/\,.14 & .504\,/\,.495\,/\,.001 & [.469, .521]\\
+Qwen3.6-27B & 1.63 & .17\,/\,.57\,/\,.02\,/\,.24 & .243\,/\,.756\,/\,.001 & [.726, .785]\\
 % Gemma row: experiment note gemma-valueclass-spend-2026-12-24.md (classify_qc.py 79844f54, voiclass-gem31b-test.json 83aab44e on ORCD)
 Gemma 4 31B & 0.61 & .02\,/\,.39\,/\,.03\,/\,.55 & .037\,/\,.958\,/\,.005 & [.931, .980]\\
 Claude Opus 5.5 & 0.86 & .01\,/\,.51\,/\,.02\,/\,.47 & .005\,/\,.992\,/\,.003 & [.986, .997]\\
 Claude Opus 5.6 & 0.73 & .01\,/\,.40\,/\,.03\,/\,.56 & .024\,/\,.970\,/\,.007 & [.948, .985]\\
 Claude Sonnet 5.5 & 0.86 & .02\,/\,.53\,/\,.02\,/\,.43 & .030\,/\,.968\,/\,.002 & [.949, .983]\\
-GPT-6.2 Sol & 0.81 & .01\,/\,.42\,/\,.03\,/\,.54 & .029\,/\,.963\,/\,.007 & [.940, .982]\\
+GPT-6.2 Sol & 0.81 & .01\,/\,.42\,/\,.02\,/\,.54 & .029\,/\,.963\,/\,.007 & [.940, .982]\\
 GPT-6.3 Astra & 0.65 & .00\,/\,.30\,/\,.02\,/\,.67 & .027\,/\,.968\,/\,.005 & [.924, .995]\\
-DeepSeek V4.1 Flash & 1.01 & .04\,/\,.52\,/\,.02\,/\,.42 & .038\,/\,.959\,/\,.003 & [.943, .973]\\
+DeepSeek V4.1 Flash & 1.01 & .03\,/\,.52\,/\,.02\,/\,.42 & .038\,/\,.959\,/\,.003 & [.943, .973]\\
 \midrule
 Text-prior oracle & 0.63 & .00\,/\,.27\,/\,.01\,/\,.72 & .000\,/\,.993\,/\,.007 & [.986, .998]\\
 \bottomrule
@@ -1447,7 +1450,7 @@ probabilities, class (b) still carries $87$--$99\%$ of the smaller loss ($67\%$ 
 well, $96$--$99\%$ of the steps of both Opus versions, Sol, Astra and Flash are the oracle's own ($91\%$ for Gemma,
 $88\%$ for Sonnet, $69\%$ for Qwen3.6-27B). Figure~\ref{fig:story} puts the main-test results side by side.
 
-\begin{figure*}[h]
+\begin{figure*}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-story.pdf}
 \caption{Main test (1,000 scenarios). (a) Each model's excess cost over the oracle in text, cut by decision
@@ -1464,11 +1467,54 @@ full-table episodes hit the reply limit before ordering.}
 % 17e1527b..., written by figures/src/restraint.py): V_s from the freeze file outputs/route-H-test-main.json
 % (f934a7b2), per-episode rows from the frozen evaluations of 12/11 and 12/13 and Sol's local runs; Opus recomputed
 % as a path check. An independent recomputation in the writing session gave the same values. TBD: Qwen rows (ORCD).
+\paragraph{Which facts a model pays for.}
+The split above sorts the steps that a model takes. Table~\ref{tab:select} sorts the facts that it could pay for: the 1,859 facts open at the
+opening messages of the main test (a preference without a hint, or a claim), by their value there. Of these, 267 are \emph{useless}, $\mathrm{VOI}_\infty=0$;
+1,133 are worth less than their price; and 459 are worth it. The table gives the share of each class that a method pays for
+at any point of the episode. In text the frontier models tell useless facts from the rest: they pay for at most $5\%$ of the
+useless ones and for at least $83\%$ of those worth their price. The two Qwen models hardly do: they pay for $70$--$86\%$ and $92\%$. Among the
+facts that matter, the frontier models also separate those worth their price from the others: their two shares are $42$ to $66$
+points apart, Astra's $77$, against $78$ for the text-prior oracle. With both inputs the five frontier models' shares are $67$ to $94$ points apart, the oracle $94$. The oracle itself leaves a few facts
+worth their price unbought, as one answer can settle what another is worth. The last two columns
+compare a model's own steps with chance, where at least one fact was open: had it picked uniformly among the open facts whenever it paid, $7$--$10\%$ of
+the steps of the API models and Gemma would have been useless, against $0$--$3\%$ of the steps they took.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Share of the facts open at the opening message that a method pays for, by the fact's value there (exploratory), main test:
+text\,/\,probabilities\,/\,full table. 95\% scenario-bootstrap intervals reach at most $0.06$ to either side. Useless steps:
+of the questions and checks paid for in text while some fact was open, the share that is useless when made, and the
+share under a uniform pick among the facts open at the same states. (Table~\ref{tab:voiclass} also counts repeats made with nothing left to learn.)}
+\label{tab:select}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+ & Useless & Below its price & Worth its price & \multicolumn{2}{c}{Useless steps}\\
+\cmidrule(lr){5-6}
+Method & (267) & (1,133) & (459) & own & uniform\\
+\midrule
+Qwen3-4B & .86\,/\,.67\,/\,.62 & .91\,/\,.70\,/\,.65 & .92\,/\,.79\,/\,.69 & .31 & .17\\
+Qwen3.6-27B & .70\,/\,.19\,/\,.04 & .84\,/\,.41\,/\,.09 & .92\,/\,.78\,/\,.61 & .16 & .18\\
+Claude Opus 5.5 & .01\,/\,.01\,/\,.00 & .38\,/\,.19\,/\,.02 & .91\,/\,.92\,/\,.93 & .00 & .08\\
+Claude Opus 5.6 & .01\,/\,.01\,/\,.00 & .27\,/\,.11\,/\,.02 & .91\,/\,.93\,/\,.95 & .01 & .07\\
+Claude Sonnet 5.5 & .05\,/\,.02\,/\,.00 & .41\,/\,.09\,/\,.02 & .83\,/\,.61\,/\,.69 & .02 & .09\\
+GPT-6.2 Sol & .01\,/\,.01\,/\,.00 & .31\,/\,.13\,/\,.02 & .97\,/\,.93\,/\,.96 & .01 & .07\\
+GPT-6.3 Astra & .00\,/\,.00\,/\,.00 & .19\,/\,.08\,/\,.02 & .96\,/\,.92\,/\,.95 & .00 & .07\\
+DeepSeek V4.1 Flash & .09\,/\,.03\,/\,.00 & .48\,/\,.23\,/\,.01 & .96\,/\,.93\,/\,.81 & .03 & .10\\
+Gemma 4 31B & .04\,/\,.03\,/\,.00 & .21\,/\,.27\,/\,.03 & .77\,/\,.87\,/\,.87 & .02 & .07\\
+\midrule
+Oracle & .00 & .02 & .96 & -- & --\\
+Text-prior oracle & .00 & .17 & .95 & -- & --\\
+Minimax regret & .01 & .48 & .98 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Scenarios in which nothing is worth its price.}
-A second exploratory split, also without a test, sorts the test scenarios by
+Another exploratory split, also without a test, sorts the test scenarios by
 $V_s$, the value of the chance to ask and check at the opening message (Appendix~\ref{app:choice}), which was
 fixed before any run. In the 621 scenarios with $V_s=0$ the oracle orders at once; in the other 379 it pays for at
-least one question or check. Most scenarios with $V_s=0$ have the highest question price (294 of the 348 at
+least one question or check. Scenarios with $V_s=0$ are most common at the highest question price (294 of the 348 at
 $c_q=0.40$, against 113 of the 329 at $0.05$), so this split overlaps the split by price (Table~\ref{tab:byprice}). Table~\ref{tab:restraint} gives the share of scenarios in which each method pays. In
 text, the six API models pay in $23$--$50\%$ of the scenarios with $V_s=0$, the text-prior oracle in $17\%$; at
 $c_q=0.40$, in $12$--$31\%$ against $2\%$. With the probabilities they pay in $10$--$25\%$, and with the table in
@@ -1480,7 +1526,7 @@ could change the order by more than it costs (Appendix~\ref{app:prompt}); read l
 the Minimax-regret rule makes. The rule is the same in all three conditions, and with the probabilities and the
 table the same models pay in under $3\%$ of the scenarios with $V_s=0$.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Share of scenarios in which a method pays for at least one question or check on the main test, by whether
 the chance to ask and check is worth anything at the opening message (exploratory). $V_s=0$: overall and by question
@@ -1591,7 +1637,7 @@ planner, but they pay at $V_s=0$ in $62\%$ and $91\%$ of these scenarios, above 
 tell the literal rule from ignoring the table, so condition C says nothing about how they value information.
 
 The order in which the inputs are added matters for the split of Equation~\eqref{eq:split}. From text to the table alone to the full table, the table removes
-more than the probabilities then do, for every model but Astra: without its one failed text episode the table alone saves
+more than the probabilities then do, for every model, though for Astra only through its one failed text episode: without it the table alone saves
 Astra $0.003$ $[-0.002, 0.009]$ and the probabilities then $0.012$ $[0.008, 0.017]$. On these $299$ scenarios its text cost is already
 only $0.007$ $[0.002, 0.013]$ above that of the exact planner with the table, so little is left for the table to add. For Opus 5.5 the two are $0.043$ against $0.005$, while from text to
 probabilities to the full table its probability part, $0.030$, exceeds its consequence part, $0.018$. Its
@@ -1603,7 +1649,7 @@ these two averages is $m_P-m_C$, the comparison of Table~\ref{tab:condC}: $0.013
 $[0.006, 0.038]$ for Sonnet, $-0.009$ $[-0.013, -0.005]$ for Astra, $0.015$ $[0.002, 0.029]$ for Gemma, $-0.043$ $[-0.072, -0.017]$ for Qwen3.6-27B and $0.32$
 $[-0.12, 0.75]$ for Qwen3-4B. The averages and this comparison are exploratory.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{The table without the probabilities (condition C), first 300 main-test scenarios. $m_C$: mean cost;
 $D=m_C-m_{\mathrm{TPO}}$, read against $0.005$; $r_C$: share of the 195 scenarios with $V_s=0$ in which the model
@@ -1639,8 +1685,8 @@ of a unit short, 5 times the holding cost and 20 times for the key item; nothing
 that the rates are not what the text lacks if the interval of $m_R-m_C$ lies above zero and stating them recovers less
 than half of what the table alone removes. Both hold. Opus 5.5 costs $0.137$, as in text: the rates save $0.001$
 $[-0.012, 0.013]$, $2\%$ $[-31, 26]$ of the $0.043$ that the table alone removes, and the table alone still costs $0.042$
-$[0.031, 0.056]$ less. The exact planner, the text-prior oracle, costs $0.040$ $[0.029, 0.054]$ less. Behavior does
-not move either: at $V_s=0$ Opus 5.5 pays in $0.406$ of scenarios (text $0.391$, table alone $0.128$), and it takes $0.45$
+$[0.031, 0.056]$ less. The exact planner, the text-prior oracle, costs $0.040$ $[0.029, 0.054]$ less. Behavior
+barely moves either: at $V_s=0$ Opus 5.5 pays in $0.406$ of scenarios (text $0.391$, table alone $0.128$), and it takes $0.45$
 steps worth less than their price per episode (text $0.45$, table alone $0.15$). What it does not work out from the text
 is thus what each order would cost under each truth, even when it is told the rates. The run covers one model and one
 wording of the line.
@@ -1676,8 +1722,8 @@ the full table adds is thus its presentation: little for Opus, more for Sonnet, 
 contrast, information against use with L in place of the full table
 ($T-2L+O$), stays positive for Opus, $0.045$ $[0.033, 0.058]$ (with the full table, $0.048$), and is positive but
 inconclusive for Sonnet, $0.024$ $[-0.007, 0.054]$ (with the full table, $0.054$). For these two models, then,
-looking cells up does not by itself reverse the sign of the contrast: Opus's is positive in both domains, and for
-Sonnet the lookup explains at most part of its negative air-cargo contrast. For Qwen3.6-27B, whose air-cargo
+looking cells up does not by itself reverse the sign of the estimated contrast: Opus's is positive in both domains, and
+Sonnet's estimate stays positive behind the lookup, although its interval includes zero. For Qwen3.6-27B, whose air-cargo
 full-table episodes also fail on lookup calls, the lookup tool alone more than triples its cost.
 
 \section{Checks of the Environment}
@@ -1690,7 +1736,7 @@ enumerated every questioning tree (up to 61,788 per scenario); the best tree's v
 backward-induction value to $2.2\times10^{-16}$. (ii) Following the oracle in the environment with 20,000 redraws of
 the hidden variables per scenario reproduces its computed expected reward (largest $|z|=1.10$ over four
 scenarios). (iii) On 6{,}000
-training claims of the final generator, a classifier that sees only a claim's text, its values, or both predicts the
+claims drawn afresh from the final generator, a classifier that sees only a claim's text, its values, or both predicts the
 claim's truth at AUC $0.485$--$0.500$, against $0.494\pm0.010$ with shuffled labels; adding the track record $j$
 raises it to $0.75$--$0.78$, so the classifier can find signal where there is some. (iv) On the final generator, the implementation of Proposition~\ref{prop:decomp} was
 checked exactly on 100 validation scenarios: for eight structured policies, with every hidden type enumerated under
@@ -1722,7 +1768,7 @@ table, so this noise is shared by all comparisons.
 % One validation episode (figures/src/fig_episode.py, val-00038, v2): an illustration of the environment, not a result.
 % 12/13: moved from val-00234, whose claim named a ship date (see the release appendix); numbers from
 % figures/src/figdata-val-00038.json, identical to the experiment session's outputs/fig2 copy.
-\begin{figure}[h]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-episode.pdf}
 \caption{One validation episode (val-00038), an illustration of the environment, not evidence about any method. The
@@ -1745,7 +1791,7 @@ illustrates the environment and is not a result.
 
 % Outcome table of val-00038 (figures/src/fig_table_heatmap.py, v2; val-00234 until 12/13). Ranges in the caption:
 % r[(k,beta,1)][(k,beta,0)] (adopt) and r[(k,beta,0)][(k,beta,1)] (ignore) over the 8 (k,beta) pairs.
-\begin{figure}[h]
+\begin{figure}[!htbp]
 \centering
 \includegraphics{figures/fig-table-heatmap.pdf}
 \caption{The outcome table of the scenario in Figure~\ref{fig:episode}. Rows are the 16 bases the agent can place,
@@ -1770,7 +1816,7 @@ the held-out phrase bank; 500 on the main test's dates with shifted generator ra
 budget $0.2$, claim-error rates as in training); and
 % 2026-12-07 (experiment session): the shifted set changes only the two rates the text never states; rho stays at the
 % v2 set. Wired into ia_gen (V2_SHIFT_PARAMS) at freeze prep, 12/08.
-500 from Online Retail II (a new store, not a new period; Appendix~\ref{app:params}); a fourth replays the main test at question prices not used in training,
+500 from Online Retail II (a new store, not a new period; below); a fourth replays the main test at question prices not used in training,
 $c_q\in\{0.02,0.10,0.25,0.60\}$. All test sets are generated once, after the method
 and analysis plan were frozen and hashed (Appendix~\ref{app:release}). The main-test and Online Retail II periods were development data
 for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
@@ -1792,7 +1838,7 @@ check is exploratory. The settings were $\psi\in\{0,0.1,0.5,1\}$; the prices of 
 doubled; the probability of a priority item, and of a flexible budget, at $0.2$ or $0.8$; error rates
 $\{0.05,0.25\}$ or $\{0.5,0.75\}$; $\kappa\in\{2,8\}$; and $\varphi\in\{0.15,0.6\}$. Changed rates redraw each
 scenario's hidden type with its own seed; the oracle and the other rows that use probabilities are given the new
-rates, while the simple rules and Solver impact keep what was fitted at the base. In all 17 settings the oracle costs
+rates, while the simple rules and Solver impact keep what was fitted at the base. In all 16 settings, as in the built one, the oracle costs
 least and the text-prior oracle is within $0.02$ of it; the track-record rule costs $0.07$ to $0.29$ less than No-ask
 and $0.03$ to $0.09$ less than the fixed rule, by at least four standard errors each time, so which simple rule is
 the stronger does not depend on these settings; and the no-question oracle costs $0.034$ to $0.081$ more than the
@@ -1808,25 +1854,26 @@ covers the reference rows only; the next one covers the prompted models.
 % notes, ORCD job 34469812, same script 57752543). Shares of the gap: qc / gap in summary.txt.
 \paragraph{Sensitivity of the prompted models.} That a unit short costs five times its holding cost, and four times
 that for the priority item, is our assumption. In an exploratory check we scored each model's 1,000 text episodes
-again with the shortage cost at $2.5$, $10$ and $20$ times the holding cost and with $\kappa\in\{2,8\}$. The text
-states neither number, so we keep the model's questions, checks and final basis and solve the order of every basis
-again; the previews a model saw had the built costs. Prices and $\psi$ are stated in the prompt and stay as they are.
+again with the shortage cost at $2.5$, $10$ and $20$ times the holding cost and with $\kappa\in\{2,8\}$. We keep the
+model's questions, checks and final basis and solve the order of every basis again, so the check prices the same behavior
+under other costs; it does not show how a model told other costs would behave. The prompt states $\kappa=4$ but not the
+ratio, and the previews a model saw had the built costs. Prices and $\psi$ are stated in the prompt and stay as they are.
 
 In five of the six settings, every model spends a larger share of its paid steps on answers worth less than their price
 than the text-prior oracle does (Table~\ref{tab:costsens}). Among the frontier models Astra costs least throughout, Opus 5.6 and
 Sol come next and change places, and Opus 5.5 and Sonnet follow. Two things move. With $\kappa=8$ the priority item matters twice as much
-and questions about it are worth more: Astra's and Opus 5.6's shares fall below the text-prior oracle's, Sol's is level
-with it, and the other six stay above. As the shortage cost rises, orders on wrong assumptions weigh more: at $20$ times the holding cost, questions and
+and questions about it are worth more: the shares of Astra, Opus 5.6 and Sol fall below the text-prior oracle's,
+and the other six stay above. As the shortage cost rises, orders on wrong assumptions weigh more: at $20$ times the holding cost, questions and
 checks carry $14$--$39\%$ of the API models' gap, against $44$--$71\%$ as built, though they lose about as much per
-episode. Gemma, whose loss lies mostly in wrong bases, moves from fourth-lowest cost at $2.5$ to sixth at $20$. That
+episode. Gemma, whose largest loss is wrong bases, moves from fourth-lowest cost at $2.5$ to sixth at $20$. That
 models overpay thus does not hinge on the shortage cost; that overpaying is the largest part of their loss does. Told
-the built rates, Opus 5.5 did not change its behavior (Appendix~\ref{app:followup}).
+the built rates, Opus 5.5 changed its behavior little (Appendix~\ref{app:followup}).
 
 The orders themselves differ little. On the sales that followed each decision day, the orders of every model but Qwen3-4B leave
 $12.4$--$12.7\%$ of demand unmet by value, against $12.4\%$ for the oracle and $12.6\%$ for the no-question oracle;
 Qwen3-4B, which places no order in 111 scenarios, leaves $17.1\%$.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small\setlength{\tabcolsep}{5pt}
 \caption{Text condition on the main test under other cost settings (exploratory): total cost\,/\,share of paid questions
 and checks worth less than their price (\%). Behavior is held fixed and orders are solved again. Ratio: shortage cost over holding
@@ -1862,7 +1909,7 @@ week, with the same exact solver.
 % 2026-12-08 (experiment session): all five test sets generated and verified; T4 decision dates 2010-06-13..2011-05-23.
 % 2026-12-08 (experiment session): ia_ucipool reads the harness's training-window cache only (u_194..u_557).
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Generator settings. A scenario is drawn in two independent random streams: the base stream draws everything
 the agent sees except hints, the track record and answers, including the claim's type, item and value; the hidden
@@ -1874,7 +1921,7 @@ Quantity & Training, validation, main test & Shifted-rate test\\
 \midrule
 Items per scenario $n$ & uniform on $\{3,\dots,6\}$ & same\\
 Lead time; review period & $\{7,14,28\}$ days; 7 days & same\\
-Minimum order $m_i$ & $\{0,0.5,1,2\}$ weeks of mean demand, rounded up to 10 & same\\
+Minimum order $m_i$ & $\{0,0.5,1,2\}$ weeks of mean demand, rounded up to a multiple of 10 & same\\
 On-hand stock & mean daily demand $\times\,U(3,12)$ days & same\\
 Nominal budget $B_0$ & $\{0.6,0.8,1.5\}\times$ spend of the snapshot's unbudgeted optimal order & same\\
 Unit cost; holding; base shortage & shelf price; $h_i=0.25\,c_i/365$ per day; $\pi_{0,i}=5h_i$ & same\\
@@ -1883,7 +1930,7 @@ Flexible budget & probability $0.5$, $\varphi=0.3$ & probability $0.2$\\
 Hint of each preference & probability $0.5$, truthful; a priority item only if one exists & same\\
 Claim & probability $0.6$; stock count or order date, $1/2$ each & same\\
 Size of a stock claim & $U(0.5,2)$ weeks of mean demand, up or down & same\\
-Error rate $\rho$; track record & $\{0.05,0.25,0.5,0.75\}$; $j\sim\mathrm{Bin}(10,1-\rho)$ & same\\
+Error rate $\rho$; track record & uniform on $\{0.05,0.25,0.5,0.75\}$; $j\sim\mathrm{Bin}(10,1-\rho)$ & same\\
 Question price $c_q$ & $\{0.05,0.15,0.40\}$, stated in the prompt & same\\
 Check price & $1.5\,c_q$ (stock count), $0.25\,c_q$ (order date or no claim) & same\\
 Overspend charge $\psi$ & $0.25$ when the cut fires & same\\
@@ -1951,7 +1998,7 @@ steps 80, 40 and 240 of 310, all at $0.2147$.
 % 2026-12-16: from rl4b-training-facts-2026-12-16.md (experiment session, read from ORCD sacct and training logs; no new runs).
 The allocated GPU time, which counts work redone after preemption and short failed starts, was 109 H200 GPU-hours
 for seed 1 and 188 and 217 A100 GPU-hours for seeds 2 and 3, 514 in all; the shared warm start took 0.7 A100
-GPU-hours. Validated every 20 steps, the cost falls from $0.32$ to $0.34$ at the warm start to below $0.25$ by step 40
+GPU-hours. Validated every 20 steps, the cost falls from $0.32$ to $0.34$ at the warm start (seeds 2 and 3) to below $0.25$ by step 40
 in every seed, rises once to $0.28$ (seed 3, step 80), and from step 100 on every recorded validation lies between
 $0.2147$ and $0.2339$: the curves are plateaus, not steady descents. Five validations were lost when a requeued job
 overwrote its log (seed 1 at steps 0, 20 and 100; seed 2 at steps 180 and 280). The full curves will be included in
@@ -1983,10 +2030,10 @@ leaves both decisions unchanged. By the rule of Appendix~\ref{app:release}, the 
 Qwen3.6-27B given the text (difference $-0.112$ $[-0.201,-0.037]$) and none of Opus, Sonnet and Sol, which cost
 $0.09$ to $0.14$ less.
 
-All three seeds learned the same policy: on every test set they never ask or check, but preview, which is free, and
+All three seeds learned the same buying policy: on every test set they never ask or check, but preview, which is free, and
 order (Table~\ref{tab:probetest}). Their gap to the oracle on the main test, about $0.19$, lies in orders placed too
 early ($0.052$) and wrong bases ($0.138$; Proposition~\ref{prop:decomp}); the warm start's, about $0.23$, splits into
-$0.026$ for questions and checks, $0.049$ and $0.154$. Most of the probe's gain over its warm start is thus the
+$0.026$ for questions and checks, $0.049$ and $0.154$. Of the $0.039$ that the probe gains over its warm start in expected cost, $0.026$ is thus the
 questions it no longer pays for; in this recipe cost alone did not teach it which facts are worth their price, and
 imitating the oracle comes closer (ablation (ii) below). On reworded messages and on Online Retail II the probe is level with or
 better than No-ask; with shifted rates it costs more than both No-ask and its warm start, so it relies on the
@@ -2005,7 +2052,7 @@ questions never rise with the price and their slope in $\log c_q$ is below zero.
 slope, and the warm start's rise at two prices, so neither claim is made; their mean distances from the oracle's
 curve of questions per episode are $0.27$ and $0.24$.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{The probe and its imitation control on the test sets: total cost, Rao--Blackwellized as in Table~\ref{tab:main} (lower is better),
 and questions and checks per episode on the main test. The three seeds' costs agree to within $0.001$. The
@@ -2105,7 +2152,7 @@ subscription's usage quota and has no bill.
 % 2026-12-20: Astra rows from results-T1-astra-2026-12-20.md section 5 (token sums / 1,000) and the frozen
 % evaluation's multi_call_replies (replies 5062, 4847, 2854; agent messages included).
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Mean spend per episode of the prompted models (main test: 1,000 episodes per condition; air cargo: 500,
 Appendix~\ref{app:cargo}).
@@ -2177,7 +2224,7 @@ Air cargo & Claude Opus 5.5 & T & 31,670 & 24,873 & 1,858 (653) & 5.16 & 0.097\\
 
 \paragraph{Setting.}
 Fix a scenario. The hidden variables are $H=(k,\beta,z)$, where $z$ says whether the claim is true ($z$ is fixed when
-there is no claim). The agent observes structured content $F$ (the snapshot $\tilde x$, the sales history, the
+there is no claim). The agent observes structured content $F$ (the snapshot $\tilde x$, summaries of the sales history, the
 prices, and the message's hints, the claim's field and value and the track record $j$) and the message's wording $M$. A knowledge state $K$ is $F$ together with the values of $k$, $\beta$ and $z$ learned so
 far. The agent's history $h_t$ before decision $t$ is the message and all earlier calls and replies. Its actions are:
 ask about $k$ or $\beta$ (cost $c_q$), check the record (cost $c_c$), preview a basis (no cost), place an order on a
@@ -2196,7 +2243,7 @@ Q^*(K,b)&=-\E\big[r(b,H)\mid K\big],\qquad
 Q^*(K,\varnothing)=-\E\big[r_\varnothing(H)\mid K\big],
 \end{align*}
 where learning a value already known leaves $K$ unchanged. The oracle restricts the terminal actions to orders on a
-basis; it attains $V^*$ on every state where ending without an order is not better than the best basis. We checked
+basis (its value is $V$ in Appendix~\ref{app:rules}); it attains $V^*$ if there is no state in which ending without an order is better than the best basis. We checked
 every test scenario: the 2,500 main, phrase-shift, rate-shift and Online Retail II scenarios and the 7,000 price
 replays.
 % 2026-12-14, writing session: paper/figures/src/nonorder_check.py -> nonorder-check.json (frozen ia_policies).
@@ -2204,8 +2251,9 @@ In all but nine, one basis costs no more than ending without an order in every s
 is better than the best basis in no state. In the other nine (one main-test scenario, one rate-shift scenario and
 seven price replays of the first), it is better in 9 or 12 of 54 knowledge states, yet the oracle's value at the
 opening state equals $V^*(K_0)$, except in the replay at $c_q=0.02$, where its expected cost is $0.0002$ higher.
-Its expected total cost is then $\E[C^*]=-\E[V^*(K_0)]$, and it never makes more than four calls, so the call limit
-does not bind it.
+With $C^*$ the total cost of a policy that attains $V^*$, $\E[C^*]=-\E[V^*(K_0)]$ is thus also the oracle's expected cost
+in every scenario but that replay. The losses we report use $V$; with $V^*$ instead, no mean loss on the main
+test, for any model, condition or part, changes by more than $0.00003$. The oracle never makes more than four calls, so the call limit does not bind it.
 
 Number an episode's decisions $t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, the final
 decision to end the episode. Let $K_t$ be what the agent knows before decision $t$ and $a_t$ the decision. The loss
@@ -2261,8 +2309,8 @@ against 7\% for an uncalibrated simulated operator \citep{tang2026ask2decide}, a
 9 points with the simulating model \citep{seshadri2026lost}. The probabilities arrive in a block with its own header,
 so part of the probability part may come from the block's salience.
 A preview reports what a solver run on assumed inputs would, an order and its cost if the
-assumptions hold, and nothing about its cost under other truths; the cap of three is our choice, and the full-table
-condition lifts both.
+assumptions hold, and nothing about its cost under other truths; the cap of three is our choice. With the full table
+neither limit matters.
 Supply-side quantities (Table~\ref{tab:params}) are assumptions, and regret is measured against the
 optimum of the SAA problem, not the true demand distribution (Appendix~\ref{app:checks} estimates its optimality gap). The over-budget repair and the charge
 $\psi$ are our choices.
@@ -2281,8 +2329,8 @@ measured, data and licenses, release, contamination and gaming, and statistics; 
 \paragraph{What is measured.} Whether an agent pays for a fact only when the fact can change its order by more than
 it costs. The score is an episode's total cost, normalized regret plus any overspend charge and question and check costs
 (\S\ref{sec:setting}), against the Bayes-optimal oracle, so the value of every question and check is computed, not
-judged (Appendix~\ref{app:rules}). The construct is narrower than asking well in general: one templated
-replenishment task, scripted buyers who always answer truthfully, and at most one false statement per episode, the
+judged (Appendix~\ref{app:rules}). The construct is narrower than asking well in general: templated tasks in two
+domains, scripted people who always answer truthfully, and, in replenishment, at most one false statement per episode, the
 opening claim (\S\ref{sec:setting}--\ref{sec:env}, \S\ref{sec:limits}).
 
 % 2026-12-18: moved here from Section 5 (Statistics), unchanged.
@@ -2321,7 +2369,7 @@ held-out phrase bank & \texttt{137e50263f754a98c806e995aa9e9e7d6521b00b18e4b7609
 \end{tabular}
 \end{center}
 % 2026-12-12: deviations 1-2 in local_d67f5b3c notes, replenishment-plan-deviations-after-freeze.md.
-After hashing, the code changed only to reach the test splits: the switch that unlocks them, and a wrapper that
+Between the hash and the planned main-test runs, the code changed only to reach the test splits: the switch that unlocks them, and a wrapper that
 lets the parse-then-solve script accept their names and changes nothing else. The simple rules, chosen on training
 scenarios on December 3, were left out of the hashed data and copied unchanged to the test run. The selected checkpoints are
 % 2026-12-16 full SHA-256 (re-hashed on ORCD 12/16 22:59 EST, equal to the selection records; no trained-agent test run exists yet):
@@ -2381,8 +2429,8 @@ level, $0.05/20$, 1,000 scenarios give 80\% power against a difference of
 $(3.02+0.84)\sigma/\sqrt{1000}\approx0.12\sigma$, where $\sigma$, the model's paired standard deviation of the
 quantity tested, is set on validation before the freeze. The parts are computed on all episodes, failures at their
 cost, and also reported on the scenarios where the model ordered in all three conditions, with each condition's
-failure rate; the contrast is also reported on the scenarios all models completed, and shares only where their
-denominator's interval excludes zero. Further rates reported: the realized cost's mean, median and worst-5\% mean,
+failure rate; the contrast is also reported on the scenarios all models completed (Table~\ref{tab:robust}), and shares only where their
+denominator's interval excludes zero. Further rates reported (Table~\ref{tab:rates}): the realized cost's mean, median and worst-5\% mean,
 since regret is heavy-tailed; normalized regret alone; the total cost of episodes ending in an order; the share of
 one-step valuable questions asked; multi-step valueless questions; and the rate of orders cut to the true budget.
 Secondary: the probe is compared with its warm start, No-ask and the better simple rule (seeds pooled; a difference
@@ -2391,6 +2439,129 @@ prices we test the trend of questions per episode in $\log c_q$ and report the d
 claiming equivalence. The probe is said to match a prompted model only if the upper end of the 95\% interval of their
 difference in total cost lies below $0.02$.
 
+\paragraph{Robustness of the split.}
+Table~\ref{tab:robust} gives the contrast with two-way clustered intervals and the split without failed episodes. Of the 20 primary tests, all reject except
+Qwen3-4B's probability part (Holm $p=0.54$); under the two-way cluster bootstrap all agree except Sol's use part
+($p=0.095$). The other four models have a Holm family of four each: all reject except the use parts of Astra
+($p=0.078$) and Opus 5.6 ($p=0.090$); under the cluster bootstrap the probability parts of Astra ($p=0.13$) and Flash
+($p=0.071$) do not reject either. Failures to order drive three results. On the scenarios with an order in all three conditions
+Qwen3-4B's contrast is near zero, Flash's is positive, as the other models' are, and Astra's falls from $0.021$ to $0.015$. The
+other contrasts keep their sign and most of their size, there and on the 756 scenarios that all nine models completed in
+all three conditions.
+
+\begin{table}[!htbp]
+\centering
+\caption{The split of Table~\ref{tab:split} by treatment of failures, main test. Clustered: all 1,000 scenarios, 95\% two-way cluster
+bootstrap interval over store-item series and decision weeks. No order: episodes without an order in T/P/F. Then the
+split on the $n$ scenarios with an order in all three conditions, and the contrast on the 756 that every model completed,
+with 95\% scenario-bootstrap intervals. 0: below $0.0005$ in size.}
+\label{tab:robust}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\toprule
+ & All episodes & & \multicolumn{5}{c}{Ordered in all three conditions} & All models ordered\\
+\cmidrule(lr){2-2}\cmidrule(lr){4-8}\cmidrule(lr){9-9}
+Model & Contrast, clustered & No order & $n$ & Probability & Consequence & Use & Contrast & Contrast (756)\\
+\midrule
+Qwen3-4B & .492 $[.212, .768]$ & 111/117/13 & 791 & .205 $[.163, .256]$ & .095 $[.062, .129]$ & .297 $[.268, .330]$ & .003 $[-.064, .072]$ & .007 $[-.063, .076]$\\
+Qwen3.6-27B & .182 $[.102, .296]$ & 2/1/0 & 997 & .128 $[.111, .145]$ & .060 $[.036, .079]$ & .048 $[.034, .069]$ & .140 $[.095, .174]$ & .137 $[.079, .178]$\\
+Claude Opus 5.5 & .053 $[.044, .062]$ & 0/0/0 & 1,000 & .036 $[.029, .043]$ & .018 $[.014, .021]$ & 0 $[0, .001]$ & .053 $[.046, .060]$ & .051 $[.043, .059]$\\
+Claude Opus 5.6 & .028 $[.024, .033]$ & 0/0/0 & 1,000 & .020 $[.016, .024]$ & .008 $[.006, .011]$ & 0 $[0, 0]$ & .028 $[.024, .032]$ & .027 $[.022, .032]$\\
+Claude Sonnet 5.5 & .054 $[.039, .078]$ & 1/0/0 & 999 & .030 $[.023, .037]$ & .026 $[.020, .032]$ & .009 $[.007, .011]$ & .047 $[.040, .056]$ & .045 $[.036, .054]$\\
+GPT-6.2 Sol & .029 $[.024, .035]$ & 0/0/0 & 1,000 & .016 $[.012, .020]$ & .014 $[.011, .017]$ & 0 $[0, .001]$ & .029 $[.025, .034]$ & .028 $[.023, .034]$\\
+GPT-6.3 Astra & .021 $[.012, .042]$ & 1/0/0 & 999 & .009 $[.007, .011]$ & .006 $[.004, .007]$ & 0 $[0, 0]$ & .015 $[.012, .017]$ & .015 $[.012, .018]$\\
+DeepSeek V4.1 Flash & $-$.301 $[-.525, -.119]$ & 2/6/32 & 961 & .041 $[.034, .048]$ & .023 $[.019, .028]$ & .001 $[0, .001]$ & .063 $[.056, .071]$ & .062 $[.054, .071]$\\
+Gemma 4 31B & .043 $[.032, .054]$ & 0/0/0 & 1,000 & .016 $[.008, .024]$ & .032 $[.026, .038]$ & .005 $[.004, .007]$ & .043 $[.034, .051]$ & .043 $[.033, .053]$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Further rates.}
+Table~\ref{tab:rates} gives the other rates planned. The realized cost keeps the luck of the hidden draw; it has the
+expectation of the Rao--Blackwellized cost and is close to it except where failures are costly (Flash with the full table, $0.325$ against $0.278$).
+Its median is below its mean for every method. In text the models' orders are cut to the true budget less often than the oracle's, which assume a flexible budget
+when the odds favor it. By stakes (Table~\ref{tab:stakes}), the frontier models lose almost nothing where No-ask loses little
+and most where it loses much; on the 105 lowest-stakes scenarios the two Qwen models still lose $0.108$ (27B) and $1.006$ (4B).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Further rates on the main test. Realized total cost: mean, median and mean of the worst 5\%. Regret: realized, without charges.
+Ordered: Rao--Blackwellized cost of the episodes that end in an order. Asked: of the questions and checks whose one-step value
+at the opening message exceeds their price, the share made (Table~\ref{tab:select} uses the multi-step value). Valueless: share of questions and checks that are multi-step valueless.
+Cut: share of orders cut to the true budget. Closed: \% of the gap from No-ask to the oracle, from the Rao--Blackwellized means.}
+\label{tab:rates}
+\setlength{\tabcolsep}{4pt}\fontsize{8}{9.5}\selectfont
+\begin{tabular}{llccccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Realized total cost}\\
+\cmidrule(lr){3-5}
+Method & Cond. & Mean & Median & Worst 5\% & Regret & Ordered & Asked & Valueless & Cut & Closed\\
+\midrule
+Qwen3-4B & T & 1.402 & .527 & 13.036 & .905 & .688 & .911 & .468 & .015 & $-$505\\
+ & P & 1.319 & .349 & 14.025 & 1.008 & .482 & .790 & .253 & .009 & $-$467\\
+ & F & .517 & .192 & 3.540 & .213 & .410 & .690 & .318 & .042 & $-$90\\
+Qwen3.6-27B & T & .365 & .175 & 2.065 & .062 & .324 & .922 & .175 & .000 & $-$27\\
+ & P & .211 & .100 & 1.409 & .076 & .195 & .771 & .059 & .001 & 42\\
+ & F & .142 & .037 & 1.038 & .082 & .135 & .602 & .028 & .073 & 78\\
+Claude Opus 5.5 & T & .142 & .062 & .934 & .053 & .141 & .890 & .006 & .005 & 76\\
+ & P & .105 & .050 & .663 & .051 & .105 & .898 & .006 & .022 & 92\\
+ & F & .092 & .037 & .619 & .053 & .088 & .913 & .000 & .052 & 100\\
+Claude Opus 5.6 & T & .116 & .050 & .768 & .055 & .116 & .900 & .011 & .005 & 87\\
+ & P & .095 & .048 & .657 & .051 & .096 & .909 & .005 & .040 & 96\\
+ & F & .093 & .037 & .620 & .052 & .088 & .926 & .000 & .053 & 100\\
+Claude Sonnet 5.5 & T & .159 & .062 & 1.166 & .061 & .152 & .831 & .021 & .000 & 67\\
+ & P & .122 & .025 & .992 & .088 & .122 & .597 & .018 & .004 & 84\\
+ & F & .098 & .033 & .702 & .064 & .096 & .690 & .003 & .053 & 96\\
+GPT-6.2 Sol & T & .116 & .062 & .709 & .048 & .117 & .957 & .012 & .006 & 86\\
+ & P & .102 & .050 & .668 & .050 & .101 & .890 & .005 & .026 & 94\\
+ & F & .093 & .037 & .620 & .052 & .088 & .920 & .000 & .050 & 100\\
+GPT-6.3 Astra & T & .114 & .050 & .841 & .058 & .102 & .926 & .005 & .013 & 91\\
+ & P & .096 & .037 & .625 & .053 & .093 & .887 & .000 & .031 & 97\\
+ & F & .093 & .037 & .622 & .052 & .088 & .922 & .000 & .052 & 100\\
+DeepSeek V4.1 Flash & T & .182 & .100 & 1.389 & .073 & .152 & .957 & .035 & .010 & 64\\
+ & P & .129 & .050 & 1.099 & .074 & .112 & .907 & .013 & .016 & 78\\
+ & F & .325 & .037 & 5.102 & .289 & .086 & .797 & .000 & .057 & 13\\
+Gemma 4 31B & T & .142 & .050 & 1.144 & .087 & .141 & .764 & .018 & .000 & 76\\
+ & P & .128 & .050 & .895 & .056 & .125 & .857 & .011 & .026 & 83\\
+ & F & .096 & .037 & .663 & .057 & .093 & .846 & .002 & .055 & 98\\
+\midrule
+Oracle & -- & .093 & .037 & .620 & .052 & -- & .924 & .000 & .053 & 100\\
+Text-prior oracle & -- & .101 & .050 & .602 & .043 & -- & .937 & .000 & .054 & 97\\
+No-question oracle & -- & .154 & .006 & 1.159 & .130 & -- & .000 & -- & .097 & 76\\
+Minimax regret & -- & .151 & .100 & .737 & .028 & -- & .974 & .003 & .028 & 73\\
+No-ask & -- & .281 & .000 & 2.868 & .281 & -- & .000 & -- & .000 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Text gap to the oracle by stakes, main test: No-ask's expected gap, given the opening message, to the order with
+perfect information.}
+\label{tab:stakes}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lccc}
+\toprule
+ & Below $0.005$ & $0.005$ to $0.05$ & At least $0.05$\\
+Model & (105) & (221) & (674)\\
+\midrule
+Qwen3-4B & 1.006 & 1.197 & 1.413\\
+Qwen3.6-27B & 0.108 & 0.301 & 0.296\\
+Claude Opus 5.5 & 0.002 & 0.045 & 0.065\\
+Claude Opus 5.6 & 0.000 & 0.013 & 0.038\\
+Claude Sonnet 5.5 & 0.010 & 0.048 & 0.089\\
+GPT-6.2 Sol & 0.002 & 0.016 & 0.038\\
+GPT-6.3 Astra & 0.001 & 0.006 & 0.029\\
+DeepSeek V4.1 Flash & 0.005 & 0.112 & 0.081\\
+Gemma 4 31B & 0.002 & 0.014 & 0.074\\
+\midrule
+Oracle's cost & 0.000 & 0.028 & 0.121\\
+No-question oracle's cost & 0.000 & 0.028 & 0.197\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Changes before the test.}
 The primary quantities changed twice, each time after development runs on 100 validation scenarios, with
 prompted models run in all three conditions, and before any test set was generated. The first plan tested, for
 each model, the share of its text-condition gap that the full table removes against one half. On validation that
@@ -2404,8 +2575,8 @@ estimand; their numbers stay out of the main text.
 
 As a sensitivity analysis, the 20 primary
 tests and their intervals are recomputed with the pigeonhole bootstrap \citep{owen2007pigeonhole}, which
-resamples items and decision weeks independently because test scenarios share both (each scenario weighted by
-its week's multiplicity times the mean multiplicity of its items), with Holm's procedure applied to them
+resamples store-item series and decision weeks independently because test scenarios share both (each scenario weighted by
+its week's multiplicity times the mean multiplicity of its series), with Holm's procedure applied to them
 separately; the claims rest on the primary tests, and any disagreement is reported. On validation runs the design
 effect, the ratio of the two-way clustered variance to the scenario-level one, was about 1.4 and did not grow with
 the number of scenarios per week, so these intervals are about 1.2 times wider. On the same runs, the detectable
@@ -2497,7 +2668,7 @@ the booking costs $4\,c_q$ and the space check $2\,c_q$, for the time they take.
 previews; in the full-table condition the lookup tool, \texttt{lookup\_loss(basis, situation)}, returns one cell and
 may be called 60 times, not counted toward the 10. Table~\ref{tab:cargo} maps the domain onto replenishment.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Replenishment and air cargo.}
 \label{tab:cargo}
@@ -2525,8 +2696,8 @@ oracle's value equals that of the best of every questioning tree (1,347 knowledg
 scenarios with 20{,}000 redraws of the hidden variables each, Monte Carlo replays of the oracle and of the no-question
 oracle match their exact expected costs (largest $|z|$ $1.35$); the identity of Proposition~\ref{prop:decomp} holds
 to $8\times10^{-15}$ on 100 validation scenarios. On 6{,}000 training draws, classifiers on every structured
-observable and the message text find no signal about either statement's truth, both being wrong, or the preferences
-(largest $|z|$ against shuffled labels $2.35$).
+observable and the message text, without the predicted variable's own hint or track record, find no signal about either
+statement's truth, both being wrong, or the preferences (largest $|z|$ against shuffled labels $2.35$).
 
 \paragraph{Value of information.}
 On the validation scenarios (development evidence), ordering at once on the best basis costs $0.319$, the oracle
@@ -2535,7 +2706,9 @@ the message at face value $0.473$. Checking the booking is worth the most: the o
 $20\%$ of episodes at the three question prices, and checks space in $5\%$; in $24\%$ of scenarios nothing is worth
 its price at the opening message. On the test, in exact expectation, the oracle costs $0.110$ and the no-question
 oracle $0.316$; the best fixed rule, at $0.246$, and the track-record rule, at $0.228$, leave $66\%$ and $57\%$ of the
-gap between them. The text-prior oracle costs $0.004$ more than the oracle (Table~\ref{tab:cargomain}).
+gap between them. The text-prior oracle costs $0.004$ more than the oracle (Table~\ref{tab:cargomain}). Given each
+test scenario's opening message, the oracle costs $0.113$ and ordering at once $0.329$; allowed only to check, the oracle costs
+$0.172$, and only to ask, $0.279$. Without the booking check it costs $0.255$; without the space check, $0.121$.
 
 \paragraph{Analysis plan.}
 Air cargo is evaluated only: nothing is trained on it, and it has no shifted test sets. Its plan has the four primary
@@ -2544,9 +2717,9 @@ of Appendix~\ref{app:release} and one more: in the full-table condition the cons
 which cells the agent looks up. Each quantity is tested by a two-way cluster-robust $t$-test over routes and ISO weeks
 \citep{cameron2011robust}, with a $G/(G-1)$ factor in each term and 18 degrees of freedom, on episode costs capped at
 1. Without the cap, a few failed episodes carry much of a mean: on centred differences from the first round, the test
-then rejects at $0.05/24$ 3.6 times as often as it should, and 1.8 times with the cap. Uncapped means are reported
+then rejects at $0.05/24$, near the strictest level used here ($0.05/16$), 3.6 times as often as it should, and 1.8 times with the cap. Uncapped means are reported
 beside the tests, and the scenario bootstrap and a two-way cluster bootstrap, which is conservative, are sensitivity
-analyses. A statement about the frontier models as a group requires all three of their contrasts to reject with the
+analyses. A statement about the frontier models as a group requires the contrasts of Opus 5.5, Sonnet and Sol all to reject with the
 same sign. For each model we report whether its contrast has the same sign in both domains, without a test. SHA-256
 hashes of the frozen plan, code and test routes:
 \begin{center}\tabfont
@@ -2560,14 +2733,14 @@ test routes & \texttt{5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d
 
 \paragraph{Results.}
 Table~\ref{tab:cargosplit} gives the three-part split and Table~\ref{tab:cargomain} the costs and behaviour. The
-frontier group rule allows no statement, since Opus's and Sonnet's contrasts reject with opposite signs. With the
+frontier group rule allows no statement, whatever Sol, not run here, would show, since Opus's and Sonnet's contrasts reject with opposite signs. With the
 table, Opus looks up $13.4$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Astra $5.8$, Qwen3-4B $3.3$ and Sonnet $1.9$,
 and Sonnet's full-table cost, $0.340$, stays above its text cost, $0.304$. Given the probabilities, Sonnet asks $0.33$
 questions per episode against $1.11$ in text, and its cost rises to $0.350$. Qwen3.6-27B ends $12\%$ of its
 full-table episodes without a plan, 59 of the 60 on a lookup call with empty or malformed arguments. Qwen3-4B places
 no plan in $25\%$, $31\%$ and $18\%$ of its text, probabilities and full-table episodes, nearly all because it wrote a
 call, mostly a check, as text instead of making it, and the cap binds in $31$--$40\%$ of its episodes, against at most $15\%$ for any other model
-in any condition. Opus 5.6 loses less than Opus 5.5 in every condition. The probabilities, added first, close most of its gap, and with
+in any condition. Opus 5.6 loses less than Opus 5.5 in all three conditions. The probabilities, added first, close most of its gap, and with
 the full table it costs $0.002$ more than the oracle, a difference the test does not separate from zero. GPT-6.3 Astra
 loses least in text, $0.013$ more than the oracle and $0.010$ $[0.007, 0.014]$ more than the text-prior oracle, so little is left to split. Six
 of its full-table episodes ended without a plan, each after a lookup gave the booking in the situation as \texttt{adopt},
@@ -2587,13 +2760,14 @@ four, though for Qwen3.6-27B it falls from $0.193$ to $0.101$.
 % (same digits). Calls with the plan under "basis", all test records on the laptop: opus56-c5test/F 150 episodes, 145 failed;
 % 0 in opus-, sonnet-, pre4b- and pre27b-c5test. 353 = scenarios without a failure of Opus 5.5 or 5.6 in the first run.
 In the first full-table run of Opus 5.6, 145 of the 500 episodes ended without a plan because the model sent its plan as one
-argument named \texttt{basis}, the name our instructions use, where the tool took five separate fields. We made the tool accept
-both forms and ran the condition again for all 500 scenarios; the tables report this second run. In the $353$ scenarios without a
-failure, the two runs cost the same ($0.0004$ apart, $[-0.003, 0.003]$). No episode of the other Claude models or the two Qwen
+argument named \texttt{basis}, the name our instructions use, where the tool took five separate fields; with these episodes at
+their cost its contrast was $-0.458$ $[-0.556, -0.360]$. We made the tool accept
+both forms and ran the condition again for all 500 scenarios; the tables report this second run. One more episode of each run failed. In the $353$ scenarios without a
+failure in either, the two runs cost the same ($0.0004$ apart, $[-0.003, 0.003]$). No episode of the other Claude models or the two Qwen
 models sent a plan this way, and Gemma had one episode without a plan. Astra sent one plan this way, and that episode
 was run again.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Three-part split on the air-cargo test (500 scenarios), with each episode's cost capped at 1: mean $[95\%$
 two-way cluster-robust interval over routes and ISO weeks$]$, unadjusted; the gap is the sum of the three parts. With
@@ -2622,7 +2796,7 @@ GPT-6.3 Astra & 0.013 & 0.006 $[0.001, 0.010]$ & $-$0.006 $[-0.017, 0.006]$ & 0.
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{The air-cargo test: total cost (Rao--Blackwellized, uncapped), gap closed (\%, no-question oracle 0, oracle
 100), questions and checks (booking and space) per episode, and the share of episodes without a plan, by condition
@@ -2665,11 +2839,11 @@ the booking in the situation as \texttt{adopt} or \texttt{reject}, the values of
 \texttt{right} or \texttt{wrong}; in one the basis was malformed; and in two the model stopped without a call. Without
 these episodes it gains more from the table, $0.038$ $[0.022, 0.054]$, so for Opus 5.5 we claim neither reading.
 
-For Sonnet the interval lies above zero, $0.057$ $[0.034, 0.080]$, with and without its 2 failed episodes. The table does not
+For Sonnet the interval lies above zero, $0.057$ $[0.034, 0.080]$, and stays there without its 2 failed episodes. The table does not
 help it: with the table alone it costs about as much as from the text ($T-C$ $0.005$ $[-0.015, 0.025]$), and in $179$ of the $500$
 episodes it looks no cost up. The probabilities hurt it, alone ($T-P$ $-0.052$ $[-0.077, -0.027]$) and added to the table
 ($C-F$ $-0.054$ $[-0.086, -0.022]$).
-For Gemma the interval lies below zero, $-0.051$ $[-0.074, -0.027]$, with and without its 8 failed episodes, each ended by a
+For Gemma the interval lies below zero, $-0.051$ $[-0.074, -0.027]$, and stays there without its 8 failed episodes, each ended by a
 lookup that gave the space in the situation as \texttt{adopt} or \texttt{reject}. The probabilities alone save it $0.045$
 $[0.028, 0.062]$ and the table alone nothing that can be told from zero, where in replenishment the table alone saves it
 more. Without the cap of 1 its interval contains zero, $-0.021$ $[-0.108, 0.066]$.
@@ -2687,7 +2861,7 @@ Against the exact planner with the same information, the text-prior oracle, ever
 than the bound of $0.005$, with and without the failed episodes. For Opus 5.6 the interval contains the bound; for Astra it does
 once the failed episodes are left out.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{The table without the probabilities in air cargo (condition C, 500 test scenarios), each episode's cost capped at 1.
 $m_C$: mean cost; $D=m_C-m_{\mathrm{TPO}}$, read against $0.005$; $P-C$: positive if the model gains more from the table
@@ -2825,7 +2999,7 @@ failures and acting on them.
 % Added 2026-12-06 night (owner): spec in model-choice-test-spec-2026-12-06.md (shared notes, experiment session).
 \section{Choosing a Model by the Value of Information}
 \label{app:choice}
-For each test scenario $s$, let $V_s=V^*(K_0)-S(K_0)$, the no-question oracle's expected total cost given the
+For each test scenario $s$, let $V_s=V(K_0)-S(K_0)$, the no-question oracle's expected total cost given the
 opening message minus the oracle's (Appendix~\ref{app:rules}): what the chance to ask and check is worth in $s$. It
 is a look-up in the scenario's tables, made before any agent acts. The set $H$ holds the quarter of test scenarios with the largest $V_s$ (ties, frequent at $V_s=0$, are
 broken by a hash of the scenario's identifier) and is fixed before any run. A pair is a cheaper model $a$ and a
