@@ -105,7 +105,8 @@ retailer confirms the overpaying for two of them. In replenishment, adding the h
 facts' probabilities, the cost of every order under every truth, or both shows what they lack, which differs by model:
 the Claude models gain more from the costs, GPT-6.3 Astra from the probabilities. The gap can be closed: given both, eight of ten models close more than half of it, and given the
 costs alone Opus 5.5 and 5.6 plan at least as well as an exact planner with the same information. In a second benchmark,
-air-cargo re-planning, the costs must be looked up, and most models lose more in using them than from lacking them.
+air-cargo re-planning, frontier models overpay again; there the costs must be looked up, and most models lose more in
+using them than from lacking them.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -127,14 +128,17 @@ exact planner knows what every order costs, but only the text's odds.}
 \label{fig:teaser}
 \end{figure}
 
-A buyer writes to a purchasing assistant: \emph{``Please place this week's order for the dairy aisle. The yogurt
-order from last week is delayed, so plan around it.''} Two things the assistant would need are missing. The buyer
-has not said whether one of the items must not run out next week, nor whether the budget can stretch.
-One thing that was said may be wrong: the records show the yogurt order arriving on time, and
-either the buyer is right and the records are stale, or the buyer misremembers. The assistant can ask, check the
-live records, or order now. Asking costs the buyer's time; checking costs less but is not free; ordering on a wrong
-assumption costs money that is only visible later. The benchmark's messages are templated versions of such
-requests (Figure~\ref{fig:episode}, Appendix~\ref{app:example}).
+% 2026-12-27: introduction rewritten after a co-author's comments; the owner confirmed the Chinese draft ("可以，改英文").
+% Order: background, importance, gap, two questions, example and method, findings, wider meaning, contributions. Each new
+% source was read on its page or abstract. Previous version: git e540ba0; the information conditions moved to Section 5.
+Language-model agents are moving from answering questions to acting for people. They are in production
+across many industries \citep{pan2026production}: a large retailer runs a shopping agent for its customers
+\citep{luo2026shopping}, and in one public trial a model ran a small shop, deciding what to stock and when to
+reorder \citep{anthropic2025vend}. But people rarely say everything, and some of what they say
+is wrong. Of 718 real requests to coding agents, 88\% gave little beyond the task itself \citep{kim2026realswe}, and
+a quarter of the questions posted on information-seeking forums rest on a false presupposition
+\citep{yu2023crepe}. Records can be wrong too: at one retailer, 65\% of nearly 370,000 inventory records were
+inaccurate \citep{dehoratius2008inaccuracy}.
 
 % Method overview, drawn at the text width (figures/src/fig-overview.tex). The buyer's sentence and track record are
 % those of validation scenario val-00038 (v2; val-00234 until 12/13); the rest is schematic. The earlier draft is kept as figures/figure1-draft.*.
@@ -156,80 +160,62 @@ fourth, for some models, gives the table alone. Schematic, no results. Costs are
 % text (fig-parts now sits with the split by question price in the appendix) and is defined here so that it floats
 % near the front. Owner 12/18: "开始调整" (layout: results earlier); more models shown than in draft C.
 
-Whether a fact is worth paying for depends on how much it could change the decision, how likely each answer is, and
-what it costs. Language-model agents appear to judge this poorly: in 43 planning tasks with hidden,
-decision-relevant facts, frontier models uncovered facts that change the optimal plan only slightly more often
-than facts that do not \citep{tang2026ask2decide}. Measuring this judgment needs the value of each fact, which is
-rarely known; asking by uncertainty or information gain \citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm}
-also pays for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi}
-rests on the model's own probabilities. No benchmark gives the exact value of every question and
-check across a multi-turn interaction in which the requester's own statement may be false. The closest work scores
-checks against an exact optimum \citep{chu2026reliance,lee2026diva} or splits a model's gap to an optimum by adding
-information \citep{zhang2026terms}; in all three the agent knows its own payoffs. We differ in three ways
-(Table~\ref{tab:related}). The losses come from a solver on public sales data and, in the text condition, are not
-told to the agent, so it must judge how much an answer could change the order. What may be false is the
-requester's own statement of a solver input, and checking it is priced in one schedule with questions about the
-requester's preferences. The second step of the split adds the consequences of each decision, not the truth, and a
-text-prior oracle prices the rates that the text withholds.
+An agent must therefore choose before it acts: ask the person, check a record, or go ahead on an assumption. Each
+choice has a price. A question takes the person's time \citep{horvitz1999principles}; a check is cheaper but not
+free; a wrong assumption costs money that often shows only later. At the retailer above, inaccurate records were
+estimated to cost a tenth of current profit \citep{raman2001execution}. What a fact is worth depends on how much its
+answer could change the decision, how likely each answer is, and what it costs. \emph{Knowing that a fact
+matters is not knowing what it is worth.}
 
-Replenishment is a natural place to study this decision. A planning model usually computes the order, and the weak point
-is its inputs. Records are often wrong: of nearly 370,000 inventory records from 37 stores of one retailer, 65\% were
-inaccurate \citep{dehoratius2008inaccuracy}. Other facts, such as an item that must not run out or a budget that can
-stretch, may be known only to the buyer. We model record error as a stale snapshot; a check returns the current value.
+Current work does not separate the two. Asking by uncertainty or information gain
+\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} also pays for answers that would not change the
+decision, and a value-of-information rule \citep{dong2026voi} rests on the model's own probabilities. Models' judgment is in
+doubt: in 43 planning tasks, frontier models uncovered the facts that change the optimal plan
+only slightly more often than facts that do not \citep{tang2026ask2decide}. The closest work compares agents with an
+exact optimum \citep{chu2026reliance,lee2026diva,zhang2026terms}, but there the agent knows its own payoffs. Real
+requests rarely say what a wrong assumption would cost, and the requester may be mistaken. No benchmark gives the
+exact value of every question and check across a multi-turn interaction in which the requester's own statement may be
+false (Table~\ref{tab:related}).
 
-Replenishment is also a setting where the value of a question can be computed rather than judged. This holds
-whenever an agent supplies the inputs of an optimization model, a solver makes the decision, and the unknowns have
-known odds and few enough values to enumerate. We build such an environment (Figure~\ref{fig:overview}). The agent never writes
-order quantities. It chooses only the \emph{basis} of the order, the assumptions it rests on: which item, if any, is
-the priority (its shortages cost more), whether the budget is fixed or may stretch, and whether to use the buyer's
-number or the records'. A sample-average-approximation (SAA) model of holding and shortage cost turns the basis into
-the optimal order, so an order's regret comes only from the assumptions the agent chose. An episode's \emph{cost} is that order's
-regret, relative to the order the true assumptions give, plus the prices of its questions and checks and any charge for
-overspending, which the prompt states on the same scale. Buyers' preferences, hints and claims are drawn from known
-distributions over a few values, and true and false claims share wording and values, so the Bayes-optimal
-ask--check--order policy, the \emph{oracle}, which knows these distributions but not the hidden facts, follows by
-backward induction. The same recipe gives a second benchmark in air cargo, where a forwarder re-plans shipments
-after a carrier's delay notice and most of the value lies in checking rather than asking; it shows that the
-measurement carries over to another decision (\S\ref{sec:env}, \S\ref{sec:results}).
+We ask two questions. Can a language-model agent tell which information is worth paying for? And when it cannot, what
+does it lack: the odds, the consequences of each choice, or the ability to use them?
 
-\paragraph{Information conditions.}
-The oracle knows the generator's probabilities and the whole \emph{outcome table}: what each basis's order would
-cost under each possible truth. A language agent reads only the text and may preview at most three bases, each
-showing what that basis's order would cost \emph{if that basis were true} (Table~\ref{tab:info}). We run each
-prompted model in three conditions: on the text alone (\emph{text}, T); also with each hidden fact's probability given
-the opening message (\emph{probabilities}, P); and also with the whole outcome table (\emph{full table}, F), the truth
-staying hidden. With $m$ a method's mean total cost and O the oracle, a model's gap in text splits into three parts:
-\begin{equation}
-\underbrace{m_T-m_O}_{\text{text gap}}=\underbrace{m_T-m_P}_{\text{probability}}+\underbrace{m_P-m_F}_{\text{consequence}}
-+\underbrace{m_F-m_O}_{\text{use}}.
-\label{eq:split}
-\end{equation}
-The \emph{probability part} is what the probabilities are worth to the model. The \emph{consequence part} is what the
-table adds: the value of an ideal what-if tool, including the computation it does for the model. The \emph{use part}
-is what the model still loses with everything the oracle uses, in choosing what to buy, when to stop and which basis
-to order on. The first two together are \emph{information}. Their sum does not depend on which is added first, and our
-pre-registered test asks whether the first two parts together exceed the third (\S\ref{sec:setup}). How the first two
-divide does, so a fourth condition gives the table without the probabilities (\emph{table alone}, C):
-comparing C with P shows which input a model lacks more, the one that, given alone, saves it more.
+We answer them for replenishment orders, where the value of a question can be computed rather than judged. A buyer
+writes to a purchasing assistant (the benchmark's messages are templated versions; Appendix~\ref{app:example}):
+\emph{``Please place this week's order for the dairy aisle. The yogurt order from last week is delayed, so plan around
+it.''} The buyer has not said whether an item must not run out, nor whether the
+budget can stretch; and the records show the yogurt arriving on time, so either they are stale or the buyer
+misremembers. The assistant can ask, check the live records, or order now (Figure~\ref{fig:overview}). It never writes
+quantities: it chooses the assumptions the order rests on, its \emph{basis}, and a sample-average-approximation (SAA)
+solver computes the optimal order on public retail sales, so an order loses money only through a wrong assumption. The
+tools list what can be asked and checked: we test whether an agent can tell what an answer is worth, not whether it
+thinks of the question. Preferences and claims are drawn from known distributions over a few values, so the
+Bayes-optimal ask--check--order policy, the \emph{oracle}, follows by backward induction, and with it the exact value of
+every question and check. The same recipe gives a second benchmark in air cargo, where a forwarder re-plans shipments
+after a carrier's delay notice.
 
-\paragraph{What the split is for.}
-Each part points to a different remedy for an assistant built around a solver: probabilities computed from
-calibrated rates, a what-if tool that reports an order's cost under every possible truth, or a better model. The text
-condition withholds rates that no reader of the text could know, so part of its gap is there by design. An exact planner
-with the table that knows only what the text states, with uniform priors on the rest (the \emph{text-prior oracle}), prices the missing rates. A model
-with the table alone holds the same information as this planner, so claims about judgment rest on that comparison, the
-use part and its split by decision.
+To see what a model lacks, we run it on the same requests with more and more information: the text alone; then also
+each hidden fact's probability; then also what every order would cost under every possible truth, the truth
+itself staying hidden. What each addition saves is what it is worth to the model; what is still lost at the end is a
+failure to use it (\S\ref{sec:setup}). An exact planner given only the text and the costs is the
+reference for a model without the probabilities.
 
-\paragraph{Where the loss arises.}
-The oracle's policy is a schedule, so each decision can be scored against the best next step, and an agent's expected
-excess cost over the oracle splits exactly into needless or mistimed questions and checks, early orders, wrong bases and
-failures to order (Proposition~\ref{prop:decomp}). It shows what a count of questions misses (Figure~\ref{fig:teaser}(b)).
+We test ten models. In replenishment, from the text alone, frontier models know which facts matter: they pay for
+$83$--$97\%$ of the facts worth their price and at most $5\%$ of the useless ones. What they misjudge is worth. They
+also pay for $19$--$41\%$ of the facts worth less than their price, against $17\%$ for the exact planner, and at our
+default costs this overpaying is the largest part of their loss. It recurs in air cargo: $26$--$30\%$ of such facts,
+against $19\%$.
 
-\paragraph{Why a scripted task.}
-Exact values need known rates, so the buyers are scripted on purpose, and the wording is drawn from phrase banks.
-The task is small by design: at most three unknowns and one false claim keep
-the oracle exact. What is tested is which facts the agent buys, when it stops and what it assumes, not how it phrases a question.
-Ordering at once on the basis best in expectation costs $0.139$ of the best order's cost on average, the oracle $0.088$ (Table~\ref{tab:main}).
+What a model lacks differs, but in replenishment two remedies close most of the gap. Given both probabilities and
+costs, eight of the ten models close more than half of it. If a model only reads and an exact solver decides
+what to ask, the total cost is within $0.001$ of the oracle's $0.088$ with Opus 5.6 or Gemma reading. Data alone are not
+enough: in air cargo, where the costs must be looked up, most models lose more in using them than from lacking them.
+
+The same choice arises wherever information has a price: whether to order a medical test
+\citep{pauker1980threshold,nori2026sequential}, interrupt a programmer \citep{trinh2026hilbench}, question a
+customer further \citep{yao2025taubench} or ask a transit operator what the data leave out
+\citep{pavia2024paratransit}. Finding the relevant fact and judging what it is worth are separate abilities, and
+agents should be tested on both.
 
 % 2026-12-18: the "Two domains, two diagnoses" paragraph (approved 12/13) was removed at the owner's direction
 % ("我这也看你"): air cargo is now a second benchmark, not a second finding. Its facts stay in the text: the lookup
@@ -241,11 +227,10 @@ Ordering at once on the basis best in expectation costs $0.139$ of the best orde
 \item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
   question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 1,000 main test scenarios on public M5
   sales, four shifted test sets, and a second domain, air cargo, with 500 test scenarios on public U.S. flight records.
-\item The measurement: information conditions that split each prompted model's gap to the oracle into probability,
+\item A measurement of what a model lacks: information conditions that split its gap to the oracle into probability,
   consequence and use parts, with a pre-registered test of information against use (\S\ref{sec:setup}).
 \item An evaluation of ten prompted models against rule baselines and parse-then-solve, with each model's excess
-  cost split exactly by decision: given the text alone, frontier models know which facts matter but pay
-  for ones that are not worth their price; in replenishment, whether they lack consequences or odds more differs by model (\S\ref{sec:results}).
+  cost split exactly by decision, and two ways to close most of the gap (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -295,8 +280,8 @@ condition of HiL-Bench \citep{trinh2026hilbench} reveal. \citet{sun2026diagnosin
 \citep{ding2026calibrate} gives an agent a prior over the hidden state, which raises how often its choices match the
 optimal policy; it is a precedent for our probabilities condition.
 
-Appendix~\ref{app:related} covers claims and checks, solvers and inventory decisions, training agents to ask, and
-costly information acquisition.
+Appendix~\ref{app:related} covers claims and checks, solvers and inventory, training agents to ask, and costly
+information.
 
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -370,6 +355,7 @@ dates, holding cost $h_i$, base shortage cost $\pi_{0,i}=5h_i$, and a nominal bu
 times the spend of the snapshot's unconstrained optimal order. Shelf prices are unit costs.
 
 \paragraph{Scripted buyers.}
+Exact values need known rates, so the buyers are scripted on purpose.
 A priority item exists with probability $0.5$ (uniform over the items, $\kappa=4$), and the budget is flexible with
 probability $0.5$ ($\varphi=0.3$), independently. Each preference is hinted truthfully in the opening message with
 probability $0.5$ (a priority item only if there is one). With probability $0.6$ the message contains one claim that differs from the snapshot: an on-hand
@@ -379,7 +365,7 @@ Each buyer has an error rate $\rho$, equally likely to be $0.05$, $0.25$, $0.5$ 
 stale) and false otherwise (the buyer misremembers), and the message carries a track record
 \emph{``$j$ of my last 10 corrections were confirmed''} with $j\sim\mathrm{Bin}(10,1-\rho)$. True and false claims
 share wording and value distributions. All text comes from phrase banks: about 20 variants per slot for training
-and, for the phrase-shift test, a separate bank of 10 variants for each of 13 slots, written before any test set by
+and, for the phrase-shift test, a separate bank of 10 per slot, written before any test set by
 another AI agent (Appendix~\ref{app:release}).
 
 
@@ -414,6 +400,28 @@ demand.
 % ---------------------------------------------------------------------------------------------------------------
 \section{Experimental Setup}
 \label{sec:setup}
+
+% 2026-12-27: moved here from the introduction and shortened (equation unchanged).
+\paragraph{Information conditions.}
+The oracle knows the generator's probabilities and the whole outcome table. A language agent reads only the text and
+may preview at most three bases, each showing what that basis's order would cost \emph{if that basis were true}
+(Table~\ref{tab:info}). We run each prompted model in three conditions: on the text alone (\emph{text}, T); also with
+each hidden fact's probability given the opening message (\emph{probabilities}, P); and also with the whole outcome
+table (\emph{full table}, F), the truth staying hidden. With $m$ a method's mean total cost and O the oracle, a
+model's gap in text splits into three parts:
+\begin{equation}
+\underbrace{m_T-m_O}_{\text{text gap}}=\underbrace{m_T-m_P}_{\text{probability}}+\underbrace{m_P-m_F}_{\text{consequence}}
++\underbrace{m_F-m_O}_{\text{use}}.
+\label{eq:split}
+\end{equation}
+The \emph{probability part} is what the probabilities are worth to the model. The \emph{consequence part} is what the
+table adds: the value of an ideal what-if tool, including the computation it does for the model. The \emph{use part}
+is what the model still loses with everything the oracle uses. Each points to its own remedy: calibrated probabilities, a
+what-if tool, or a better model. The first two together are \emph{information}, and our pre-registered test asks whether
+it exceeds the third. How the two divide depends on which is added first, so a fourth condition gives the table without
+the probabilities (\emph{table alone}, C): comparing C with P shows which input, given alone, saves a model more. The
+text withholds rates that no reader could know; the text-prior oracle below, an exact planner given
+the table and the text, prices them.
 
 \paragraph{Methods.}
 They fall into three groups (Table~\ref{tab:info}, Appendix~\ref{app:rules}).
@@ -461,8 +469,7 @@ denominator is the net value of optimal asking and checking, and the share is ne
 the no-question oracle; Table~\ref{tab:rates} gives it from No-ask, which uses no probabilities.
 Diagnostics are questions and checks per episode, the share of them that are \emph{valueless}, those no answer to
 which could improve the order (Appendix~\ref{app:voi}), the rates at which false claims are adopted and true claims
-rejected, and the format-failure rate; Appendix~\ref{app:release} lists the rest. Results are split by question
-cost and by stakes (No-ask's expected gap, given the message, to the perfect-information order; Table~\ref{tab:stakes}).
+rejected, and the format-failure rate (Table~\ref{tab:behav}); Appendix~\ref{app:release} lists the rest. Results are also split by question price and by stakes (Tables~\ref{tab:byprice} and~\ref{tab:stakes}).
 
 \paragraph{Loss decomposition.}
 The conditions split a model's gap \emph{across conditions}; the oracle's values also split it \emph{within an
@@ -618,8 +625,6 @@ from failures to order, and so does the negative contrast of Flash ($-0.30$): 31
 reply limit before ordering. Without failed episodes the two are $0.003$ and $0.063$ (Table~\ref{tab:robust}).
 Given both inputs, both Opus versions, Sol and Astra plan almost perfectly, within $0.0005$ of the oracle. So does
 parse-then-solve with Opus 5.6 or Gemma only reading the messages, within $0.001$ (Table~\ref{tab:readers}).
-In text, over $80\%$ of the cost difference between Opus 5.5 and each of the other three comes from questions and checks
-(Table~\ref{tab:decomp}).
 In text, only Opus 5.6, Sol and Astra cost less than the no-question oracle and the track-record rule; parse-then-solve
 costs less than the other seven. Given the probabilities, all five frontier models cost less than both.
 
@@ -668,8 +673,8 @@ all of their question-and-check loss. Where nothing is worth its price, the API 
 scenarios, against $17\%$ for the text-prior oracle and under $3\%$ once they see the probabilities and the table. A test
 planned in advance on Online Retail II confirms the overpaying for Opus and Sonnet (Appendix~\ref{app:followup}).
 
-Counting what a model asks misses this. The Minimax-regret rule, which buys any fact whose worst case could save more than
-its price, as the prompt's rule read literally allows (Appendix~\ref{app:prompt}), pays for $98\%$ of the facts worth
+Counting questions misses this: the Minimax-regret rule, which buys any fact whose worst case could save more than
+its price, pays for $98\%$ of the facts worth
 their price but also for $48\%$ of those worth less, and is no cheaper than ordering at once ($0.147$ against $0.139$;
 Table~\ref{tab:more}).
 
@@ -701,14 +706,18 @@ GPT-6.3 Astra & .013 & .000 & .013 & $-$.013 & 5.8 & 6\\
 \end{table}
 
 \paragraph{Air cargo.}
-Here most of the value lies in checking, above all the booking (Appendix~\ref{app:cargo}), and in condition F the agent
+% 2026-12-27: value classes for air cargo from the recorded episodes, no new runs; definition written first, scripts and
+% result in the e4ea6356 notes, cargo-which-facts-2026-12-27/ (classes recomputed with separate code: 0 of 1,852 differ).
+% Update the shares and "four" when Sol's air-cargo runs are in.
+The overpaying recurs: in text, the four frontier models run here pay for $26$--$30\%$ of the facts worth less than their
+price, against $19\%$ for the text-prior oracle (Table~\ref{tab:cargoselect}, exploratory). The Claude models also
+buy fewer of those worth it and lose most by ordering too early or on a wrong basis.
+Most of the value here lies in checking, above all the booking (Appendix~\ref{app:cargo}), and in condition F the agent
 looks up the table's cells, at most $60$ of up to $12{,}544$. Of the 16 primary tests (both Qwen models, Opus 5.5 and
 Sonnet), 12 reject. The contrast has its replenishment sign for Opus 5.5 and 5.6; for Sonnet, Gemma and both Qwen models it
 is negative, as the use part is the largest: with the lookup they still lose $0.12$ to $0.41$ to the oracle
 (Table~\ref{tab:cargoshort}). Use here includes finding the right cells. No episode uses all $60$ lookups, and Opus 5.6 comes
 within $0.002$ of the oracle with $15$ on average. Astra is within $0.013$ of the oracle from the text alone; none of its primary tests rejects.
-Behind the same lookup tool, replenishment gives Sonnet a contrast of $0.024$ $[-0.007, 0.054]$, down from $0.054$, and Opus's
-stays positive (Appendix~\ref{app:followup}).
 % Air cargo, table alone (condition C), 2026-12-24: plan cargo-table-alone-plan-2026-12-23.md (sha256 9e6f941f), runs
 % cargo/c5/runs/opus-c5table/C and opus56-c5table/C (500 each, complete 12/24 17:29), analysis
 % cargo/c5/ctable/outputs/analysis-20261224-173039.json; re-scored independently by the writing session, same numbers.
@@ -732,10 +741,9 @@ SAA model at shortage costs we set (Table~\ref{tab:costsens} varies them). Their
 are always correct, a replenishment episode contains at most one false statement, the snapshot is stale only in a claim's
 field, unlike real records, and the probabilities of hints, claims and errors are ours, in both domains; this makes the
 oracle computable. The text condition rates prompted models against probabilities the text does not state; the
-other conditions are idealized. Each added input
-also changes the prompt (the probabilities point to what matters; the table is long and does the solver's work), so
-both parts price the inputs as delivered, not information alone. The table alone was not run for Sol, Flash or GLM, and the cost
+other conditions are idealized. The table alone was not run for Sol, Flash or GLM, and the cost
 rates, which the text omits, were stated only to Opus 5.5.
+The tools list what can be asked and checked; finding the question, which real work also needs, is not tested.
 Requests follow fixed schemas of a few unknowns in two applications, worded from phrase banks (the held-out
 bank tests other wording, not free text), so the results speak only to these small, templated problems. The five frontier models come from two providers. See also
 Appendix~\ref{app:limits}.
@@ -750,8 +758,8 @@ Appendix~\ref{app:limits}.
 % 2026-12-18: the "For practice" sentence added with the owner's approval ("按新版本加"), after a check of prior
 % model-plus-solver work (cited in Appendix app:related).
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
-it lacks and how it uses what it has. In replenishment, frontier models reading only the text know which facts matter
-but pay for ones that are not worth their price. What they lack differs by model: the Claude models the consequences more, GPT-6.3 Astra the odds. Shown there what every
+it lacks and how it uses what it has. In both domains, frontier models reading only the text know which facts matter
+but pay for ones that are not worth their price. In replenishment, what they lack differs by model: the Claude models the consequences more, GPT-6.3 Astra the odds. Shown there what every
 order would cost under every truth, Opus 5.5 and 5.6 plan at least as well as an exact planner with the same
 information; with the probabilities too, four of the five frontier models all but reach the oracle.
 In air cargo, where the costs must be looked up, most models lose more in using them than from lacking them.
@@ -761,7 +769,8 @@ For practice, the results suggest that a solver doing the arithmetic is not enou
 and the probabilities of the hidden facts, computed from records, should also be handed to the model, in a form it
 uses.
 The measurement needs only an exact solver, finitely many hidden types and scripted people with known rates; we built
-it a second time for air-cargo re-planning, and it could be built for other decisions.
+it a second time for air-cargo re-planning, and it could be built for other decisions in which information has a price.
+Knowing that a fact matters is not knowing what it is worth; an agent that acts for people needs both.
 
 % Both statements are required by the ICML 2027 call and do not count toward the page limit. The owner asked on
 % 2026-12-03 to name every assistant. Named from the project notes: Claude Code (design 11/26, code, experiments,
@@ -1194,7 +1203,7 @@ Parse-then-solve & -- & 0.20 & 0.23 & 0.024 & 0.253 & 0.332 & 0.000 & --\\
 \centering\small
 \caption{The text-condition gap by decision (Proposition~\ref{prop:decomp}), means on the main test. The four parts
 sum to the expected excess cost over the oracle; the gap uses the oracle's Rao--Blackwellized cost, so the two
-differ slightly.}
+differ slightly. Over $80\%$ of the cost difference between Opus 5.5 and each of Opus 5.6, Sol and Astra comes from questions and checks.}
 \label{tab:decomp}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccccc}
@@ -1494,7 +1503,7 @@ probabilities and the table remove, $(m_T-m_F)/(m_T-m_O)$ (Table~\ref{tab:split}
 % as a path check. An independent recomputation in the writing session gave the same values. Open models (12/26):
 % anon-release results/tables/paying.csv, which reproduces the other rows; Table byprice's open rows from by_price.csv there.
 \paragraph{Which facts a model pays for.}
-The split above sorts the steps that a model takes. Table~\ref{tab:select} sorts the facts that it could pay for: the 1,859 facts open at the
+The split above sorts the steps that a model takes. Table~\ref{tab:select} sorts the facts that it could pay for (Table~\ref{tab:cargoselect} does so for air cargo): the 1,859 facts open at the
 opening messages of the main test (a preference without a hint, or a claim), by their value there. Of these, 267 are \emph{useless}, $\mathrm{VOI}_\infty=0$;
 1,133 are worth less than their price; and 459 are worth it. The table gives the share of each class that a method pays for
 at any point of the episode. In text the frontier models tell useless facts from the rest: they pay for at most $5\%$ of the
@@ -2352,7 +2361,8 @@ and $\mathrm{Var}(C_\pi)=\mathrm{Var}(\tilde C)+\E[\mathrm{Var}(C_\pi\mid\tau)]$
 Real people answer less cleanly: replying to a wrong plan, they withheld the correcting fact in 43\% of replies,
 against 7\% for an uncalibrated simulated operator \citep{tang2026ask2decide}, and agents' success rates vary by up to
 9 points with the simulating model \citep{seshadri2026lost}. The probabilities arrive in a block with its own header,
-so part of the probability part may come from the block's salience.
+so part of the probability part may come from the block's salience. The table is long and does the solver's work. Both
+parts thus price the inputs as delivered, not information alone.
 A preview reports what a solver run on assumed inputs would, an order and its cost if the
 assumptions hold, and nothing about its cost under other truths; the cap of three is our choice. With the full table
 neither limit matters.
@@ -2444,7 +2454,7 @@ scenarios on December 3, were left out of the hashed data and copied unchanged t
 hashed before any test run of the trained agent, on December 13 (seeds 2 and 3) and 14 (seed 1); the SHA-256 digests
 of the three adapters begin \texttt{08cd580a41a6} (seed 1), \texttt{2d92b67625e1} (seed 2) and \texttt{211b604dc82d}
 (seed 3), and the full digests will be included in the release. The phrase bank of the phrase-shift test was written before then by an AI agent with a
-fresh context, given the setting, the slots and formatting rules but no training wording; an automatic check then
+fresh context, given the setting, the 13 slots and formatting rules but no training wording; an automatic check then
 found four-word runs it shared with the training bank, some of them training fragments, and in two further rounds
 the agent was shown these runs and rewrote the variants that contained them, until none remained. Empty closing
 phrases match the training bank by design. The bank was used only to check that
@@ -2869,6 +2879,44 @@ Claude Opus 5.5 & .224/.194/.135 & 49/63/90 & 1.26/.62/.80 & .37/.39/.41 & 0/0/.
 Claude Opus 5.6 & .180/.127/.126 & 69/94/94 & 1.30/.91/.92 & .39/.47/.42 & 0/0/.002\\
 Claude Sonnet 5.5 & .304/.350/.340 & 12/$-$10/$-$5 & 1.11/.33/.26 & .33/.22/.17 & 0/0/.004\\
 GPT-6.3 Astra & .128/.122/.131 & 94/96/92 & 1.27/.95/.92 & .46/.51/.48 & 0/0/.012\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 2026-12-27: exploratory, from the recorded episodes (no new runs); cargo-which-facts-2026-12-27/ in the e4ea6356 notes. Cells:
+% exact counts, halves rounded up (three cells: .715, .045, .415). Loss parts: Proposition prop:decomp on the uncapped cost.
+\paragraph{Which facts a model pays for.}
+Table~\ref{tab:cargoselect} repeats Table~\ref{tab:select} for air cargo (exploratory, from the same episodes). Of the 1,852 facts open at
+the opening messages, 235 are useless, 800 are worth less than their price and 817 are worth it. The shares are ordered as in
+replenishment: in text the four frontier models pay for $2$--$9\%$ of the useless facts, $26$--$30\%$ of those worth less than their
+price and $57$--$79\%$ of those worth it. Of the second group they buy $7$ to $11$ points more than the text-prior oracle (95\%
+intervals between $5.0$ and $14.2$, clustered by route and week). Two things differ from replenishment. First, the Claude models buy
+fewer of the facts worth their price than that planner, by $4$ points (Opus 5.6) to $22$ (Sonnet); Astra does not. Second, questions
+and checks carry only $14$--$25\%$ of the Claude models' text gap (uncapped), against $42$--$45\%$ for ordering too early and
+$31$--$41\%$ for a wrong basis; for Astra they carry $79\%$. In the 109 scenarios in which nothing is worth its price at the opening
+message, the four pay in $46$--$50\%$ in text and in $1$--$7\%$ with both inputs, the text-prior oracle in $39\%$.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Air cargo: share of the facts open at the opening message that a method pays for, by the fact's value there
+(exploratory), 500 test scenarios: text\,/\,probabilities\,/\,full table.}
+\label{tab:cargoselect}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Method & Useless (235) & Below its price (800) & Worth its price (817)\\
+\midrule
+Qwen3-4B & .65\,/\,.67\,/\,.66 & .64\,/\,.72\,/\,.64 & .66\,/\,.76\,/\,.66\\
+Qwen3.6-27B & .70\,/\,.34\,/\,.25 & .75\,/\,.51\,/\,.25 & .89\,/\,.75\,/\,.59\\
+Gemma 4 31B & .29\,/\,.10\,/\,.02 & .55\,/\,.33\,/\,.07 & .79\,/\,.74\,/\,.48\\
+Claude Opus 5.5 & .06\,/\,.02\,/\,.00 & .30\,/\,.07\,/\,.07 & .69\,/\,.54\,/\,.68\\
+Claude Opus 5.6 & .05\,/\,.02\,/\,.00 & .27\,/\,.09\,/\,.06 & .75\,/\,.75\,/\,.76\\
+Claude Sonnet 5.5 & .09\,/\,.02\,/\,.02 & .29\,/\,.05\,/\,.03 & .57\,/\,.28\,/\,.23\\
+GPT-6.3 Astra & .02\,/\,.01\,/\,.00 & .26\,/\,.11\,/\,.08 & .79\,/\,.78\,/\,.77\\
+\midrule
+Oracle & .00 & .06 & .78\\
+Text-prior oracle & .00 & .19 & .79\\
+Minimax regret & .02 & .42 & .82\\
 \bottomrule
 \end{tabular}
 \end{table}
