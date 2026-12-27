@@ -10,7 +10,7 @@
 Every number is read from the experiment session's T1 results file, which is not tracked; its SHA-256 is written
 into the generated .tex. Since 2026-12-13 that is the frozen primary analysis with all five registered models
 (eval_summary.three_part and decomp_summary.overall), and the same frozen analysis of DeepSeek V4.1 Flash and of
-GPT-6.3 Astra (2026-12-20) and Claude Opus 5.6 (2026-12-23), each in its own file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
+GPT-6.3 Astra (2026-12-20), Claude Opus 5.6 (2026-12-23), and Gemma 4 31B with GLM-4.7-Flash (2026-12-26), each in a file of the same layout; the earlier descriptive file (sections B and C) is still read if given.
 Models without results get an empty dashed bar. A model with a part of negative sign has shares outside 0..1,
 which cannot be stacked: it gets a dashed bar that states its shares. Nothing here runs a model or reads a scenario.
 """
@@ -25,15 +25,18 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 NOTES = Path(r"C:\Users\chinc\AppData\Roaming\Claude\side-session-notes\local_d67f5b3c-ec05-45d1-90d2-a9b57a8bc10f")
 DEFAULT = [NOTES / "results-T1-primary-2026-12-13.json", NOTES / "results-T1-flash-2026-12-13.json",
-           NOTES / "results-T1-astra-2026-12-20.json", NOTES / "results-T1-opus56-2026-12-23.json"]
+           NOTES / "results-T1-astra-2026-12-20.json", NOTES / "results-T1-opus56-2026-12-23.json",
+           NOTES.parent / "local_e4ea6356-11f9-4105-a494-e2a678c3eb5a/glm-2026-12-26/results-T1-gemma-glm-2026-12-26.json"]
 
-# Display order, top to bottom: the frontier models, the open models, then the model added after the plan.
+# Display order, top to bottom, as in Figure 1: the frontier models, DeepSeek V4.1 Flash, the open models.
 # (label, name in the descriptive file, text-condition run tag in the primary file)
 MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Opus 5.6", None, "opus56-test"),
           ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
           ("GPT-6.2 Sol", None, "psol62q-test"), ("GPT-6.3 Astra", None, "astra-test"),
+          ("DeepSeek V4.1 Flash", None, "dsf41-test"),
+          ("Gemma 4 31B", None, "gem31b-test"), ("GLM-4.7-Flash", None, "glm47f-test"),
           ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
-          ("Qwen3-4B", "Qwen3-4B", "pre4b-test"), ("DeepSeek V4.1 Flash", None, "dsf41-test")]
+          ("Qwen3-4B", "Qwen3-4B", "pre4b-test")]
 
 # Left to right from the oracle, as in Figure 1's schematic bar: use, consequence, probability.
 PARTS_A = [("use", "use", "pUse"), ("consequence", "consequence", "pCon"), ("probability", "probability", "pPro")]
@@ -46,7 +49,7 @@ COLOURS = {"pUse": "4F86D0", "pCon": "3FAF8F", "pPro": "E6A020",
            "dAsk": "8E7CC3", "dEarly": "F0954F", "dBasis": "C9719F"}
 
 X0, W = 2.10, 4.85          # bar area: x from X0 to X0 + W (cm)
-BAR, PITCH = 0.25, 0.305    # bar height and row pitch (cm); eight models since 12/23
+BAR, PITCH = 0.25, 0.305    # bar height and row pitch (cm); ten models since 12/26
 LABEL_MIN = 0.08            # print a share inside its segment only if it is at least this wide
 HATCH = ", pattern=north east lines, pattern color=muted"
 
@@ -99,7 +102,10 @@ def bars(y_top: float, rows, parts, whisker=None, right=None) -> tuple[list[str]
                             out.append(f"\\node[anchor=west, font=\\sixpt{box}] at ({x + 0.03:.3f},{ym:.3f}) "
                                        f"{{{pct(s)}}};")
                         else:
-                            out.append(f"\\node[font=\\sixpt{box}] at ({x + w / 2:.3f},{ym:.3f}) {{{pct(s)}}};")
+                            xm = x + w / 2                 # a label the whisker would cross moves right of it
+                            if whisker is not None and whisker[i] is not None and X0 + whisker[i][1] * W > xm - 0.14 and x < X0 + whisker[i][1] * W < x + w:
+                                xm = (X0 + whisker[i][1] * W + x + w) / 2
+                            out.append(f"\\node[font=\\sixpt{box}] at ({xm:.3f},{ym:.3f}) {{{pct(s)}}};")
                 x += w
             if whisker is not None and whisker[i] is not None:
                 lo, hi = whisker[i]

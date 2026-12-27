@@ -20,7 +20,8 @@ Flash, GPT-6.3 Astra and Claude Opus 5.6 counterparts (results-T1-flash-2026-12-
 results-T1-astra-2026-12-20.json, results-T1-opus56-2026-12-23.json), all from the experiment session; the exploratory value classes (outputs/voiclass/voiclass-TPF-api.json,
 voiclass-TPF-astra.json and voiclass-TPF-opus56.json, the same classify_qc.py); the restraint counts (restraint-test-main.json). Gemma 4 31B's split is on
 ORCD only (eval-runs-v2-test-main-20261218-063551.json, SHA-256 f9f438a6...); its two numbers are copied from the
-experiment session's note results-gemma-1000-2026-12-18.md and marked as such. Nothing here runs a model or reads a
+experiment session's note results-gemma-1000-2026-12-18.md and marked as such. GLM-4.7-Flash's come from the frozen
+ia_eval on its copied records and are marked too. Nothing here runs a model or reads a
 scenario.
 """
 
@@ -53,6 +54,8 @@ SPLIT = [("Claude Opus 5.5", "opus-test"), ("Claude Opus 5.6", "opus56-test"), (
          ("GPT-6.3 Astra", "astra-test"), ("Qwen3.6-27B", "pre27b-test"), ("Qwen3-4B", "pre4b-test")]
 GEMMA = {"label": "Gemma 4 31B", "gap": 0.0531, "use": 0.0052,
          "source": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"}
+GLM = {"label": "GLM-4.7-Flash", "gap": 0.27133180236711774, "use": 0.13596382581214728,
+       "source": "frozen ia_eval on the 3,000 records copied from ORCD, 2026-12-26 (writing session, glm-2026-12-26/out)"}
 
 
 def sha(path: Path) -> str:
@@ -92,8 +95,9 @@ def collect() -> dict:
         t = three[tag]
         removed.append({"label": label, "tag": tag, "gap": t["gap"], "use": t["parts"]["use"]["mean"],
                         "removed": 1 - t["parts"]["use"]["mean"] / t["gap"]})
-    removed.append({"label": GEMMA["label"], "tag": "gem31b-test", "gap": GEMMA["gap"], "use": GEMMA["use"],
-                    "removed": 1 - GEMMA["use"] / GEMMA["gap"], "copied_from": GEMMA["source"]})
+    for m, tag in ((GEMMA, "gem31b-test"), (GLM, "glm47f-test")):
+        removed.append({"label": m["label"], "tag": tag, "gap": m["gap"], "use": m["use"],
+                        "removed": 1 - m["use"] / m["gap"], "copied_from": m["source"]})
     removed.sort(key=lambda r: -r["removed"])
     return {
         "note": "Numbers drawn in fig-story.pdf; written by fig_story.py. Panels (a) and (b) are exploratory.",

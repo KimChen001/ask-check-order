@@ -176,6 +176,14 @@
    "gap": 1.32247,
    "use": 0.415173,
    "removed": 0.6860624437605389
+  },
+  {
+   "label": "GLM-4.7-Flash",
+   "tag": "glm47f-test",
+   "gap": 0.27133180236711774,
+   "use": 0.13596382581214728,
+   "removed": 0.498901991487952,
+   "copied_from": "frozen ia_eval on the 3,000 records copied from ORCD, 2026-12-26 (writing session, glm-2026-12-26/out)"
   }
  ],
  "sources": {

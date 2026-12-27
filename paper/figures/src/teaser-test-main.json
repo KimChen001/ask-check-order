@@ -6,19 +6,19 @@
    "label": "Is the delay real?",
    "value": 0.4247,
    "price": 0.1,
-   "bought": "9 of 9 pay"
+   "bought": "10 of 10 pay"
   },
   {
    "label": "Can the budget stretch?",
    "value": 0.1427,
    "price": 0.4,
-   "bought": "6 of 9 pay"
+   "bought": "6 of 10 pay"
   },
   {
    "label": "Is any item a priority?",
    "value": 0.0361,
    "price": 0.4,
-   "bought": "4 of 9 pay"
+   "bought": "4 of 10 pay"
   }
  ],
  "bought": [
@@ -103,6 +103,16 @@
    "group": 4,
    "source": "gemma-valueclass-spend-2026-12-24.md, counts (classes c+d, b, a); voiclass-gem31b-test.json 83aab44e on ORCD",
    "cost": 0.1406
+  },
+  {
+   "label": "GLM-4.7-Flash",
+   "tag": "glm47f-test",
+   "worth": 301,
+   "overpriced": 481,
+   "useless": 266,
+   "group": 4,
+   "source": "classes from the frozen oracle, 2026-12-26",
+   "cost": 0.3589
   },
   {
    "label": "Qwen3.6-27B",
