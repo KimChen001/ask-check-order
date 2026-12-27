@@ -1,32 +1,35 @@
-"""Draw fig-story.pdf: the main-text results figure (where the loss goes, paying when nothing is worth it, what
-information removes).
+"""Draw fig-story.pdf: where each model's loss goes and what information removes (Appendix C), and write the numbers of
+fig-paying.pdf (Figure 3).
 
     python fig_story.py            collect from the result files if they are present, then draw
     python fig_story.py --draw     draw from story-test-main.json only
 
-(a) Text-condition excess cost over the oracle by decision (Proposition 1), for the six API models; the questions and
-    checks that could change the order but are worth less than their price (exploratory class (b), Appendix voi) are
-    highlighted, with their share of the excess.
-(b) In the 621 main-test scenarios in which nothing is worth its price at the opening message, the share in which each
-    API model pays for at least one question or check, in text, with the probabilities and with the full table; the
-    text-prior oracle as a reference line (exploratory, Table restraint).
-(c) Share of the text gap removed by the probabilities and the table, (m_T - m_F) / (m_T - m_O) = 1 - use / gap
+(a) Text-condition excess cost over the oracle by decision (Proposition 1), as shares, for the ten models; the questions
+    and checks that could change the order but are worth less than their price (exploratory class (b), Appendix voi) are
+    highlighted. At the right the excess itself (Table decomp, sum of parts).
+(b) Share of the text gap removed by the probabilities and the table, (m_T - m_F) / (m_T - m_O) = 1 - use / gap
     (Table split). DeepSeek V4.1 Flash is left out: 31 of its full-table episodes hit the reply limit before ordering,
     so its consequence part is negative.
+"pay" in the JSON: in the 621 main-test scenarios in which nothing is worth its price at the opening message, the share
+    in which each model pays for at least one question or check, in text, with the probabilities and with the full table
+    (exploratory, Table restraint); drawn by fig_paying.py.
 
 Sources (none of them is tracked except restraint-test-main.json; story-test-main.json keeps the numbers read and the
 SHA-256 of every file): the frozen T1 analysis (results-T1-primary-2026-12-13.json, five registered models) and its
 Flash, GPT-6.3 Astra and Claude Opus 5.6 counterparts (results-T1-flash-2026-12-13.json,
-results-T1-astra-2026-12-20.json, results-T1-opus56-2026-12-23.json), all from the experiment session; the exploratory value classes (outputs/voiclass/voiclass-TPF-api.json,
-voiclass-TPF-astra.json and voiclass-TPF-opus56.json, the same classify_qc.py); the restraint counts (restraint-test-main.json). Gemma 4 31B's split is on
-ORCD only (eval-runs-v2-test-main-20261218-063551.json, SHA-256 f9f438a6...); its two numbers are copied from the
-experiment session's note results-gemma-1000-2026-12-18.md and marked as such. GLM-4.7-Flash's come from the frozen
-ia_eval on its copied records and are marked too. Nothing here runs a model or reads a
-scenario.
+results-T1-astra-2026-12-20.json, results-T1-opus56-2026-12-23.json), all from the experiment session; the exploratory
+value classes (outputs/voiclass/voiclass-TPF-api.json, voiclass-TPF-astra.json and voiclass-TPF-opus56.json, the same
+classify_qc.py); the restraint counts (restraint-test-main.json). The loss and pay rows of the four open models come
+from the anonymous package's tables decisions.csv, step_classes.csv and paying.csv, which reproduce the API models'
+rows too. Gemma 4 31B's split is on ORCD only (eval-runs-v2-test-main-20261218-063551.json, SHA-256 f9f438a6...); its
+two numbers are copied from the experiment session's note results-gemma-1000-2026-12-18.md and marked as such.
+GLM-4.7-Flash's come from the frozen ia_eval on its copied records and are marked too. Nothing here runs a model or
+reads a scenario.
 """
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import sys
@@ -45,6 +48,8 @@ VOICLASS_ASTRA = ROOT / "outputs" / "voiclass" / "voiclass-TPF-astra.json"
 VOICLASS_OPUS56 = ROOT / "outputs" / "voiclass" / "voiclass-TPF-opus56.json"
 RESTRAINT = SRC / "restraint-test-main.json"
 DATA = SRC / "story-test-main.json"
+PACKAGE = ROOT.parent / "anon-release" / "out" / "ask-check-order" / "results" / "tables"
+DECISIONS, CLASSES, PAYING = (PACKAGE / f"{n}.csv" for n in ("decisions", "step_classes", "paying"))
 
 API = [("Claude Opus 5.5", "opus-test"), ("Claude Opus 5.6", "opus56-test"), ("Claude Sonnet 5.5", "sonnet-test"),
        ("GPT-6.2 Sol", "psol62q-test"),
@@ -52,6 +57,10 @@ API = [("Claude Opus 5.5", "opus-test"), ("Claude Opus 5.6", "opus56-test"), ("C
 SPLIT = [("Claude Opus 5.5", "opus-test"), ("Claude Opus 5.6", "opus56-test"), ("Claude Sonnet 5.5", "sonnet-test"),
          ("GPT-6.2 Sol", "psol62q-test"),
          ("GPT-6.3 Astra", "astra-test"), ("Qwen3.6-27B", "pre27b-test"), ("Qwen3-4B", "pre4b-test")]
+OPEN = [("Gemma 4 31B", "gem31b-test"), ("GLM-4.7-Flash", "glm47f-test"), ("Qwen3.6-27B", "pre27b-test"),
+        ("Qwen3-4B", "pre4b-test")]
+ORDER = ["astra-test", "psol62q-test", "opus56-test", "opus-test", "sonnet-test", "dsf41-test", "gem31b-test",
+         "glm47f-test", "pre27b-test", "pre4b-test"]          # as in fig_teaser.py
 GEMMA = {"label": "Gemma 4 31B", "gap": 0.0531, "use": 0.0052,
          "source": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"}
 GLM = {"label": "GLM-4.7-Flash", "gap": 0.27133180236711774, "use": 0.13596382581214728,
@@ -60,6 +69,11 @@ GLM = {"label": "GLM-4.7-Flash", "gap": 0.27133180236711774, "use": 0.1359638258
 
 def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def rows(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def collect() -> dict:
@@ -90,6 +104,24 @@ def collect() -> dict:
         pay.append({"label": label, "tag": tag,
                     "rates": [res[t]["restraint"]["pay_rate"] for t in (tag, tag + "-P", tag + "-F")],
                     "scenarios": res[tag]["restraint"]["scenarios"]})
+    dec = {r["Model"]: r for r in rows(DECISIONS)}
+    cls = {r["Model"]: float(r["Loss a / b / c"].split("/")[1]) for r in rows(CLASSES)}
+    paid = {(r["Method"], r["Condition"]): float(r["Nothing worth it"]) for r in rows(PAYING)}
+    n0 = pay[0]["scenarios"]
+    for r in loss:                                            # the package gives the API models' rows as well
+        assert abs(float(dec[r["label"]]["Questions and checks"]) * cls[r["label"]] - r["below_price"]) < 1e-4, r
+    for r in pay:
+        assert all(abs(paid[r["label"], c] / 100 - x) < 6e-5 for c, x in zip("TPF", r["rates"])), r
+    for label, tag in OPEN:
+        d = {k: float(v) for k, v in dec[label].items() if k != "Model"}
+        below = d["Questions and checks"] * cls[label]
+        loss.append({"label": label, "tag": tag, "below_price": below, "other_qc": d["Questions and checks"] - below,
+                     "wrong_basis": d["Wrong bases"], "early_fail": d["Early orders"] + d["Failures"],
+                     "sum": d["Sum of parts"]})
+        pay.append({"label": label, "tag": tag,
+                    "rates": [round(paid[label, c] / 100 * n0) / n0 for c in "TPF"], "scenarios": n0})
+    loss.sort(key=lambda r: ORDER.index(r["tag"]))
+    pay.sort(key=lambda r: ORDER.index(r["tag"]))
     removed = []
     for label, tag in SPLIT:
         t = three[tag]
@@ -100,11 +132,12 @@ def collect() -> dict:
                         "removed": 1 - m["use"] / m["gap"], "copied_from": m["source"]})
     removed.sort(key=lambda r: -r["removed"])
     return {
-        "note": "Numbers drawn in fig-story.pdf; written by fig_story.py. Panels (a) and (b) are exploratory.",
+        "note": "Numbers drawn in fig-story.pdf (loss, removed) and fig-paying.pdf (pay); written by fig_story.py. "
+                "loss and pay are exploratory.",
         "loss": loss, "pay": pay, "text_prior_oracle_pay": res["OracleTextPrior"]["restraint"]["pay_rate"],
         "removed": removed,
         "sources": {p.name: sha(p) for p in (PRIMARY, FLASH, ASTRA, OPUS56, VOICLASS, VOICLASS_ASTRA,
-                                                   VOICLASS_OPUS56, RESTRAINT)},
+                                                   VOICLASS_OPUS56, RESTRAINT, DECISIONS, CLASSES, PAYING)},
     }
 
 
@@ -112,7 +145,6 @@ def draw(data: dict) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
     plt.rcParams.update({
@@ -123,83 +155,51 @@ def draw(data: dict) -> None:
         "pdf.fonttype": 42, "ps.fonttype": 42, "legend.fontsize": 6.5, "legend.frameon": False,
         "axes.titlelocation": "left", "axes.titlepad": 4,
     })
-    ink, muted, grid = "#1F1F1F", "#5F5F5F", "#E6E6E6"
+    ink, muted = "#1F1F1F", "#5F5F5F"
     acc = "#1B7F8C"  # as in fig_teaser.py
     g1, g2, g3 = "#0B3954", "#A3D2D6", "#DCE5E8"
 
-    fig = plt.figure(figsize=(6.75, 2.3))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 1.0, 1.0], wspace=0.85)
-    a, b, c = (fig.add_subplot(gs[i]) for i in range(3))
+    fig = plt.figure(figsize=(6.75, 2.35))
+    a = fig.add_axes([0.135, 0.27, 0.40, 0.63])
+    c = fig.add_axes([0.735, 0.27, 0.245, 0.63])
 
-    # (a) where the loss goes
+    # (a) where the loss goes, as shares of each model's excess cost
     rows = data["loss"]
     ys = list(range(len(rows)))[::-1]
     for y, r in zip(ys, rows):
-        left = 0.0
+        left, total = 0.0, r["below_price"] + r["other_qc"] + r["wrong_basis"] + r["early_fail"]
         for v, col in ((r["below_price"], acc), (r["other_qc"], g3), (r["wrong_basis"], g2), (r["early_fail"], g1)):
-            a.barh(y, v, left=left, height=0.55, color=col, edgecolor="white", linewidth=0.6)
-            left += v
-        share = f"{r['below_price'] / r['sum']:.0%}"
-        if r["below_price"] >= 0.012:
-            a.text(r["below_price"] / 2, y, share, ha="center", va="center", color="white", fontsize=6.5)
-        else:                                # too narrow for the label: put it after the bar
-            a.text(left + 0.0015, y, share, ha="left", va="center", color=ink, fontsize=6.5)
+            a.barh(y, v / total, left=left, height=0.66, color=col, edgecolor="white", linewidth=0.6)
+            left += v / total
+        share = r["below_price"] / r["sum"]
+        a.text(share / 2, y, f"{share:.0%}", ha="center", va="center", color="white", fontsize=6.5)
+        a.text(1.10, y, f"{r['sum']:.3f}", ha="right", va="center", color=ink, fontsize=6.5)
+    a.text(1.10, len(rows) - 0.35, "excess", ha="right", va="bottom", color=muted, fontsize=6.5)
     a.set_yticks(ys, [r["label"] for r in rows])
-    a.set_xlim(0, 0.085)
-    a.set_xlabel("excess cost over the oracle, text")
-    a.xaxis.grid(True, color=grid, linewidth=0.5); a.set_axisbelow(True)
+    a.set_xlim(0, 1.0); a.set_ylim(-0.6, len(rows) - 0.4)
+    a.set_xticks([0, .25, .5, .75, 1], ["0", "25%", "50%", "75%", "100%"])
+    a.set_xlabel("share of the excess cost over the oracle, text")
     a.spines["left"].set_visible(False)
-    a.set_title("(a) Where the loss goes")
-    a.legend(handles=[Patch(color=acc, label="questions, checks worth\nless than their price"),
-                      Patch(color=g3, label="other questions, checks"),
-                      Patch(color=g2, label="wrong bases"), Patch(color=g1, label="early orders, failures")],
-             loc="upper center", bbox_to_anchor=(0.42, -0.3), ncol=2, handlelength=1, columnspacing=0.8,
-             handletextpad=0.4)
+    a.set_title("(a) Where the loss goes", x=-0.33)
+    fig.legend(handles=[Patch(color=acc, label="questions, checks worth less than their price"),
+                        Patch(color=g3, label="other questions, checks"),
+                        Patch(color=g2, label="wrong bases"), Patch(color=g1, label="early orders, failures")],
+               loc="lower left", bbox_to_anchor=(0.012, -0.015), ncol=4, handlelength=1, columnspacing=1.2,
+               handletextpad=0.4)
 
-    # (b) paying when nothing is worth it
-    rows = data["pay"]
-    tpo = data["text_prior_oracle_pay"]
-    ys = list(range(len(rows)))[::-1]
-    b.axvline(tpo, color=muted, linestyle=(0, (2, 1.5)), linewidth=0.7)
-    b.text(tpo + 0.01, len(rows) + 0.35, f"exact planner,\ntext + costs: {tpo:.0%}", fontsize=6,
-           color=muted, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
-    for y, r in zip(ys, rows):
-        t, p, f = r["rates"]
-        b.plot([f, t], [y, y], color=g3, linewidth=1.2, zorder=1)
-        b.scatter([f], [y], s=14, color=g1, zorder=3, linewidth=0)
-        b.scatter([p], [y], s=14, facecolor="white", edgecolor=g1, zorder=3, linewidth=0.8)
-        b.scatter([t], [y], s=22, color=acc, zorder=4, linewidth=0)
-    b.set_yticks(ys, [r["label"] for r in rows])
-    b.set_xlim(-0.02, 0.53); b.set_ylim(-0.6, len(rows) + 0.35)
-    b.set_xticks([0, .25, .5], ["0", "25%", "50%"])
-    b.set_xlabel(f"share of the {rows[0]['scenarios']} scenarios with nothing\nworth its price in which the model pays")
-    b.xaxis.grid(True, color=grid, linewidth=0.5); b.set_axisbelow(True)
-    b.spines["left"].set_visible(False)
-    b.set_title("(b) Paying when nothing is worth it")
-    b.legend(handles=[Line2D([], [], marker="o", color="none", markerfacecolor=acc, markeredgewidth=0,
-                             markersize=4.5, label="text"),
-                      Line2D([], [], marker="o", color="none", markerfacecolor="white", markeredgecolor=g1,
-                             markersize=4, label="+ probabilities"),
-                      Line2D([], [], marker="o", color="none", markerfacecolor=g1, markeredgewidth=0, markersize=4,
-                             label="+ table")],
-             loc="upper center", bbox_to_anchor=(0.5, -0.42), ncol=3, handletextpad=0.1, columnspacing=0.8)
-
-    # (c) what information removes
+    # (b) what information removes
     rows = data["removed"]
     ys = list(range(len(rows)))[::-1]
     for y, r in zip(ys, rows):
-        c.barh(y, r["removed"], height=0.6, color=g2, edgecolor="white", linewidth=0.5)
-    c.plot([0.5, 0.5], [-0.6, len(rows) - 0.45], color=ink, linewidth=0.7, linestyle=(0, (4, 2)))
-    c.text(0.5, len(rows) - 0.4, "half", fontsize=6.5, va="bottom", ha="center")
+        c.barh(y, r["removed"], height=0.66, color=g2, edgecolor="white", linewidth=0.5)
+        c.text(r["removed"] - 0.02, y, f"{r['removed']:.0%}", ha="right", va="center", color=ink, fontsize=6.5)
     c.set_yticks(ys, [r["label"] for r in rows])
-    c.set_xlim(0, 1.05); c.set_ylim(-0.6, len(rows) + 0.2)
+    c.set_xlim(0, 1.0); c.set_ylim(-0.6, len(rows) - 0.4)
     c.set_xticks([0, .5, 1], ["0", "50%", "100%"])
     c.set_xlabel("share of the text gap removed by\nthe probabilities and the table")
-    c.xaxis.grid(True, color=grid, linewidth=0.5); c.set_axisbelow(True)
     c.spines["left"].set_visible(False)
-    c.set_title("(c) What information removes")
+    c.set_title("(b) What information removes", x=-0.5)
 
-    fig.subplots_adjust(left=0.135, right=0.955, top=0.91, bottom=0.36)
     fig.savefig(FIG / "fig-story.pdf")
     if "--png" in sys.argv:
         fig.savefig(sys.argv[sys.argv.index("--png") + 1], dpi=300)
@@ -208,7 +208,8 @@ def draw(data: dict) -> None:
 
 if __name__ == "__main__":
     if "--draw" not in sys.argv and all(p.exists() for p in (PRIMARY, FLASH, ASTRA, OPUS56, VOICLASS, VOICLASS_ASTRA,
-                                                        VOICLASS_OPUS56, RESTRAINT)):
+                                                        VOICLASS_OPUS56, RESTRAINT, DECISIONS, CLASSES,
+                                                        PAYING)):
         DATA.write_text(json.dumps(collect(), indent=1) + "\n", encoding="utf-8")
     draw(json.loads(DATA.read_text(encoding="utf-8")))
     print("wrote", FIG / "fig-story.pdf")

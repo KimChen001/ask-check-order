@@ -1229,7 +1229,7 @@ GLM-4.7-Flash & 0.2713 & 0.2717 & 0.1566 & 0.0122 & 0.0709 & 0.0319\\
 \includegraphics{figures/fig-parts.pdf}
 \caption{Main test. (a) Text gap to the oracle by part, as shares, with the use share's 95\% interval; gap $=$
 text $-$ oracle (Table~\ref{tab:split}). (b) Questions per episode by question price: six API models, the oracle
-and, in text, the text-prior oracle (Table~\ref{tab:byprice}). DeepSeek V4.1 Flash is shown as numbers,
+and, in text, the text-prior oracle (Table~\ref{tab:byprice} adds the open models). DeepSeek V4.1 Flash is shown as numbers,
 not a bar: its consequence part is negative, because 31 of its 1,000 full-table episodes hit the reply limit before
 ordering.}
 \label{fig:parts}
@@ -1243,6 +1243,8 @@ From Opus 5.5 to 5.6 the text gap falls by about half, by $0.025$ $[0.018, 0.033
 Table~\ref{tab:byprice} splits the main test by question price, as planned (\S\ref{sec:setup}), and
 Figure~\ref{fig:parts}(b) plots its questions. In text, the six API models ask more often than the oracle at every price, and more often than the
 text-prior oracle at every price but Astra at $c_q=0.05$ ($0.70$ against $0.78$); with the table, their questions fall to about the oracle's or below.
+The questions of GLM and the two Qwen models hardly change with the price: $0.37$--$0.41$, $1.11$--$1.18$ and $1.63$--$1.81$ per
+episode in text.
 In text, Opus 5.5 costs $0.024$ more than Sol, and $0.017$ of
 this comes from asking about the priority item when that is not worth the price.
 
@@ -1281,6 +1283,18 @@ GPT-6.3 Astra & T & 0.70 & 0.41 & 0.077 & 0.36 & 0.26 & 0.106 & 0.05 & 0.21 & 0.
 DeepSeek V4.1 Flash & T & 1.02 & 0.44 & 0.073 & 0.81 & 0.32 & 0.162 & 0.21 & 0.26 & 0.261\\
  & P & 0.74 & 0.45 & 0.091 & 0.37 & 0.30 & 0.142 & 0.02 & 0.23 & 0.170\\
  & F & 0.40 & 0.33 & 0.383 & 0.10 & 0.19 & 0.306 & 0 & 0.15 & 0.153\\
+Gemma 4 31B & T & 0.43 & 0.47 & 0.075 & 0.23 & 0.35 & 0.139 & 0.04 & 0.31 & 0.204\\
+ & P & 0.62 & 0.46 & 0.066 & 0.37 & 0.35 & 0.133 & 0.07 & 0.30 & 0.173\\
+ & F & 0.43 & 0.37 & 0.056 & 0.11 & 0.22 & 0.099 & 0 & 0.18 & 0.121\\
+GLM-4.7-Flash & T & 0.38 & 0.69 & 0.204 & 0.37 & 0.63 & 0.279 & 0.41 & 0.67 & 0.580\\
+ & P & 0.33 & 0.60 & 0.143 & 0.34 & 0.54 & 0.227 & 0.37 & 0.59 & 0.480\\
+ & F & 0.10 & 0.35 & 0.145 & 0.10 & 0.31 & 0.196 & 0.08 & 0.39 & 0.324\\
+Qwen3.6-27B & T & 1.16 & 0.52 & 0.098 & 1.18 & 0.45 & 0.371 & 1.11 & 0.47 & 0.611\\
+ & P & 0.59 & 0.38 & 0.084 & 0.57 & 0.33 & 0.161 & 0.41 & 0.33 & 0.386\\
+ & F & 0.27 & 0.32 & 0.091 & 0.08 & 0.24 & 0.145 & 0.04 & 0.24 & 0.168\\
+Qwen3-4B & T & 1.75 & 0.97 & 0.869 & 1.63 & 0.98 & 1.175 & 1.81 & 0.99 & 2.140\\
+ & P & 0.98 & 0.64 & 1.154 & 0.83 & 0.57 & 1.205 & 1.00 & 0.63 & 1.604\\
+ & F & 1.17 & 0.54 & 0.258 & 1.02 & 0.46 & 0.388 & 0.99 & 0.44 & 0.840\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1461,25 +1475,24 @@ class-(b) steps they take, which the next split compares with the text-prior ora
 Qwen3-4B's loss lies in valueless steps, mostly repeated questions and checks when no claim was made. Given the
 probabilities, class (b) still carries $87$--$99\%$ of the smaller loss ($73\%$ for GLM, $67\%$ for Qwen3-4B); given the table as
 well, $96$--$99\%$ of the steps of both Opus versions, Sol, Astra and Flash are the oracle's own ($91\%$ for Gemma,
-$88\%$ for Sonnet, $69\%$ for Qwen3.6-27B, $35\%$ for GLM). Figure~\ref{fig:story} puts the main-test results side by side.
+$88\%$ for Sonnet, $69\%$ for Qwen3.6-27B, $35\%$ for GLM). Figure~\ref{fig:story} shows where each model's loss goes and how much of it the inputs remove.
 
 \begin{figure*}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-story.pdf}
 \caption{Main test (1,000 scenarios). (a) Each model's excess cost over the oracle in text, cut by decision
-(Proposition~\ref{prop:decomp}); labeled with its share of the excess: questions and checks that could change the
-order but are worth less than their price. (b) In the 621 scenarios in which nothing is worth its price at the
-opening message, the share in which a model pays for a question or check; dashed: the text-prior oracle. Panels (a)
-and (b) are exploratory (Appendix~\ref{app:voi}). (c) Share of the text gap that the probabilities and the table
-remove, $(m_T-m_F)/(m_T-m_O)$ (Table~\ref{tab:split}). DeepSeek V4.1 Flash is left out of (c): 31 of its 1,000
-full-table episodes hit the reply limit before ordering.}
+(Proposition~\ref{prop:decomp}; Table~\ref{tab:decomp}), as shares; at the right, the excess itself. Labeled: questions and
+checks that could change the order but are worth less than their price (exploratory). (b) Share of the text gap that the
+probabilities and the table remove, $(m_T-m_F)/(m_T-m_O)$ (Table~\ref{tab:split}). DeepSeek V4.1 Flash is left out of
+(b): 31 of its 1,000 full-table episodes hit the reply limit before ordering.}
 \label{fig:story}
 \end{figure*}
 
 % 2026-12-14: exploratory (chosen after the results were read), from figures/src/restraint-test-main.json (sha256
 % 17e1527b..., written by figures/src/restraint.py): V_s from the freeze file outputs/route-H-test-main.json
 % (f934a7b2), per-episode rows from the frozen evaluations of 12/11 and 12/13 and Sol's local runs; Opus recomputed
-% as a path check. An independent recomputation in the writing session gave the same values. TBD: Qwen rows (ORCD).
+% as a path check. An independent recomputation in the writing session gave the same values. Open models (12/26):
+% anon-release results/tables/paying.csv, which reproduces the other rows; Table byprice's open rows from by_price.csv there.
 \paragraph{Which facts a model pays for.}
 The split above sorts the steps that a model takes. Table~\ref{tab:select} sorts the facts that it could pay for: the 1,859 facts open at the
 opening messages of the main test (a preference without a hint, or a claim), by their value there. Of these, 267 are \emph{useless}, $\mathrm{VOI}_\infty=0$;
@@ -1533,12 +1546,14 @@ $c_q=0.40$, against 113 of the 329 at $0.05$), so this split overlaps the split 
 text, the six API models pay in $23$--$50\%$ of the scenarios with $V_s=0$, the text-prior oracle in $17\%$; at
 $c_q=0.40$, in $12$--$31\%$ against $2\%$. With the probabilities they pay in $10$--$25\%$, and with the table in
 under $3\%$. Where something is worth its price, they pay in $91$--$99\%$ in text; with the probabilities, Sonnet
-pays in only $71\%$. The Minimax-regret rule pays in half of the scenarios with $V_s=0$, and Solver impact in $85\%$
+pays in only $71\%$. Where $V_s=0$, Gemma
+pays in $25\%$ in text, $30\%$ with the probabilities and $3\%$ with the table; GLM and the two Qwen models pay in
+$69$--$100\%$ in text and still in $14$--$57\%$ with the table. The Minimax-regret rule pays in half of the scenarios with $V_s=0$, and Solver impact in $85\%$
 of them at $c_q=0.05$ but in none at $c_q=0.40$. Over all 1,000 scenarios the Minimax-regret rule is no cheaper than
 ordering at once: its paired cost difference from the no-question oracle is $0.008$ $[-0.003, 0.018]$. The prompt asks the agent to ask or check only when the answer
 could change the order by more than it costs (Appendix~\ref{app:prompt}); read literally, this allows every purchase
 the Minimax-regret rule makes. The rule is the same in all three conditions, and with the probabilities and the
-table the same models pay in under $3\%$ of the scenarios with $V_s=0$.
+table the API models pay in under $3\%$ of the scenarios with $V_s=0$.
 
 \begin{table}[!htbp]
 \centering\small
@@ -1576,6 +1591,18 @@ GPT-6.3 Astra & T & .229 & .451 & .257 & .122 & .982\\
 DeepSeek V4.1 Flash & T & .501 & .717 & .654 & .306 & .987\\
  & P & .248 & .496 & .290 & .122 & .963\\
  & F & .005 & .009 & .005 & .003 & .871\\
+Gemma 4 31B & T & .254 & .354 & .257 & .214 & .836\\
+ & P & .300 & .416 & .346 & .221 & .926\\
+ & F & .034 & .035 & .037 & .031 & .910\\
+GLM-4.7-Flash & T & .688 & .690 & .650 & .714 & .865\\
+ & P & .593 & .540 & .551 & .643 & .810\\
+ & F & .316 & .212 & .299 & .367 & .509\\
+Qwen3.6-27B & T & .824 & .814 & .827 & .827 & .953\\
+ & P & .485 & .416 & .509 & .493 & .852\\
+ & F & .140 & .106 & .121 & .167 & .707\\
+Qwen3-4B & T & 1.000 & 1.000 & 1.000 & 1.000 & .997\\
+ & P & .548 & .478 & .472 & .629 & .831\\
+ & F & .573 & .584 & .537 & .595 & .823\\
 \bottomrule
 \end{tabular}
 \end{table}

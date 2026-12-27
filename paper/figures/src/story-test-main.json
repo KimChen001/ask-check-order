@@ -1,32 +1,14 @@
 {
- "note": "Numbers drawn in fig-story.pdf; written by fig_story.py. Panels (a) and (b) are exploratory.",
+ "note": "Numbers drawn in fig-story.pdf (loss, removed) and fig-paying.pdf (pay); written by fig_story.py. loss and pay are exploratory.",
  "loss": [
   {
-   "label": "Claude Opus 5.5",
-   "tag": "opus-test",
-   "below_price": 0.03752758732733823,
-   "other_qc": 0.0003088126726617721,
-   "wrong_basis": 0.0132914,
-   "early_fail": 0.00229481,
-   "sum": 0.0534226
-  },
-  {
-   "label": "Claude Opus 5.6",
-   "tag": "opus56-test",
-   "below_price": 0.016444497465411163,
-   "other_qc": 0.0005164451344108652,
-   "wrong_basis": 0.00991473069750321,
-   "early_fail": 0.0013826276664106341,
-   "sum": 0.02825830096373587
-  },
-  {
-   "label": "Claude Sonnet 5.5",
-   "tag": "sonnet-test",
-   "below_price": 0.04535596732400361,
-   "other_qc": 0.0015169326759963894,
-   "wrong_basis": 0.0129882,
-   "early_fail": 0.01126295,
-   "sum": 0.0711241
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
+   "below_price": 0.008840192502116742,
+   "other_qc": 0.0002914159545029521,
+   "wrong_basis": 0.005184387818857898,
+   "early_fail": 0.006274480769481412,
+   "sum": 0.020590477044959008
   },
   {
    "label": "GPT-6.2 Sol",
@@ -38,13 +20,31 @@
    "sum": 0.0297685
   },
   {
-   "label": "GPT-6.3 Astra",
-   "tag": "astra-test",
-   "below_price": 0.008840192502116742,
-   "other_qc": 0.0002914159545029521,
-   "wrong_basis": 0.005184387818857898,
-   "early_fail": 0.006274480769481412,
-   "sum": 0.020590477044959008
+   "label": "Claude Opus 5.6",
+   "tag": "opus56-test",
+   "below_price": 0.016444497465411163,
+   "other_qc": 0.0005164451344108652,
+   "wrong_basis": 0.00991473069750321,
+   "early_fail": 0.0013826276664106341,
+   "sum": 0.02825830096373587
+  },
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "below_price": 0.03752758732733823,
+   "other_qc": 0.0003088126726617721,
+   "wrong_basis": 0.0132914,
+   "early_fail": 0.00229481,
+   "sum": 0.0534226
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "below_price": 0.04535596732400361,
+   "other_qc": 0.0015169326759963894,
+   "wrong_basis": 0.0129882,
+   "early_fail": 0.01126295,
+   "sum": 0.0711241
   },
   {
    "label": "DeepSeek V4.1 Flash",
@@ -54,36 +54,52 @@
    "wrong_basis": 0.011702400723634323,
    "early_fail": 0.015763875468634177,
    "sum": 0.07933590404414936
+  },
+  {
+   "label": "Gemma 4 31B",
+   "tag": "gem31b-test",
+   "below_price": 0.020688480000000002,
+   "other_qc": 0.000911519999999999,
+   "wrong_basis": 0.0259,
+   "early_fail": 0.0055,
+   "sum": 0.053
+  },
+  {
+   "label": "GLM-4.7-Flash",
+   "tag": "glm47f-test",
+   "below_price": 0.10816361999999999,
+   "other_qc": 0.04843638,
+   "wrong_basis": 0.0709,
+   "early_fail": 0.0441,
+   "sum": 0.2717
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "tag": "pre27b-test",
+   "below_price": 0.17110543,
+   "other_qc": 0.05519457,
+   "wrong_basis": 0.0061,
+   "early_fail": 0.0443,
+   "sum": 0.2768
+  },
+  {
+   "label": "Qwen3-4B",
+   "tag": "pre4b-test",
+   "below_price": 0.20519468000000002,
+   "other_qc": 0.20900532,
+   "wrong_basis": 0.1691,
+   "early_fail": 0.7386,
+   "sum": 1.3219
   }
  ],
  "pay": [
   {
-   "label": "Claude Opus 5.5",
-   "tag": "opus-test",
+   "label": "GPT-6.3 Astra",
+   "tag": "astra-test",
    "rates": [
-    0.42995169082125606,
-    0.21578099838969403,
-    0.00644122383252818
-   ],
-   "scenarios": 621
-  },
-  {
-   "label": "Claude Opus 5.6",
-   "tag": "opus56-test",
-   "rates": [
-    0.28019323671497587,
-    0.11755233494363929,
-    0.0
-   ],
-   "scenarios": 621
-  },
-  {
-   "label": "Claude Sonnet 5.5",
-   "tag": "sonnet-test",
-   "rates": [
-    0.4444444444444444,
-    0.12399355877616747,
-    0.02254428341384863
+    0.2286634460547504,
+    0.10305958132045089,
+    0.00322061191626409
    ],
    "scenarios": 621
   },
@@ -98,12 +114,32 @@
    "scenarios": 621
   },
   {
-   "label": "GPT-6.3 Astra",
-   "tag": "astra-test",
+   "label": "Claude Opus 5.6",
+   "tag": "opus56-test",
    "rates": [
-    0.2286634460547504,
-    0.10305958132045089,
-    0.00322061191626409
+    0.28019323671497587,
+    0.11755233494363929,
+    0.0
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Claude Opus 5.5",
+   "tag": "opus-test",
+   "rates": [
+    0.42995169082125606,
+    0.21578099838969403,
+    0.00644122383252818
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "tag": "sonnet-test",
+   "rates": [
+    0.4444444444444444,
+    0.12399355877616747,
+    0.02254428341384863
    ],
    "scenarios": 621
   },
@@ -114,6 +150,46 @@
     0.500805152979066,
     0.24798711755233493,
     0.004830917874396135
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Gemma 4 31B",
+   "tag": "gem31b-test",
+   "rates": [
+    0.25442834138486314,
+    0.2995169082125604,
+    0.033816425120772944
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "GLM-4.7-Flash",
+   "tag": "glm47f-test",
+   "rates": [
+    0.6876006441223832,
+    0.5925925925925926,
+    0.31561996779388085
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "tag": "pre27b-test",
+   "rates": [
+    0.8244766505636071,
+    0.48470209339774556,
+    0.14009661835748793
+   ],
+   "scenarios": 621
+  },
+  {
+   "label": "Qwen3-4B",
+   "tag": "pre4b-test",
+   "rates": [
+    1.0,
+    0.5475040257648953,
+    0.573268921095008
    ],
    "scenarios": 621
   }
@@ -194,6 +270,9 @@
   "voiclass-TPF-api.json": "89ef8fc44bbd42201c1da1a113e9817410c2f3fa928ebd63a6c99578ce5e83e1",
   "voiclass-TPF-astra.json": "ccedb8c1098b57deee64063abeeeef43484a5ecc0bfa341d9ea5cc1d6c757c5e",
   "voiclass-TPF-opus56.json": "8745e2baa42531b01bc8c8e494b7ff7b0e727bc9be800c8263738e9a2877824e",
-  "restraint-test-main.json": "b2b5ea84902f7e06ceb45dca003b01d01f281421a40bf59766f5a68eed5f5cc4"
+  "restraint-test-main.json": "b2b5ea84902f7e06ceb45dca003b01d01f281421a40bf59766f5a68eed5f5cc4",
+  "decisions.csv": "f083400e607617a7e1afe8f95a309121dde6791ac4a7ebb87ccd8476dcf506ae",
+  "step_classes.csv": "de5d208d5764d9f3d322d1324ac386b9d9cffa0c84eff122c81b34e4dcb12d9e",
+  "paying.csv": "5d1c6227d4644576082ae16ae7d9db349e48010a16a3c6e19eb6003d4ee3d319"
  }
 }
