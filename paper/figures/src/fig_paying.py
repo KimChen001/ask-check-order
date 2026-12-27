@@ -28,7 +28,7 @@ b.set_xticks([0, .25, .5, .75, 1], ["0%", "25%", "50%", "75%", "100%"]); b.tick_
 b.xaxis.grid(True, color="#E6E6E6", linewidth=0.5); b.set_axisbelow(True)
 fig.legend(handles=[Line2D([], [], marker="o", color="none", markerfacecolor=acc, markeredgewidth=0, markersize=4.8, label="text only"),
     Line2D([], [], marker="o", color="none", markerfacecolor="white", markeredgecolor="#5F5F5F", markersize=4.2, label="+ probabilities"),
-    Line2D([], [], marker="o", color="none", markerfacecolor=g1, markeredgewidth=0, markersize=4.2, label="+ outcome table")],
+    Line2D([], [], marker="o", color="none", markerfacecolor=g1, markeredgewidth=0, markersize=4.2, label="+ probabilities and outcome table")],
     loc="lower center", bbox_to_anchor=(0.5, -0.03), ncol=3, handletextpad=0.1, columnspacing=1.0)
 fig.savefig(SRC.parent / "fig-paying.pdf")
 if len(sys.argv) > 1: fig.savefig(sys.argv[1], dpi=260)

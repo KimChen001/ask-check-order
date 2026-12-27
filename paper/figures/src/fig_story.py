@@ -21,9 +21,8 @@ results-T1-astra-2026-12-20.json, results-T1-opus56-2026-12-23.json), all from t
 value classes (outputs/voiclass/voiclass-TPF-api.json, voiclass-TPF-astra.json and voiclass-TPF-opus56.json, the same
 classify_qc.py); the restraint counts (restraint-test-main.json). The loss and pay rows of the four open models come
 from the anonymous package's tables decisions.csv, step_classes.csv and paying.csv, which reproduce the API models'
-rows too. Gemma 4 31B's split is on ORCD only (eval-runs-v2-test-main-20261218-063551.json, SHA-256 f9f438a6...); its
-two numbers are copied from the experiment session's note results-gemma-1000-2026-12-18.md and marked as such.
-GLM-4.7-Flash's come from the frozen ia_eval on its copied records and are marked too. Nothing here runs a model or
+rows too. The splits of Gemma 4 31B and
+GLM-4.7-Flash come from the frozen ia_eval on their records copied from ORCD and are marked. Nothing here runs a model or
 reads a scenario.
 """
 
@@ -61,8 +60,8 @@ OPEN = [("Gemma 4 31B", "gem31b-test"), ("GLM-4.7-Flash", "glm47f-test"), ("Qwen
         ("Qwen3-4B", "pre4b-test")]
 ORDER = ["astra-test", "psol62q-test", "opus56-test", "opus-test", "sonnet-test", "dsf41-test", "gem31b-test",
          "glm47f-test", "pre27b-test", "pre4b-test"]          # as in fig_teaser.py
-GEMMA = {"label": "Gemma 4 31B", "gap": 0.0531, "use": 0.0052,
-         "source": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"}
+GEMMA = {"label": "Gemma 4 31B", "gap": 0.05302245594976766, "use": 0.0052027321683220246,
+         "source": "frozen ia_eval on the 3,000 records copied from ORCD, 2026-12-26 (writing session, glm-2026-12-26/out)"}
 GLM = {"label": "GLM-4.7-Flash", "gap": 0.27133180236711774, "use": 0.13596382581214728,
        "source": "frozen ia_eval on the 3,000 records copied from ORCD, 2026-12-26 (writing session, glm-2026-12-26/out)"}
 

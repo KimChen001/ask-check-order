@@ -564,7 +564,7 @@ Claude Sonnet 5.5 & 0.0714 & 0.0366 $[0.0251, 0.0528]$ & 0.0261 $[0.0204, 0.0322
 GPT-6.2 Sol & 0.0298 & 0.0159 $[0.0118, 0.0201]$ & 0.0136 $[0.0106, 0.0169]$ & 0.0003 $[0.0001, 0.0005]$ & 0.0293 $[0.0248, 0.0340]$\\
 GPT-6.3 Astra & 0.0208 & 0.0150 $[0.0072, 0.0285]$ & 0.0057 $[0.0043, 0.0073]$ & 0.0001 $[0.0000, 0.0001]$ & 0.0206 $[0.0128, 0.0343]$\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0324 $[0.0023, 0.0654]$ & $-$0.1432 $[-0.2312, -0.0637]$ & 0.1905 $[0.1143, 0.2752]$ & $-$0.3012 $[-0.4762, -0.1475]$\\
-Gemma 4 31B & 0.0531 & 0.0158 $[0.0086, 0.0237]$ & 0.0321 $[0.0262, 0.0383]$ & 0.0052 $[0.0036, 0.0070]$ & 0.0426 $[0.0342, 0.0514]$\\
+Gemma 4 31B & 0.0530 & 0.0158 $[0.0086, 0.0237]$ & 0.0321 $[0.0262, 0.0383]$ & 0.0052 $[0.0036, 0.0070]$ & 0.0426 $[0.0342, 0.0514]$\\
 GLM-4.7-Flash & 0.2713 & 0.0715 $[0.0360, 0.1142]$ & 0.0638 $[0.0354, 0.0886]$ & 0.1360 $[0.1162, 0.1619]$ & $-$0.0006 $[-0.0605, 0.0543]$\\
 \bottomrule
 \end{tabular}
@@ -605,7 +605,7 @@ generated, so the test checks a pattern seen on validation (Appendix~\ref{app:re
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-paying.pdf}
-\caption{In 621 main-test scenarios no question or check is worth its price. Dots: how often a model pays for one
+\caption{In 621 of 1,000 main-test scenarios no question or check is worth its price. Dots: how often a model pays for one
 anyway; further left is better (exploratory, Appendix~\ref{app:voi}).}
 \label{fig:paying}
 \end{figure}
@@ -613,7 +613,7 @@ anyway; further left is better (exploratory, Appendix~\ref{app:voi}).}
 \paragraph{Main comparison.}
 Table~\ref{tab:main} gives the costs and Table~\ref{tab:split} the split. Of the 20 primary tests (five models), 19 reject after Holm's
 correction. Given the probabilities and the table, every model but Flash and GLM removes more than half of its text gap: the
-information-vs-use contrast is positive, from $0.021$ for GPT-6.3 Astra to $0.49$ for Qwen3-4B. GLM loses as much in using the inputs as from lacking them. Qwen3-4B's contrast comes
+information-vs-use contrast is positive, from $0.021$ for GPT-6.3 Astra to $0.49$ for Qwen3-4B. GLM loses about as much using the inputs as lacking them. Qwen3-4B's contrast comes
 from failures to order, and so does the negative contrast of Flash ($-0.30$): 31 of its 1,000 full-table episodes hit the
 reply limit before ordering. Without failed episodes the two are $0.003$ and $0.063$ (Table~\ref{tab:robust}).
 Given both inputs, both Opus versions, Sol and Astra plan almost perfectly, within $0.0005$ of the oracle. So does
@@ -658,9 +658,9 @@ for Gemma 4 31B. This depends on the costs we set: at four times the shortage co
 of the gap of the six API models (the five frontier models and Flash) instead of $44$--$71\%$ (Appendix~\ref{app:params}), though
 they overpay about as often (Table~\ref{tab:costsens}).
 
-These purchases are rarely useless. Of the facts open at the opening message, the frontier models pay for $0$--$5\%$ of
+The API models' purchases are rarely useless. Of the facts open at the opening message, frontier models pay for $0$--$5\%$ of
 the useless ones, $19$--$41\%$ of those worth less than their price and $83$--$97\%$ of those worth it, against $0\%$, $17\%$ and
-$95\%$ for the text-prior oracle; GLM and the two Qwen models pay for $43$--$86\%$ of the useless ones (Table~\ref{tab:select}, exploratory).
+$95\%$ for the text-prior oracle; GLM and both Qwen models pay for $43$--$86\%$ of useless ones (Table~\ref{tab:select}, exploratory).
 
 They are overpriced. In two exploratory splits (Figures~\ref{fig:teaser}(b) and~\ref{fig:paying}; Appendix~\ref{app:voi}), $30$--$53\%$ of the
 API models' questions and checks have value when paid for, but less than their price, and these carry nearly
@@ -692,7 +692,7 @@ Model & Gap & Inform. & Use & Contrast & Cells & No plan\\
 Qwen3-4B & .476 & .063 & .413 & $-$.350 & 3.3 & 92\\
 Qwen3.6-27B & .140 & $-$.053 & .193 & $-$.245 & 16.2 & 60\\
 Gemma 4 31B & .106 & $-$.014 & .120 & $-$.133 & 9.1 & 1\\
-Claude Opus 5.5 & .082 & .063 & .019 & .044 & 13.4 & 1\\
+Claude Opus 5.5 & .082 & .063 & .019 & .044 & 13.3 & 1\\
 Claude Opus 5.6 & .053 & .051 & .002 & .049 & 14.7 & 1\\
 Claude Sonnet 5.5 & .139 & $-$.049 & .188 & $-$.237 & 1.9 & 2\\
 GPT-6.3 Astra & .013 & .000 & .013 & $-$.013 & 5.8 & 6\\
@@ -1209,7 +1209,7 @@ Claude Sonnet 5.5 & 0.0714 & 0.0711 & 0.0469 & 0.0053 & 0.0130 & 0.0060\\
 GPT-6.2 Sol & 0.0298 & 0.0298 & 0.0188 & 0.0001 & 0.0109 & 0.0000\\
 GPT-6.3 Astra & 0.0208 & 0.0206 & 0.0091 & 0.0002 & 0.0052 & 0.0061\\
 DeepSeek V4.1 Flash & 0.0797 & 0.0793 & 0.0519 & 0.0006 & 0.0117 & 0.0151\\
-Gemma 4 31B & 0.0531 & 0.0530 & 0.0216 & 0.0055 & 0.0259 & 0.0000\\
+Gemma 4 31B & 0.0530 & 0.0530 & 0.0216 & 0.0055 & 0.0259 & 0.0000\\
 GLM-4.7-Flash & 0.2713 & 0.2717 & 0.1566 & 0.0122 & 0.0709 & 0.0319\\
 \bottomrule
 \end{tabular}
@@ -1241,7 +1241,7 @@ From Opus 5.5 to 5.6 the text gap falls by about half, by $0.025$ $[0.018, 0.033
 
 \paragraph{By question price.}
 Table~\ref{tab:byprice} splits the main test by question price, as planned (\S\ref{sec:setup}), and
-Figure~\ref{fig:parts}(b) plots its questions. In text, the six API models ask more often than the oracle at every price, and more often than the
+Figure~\ref{fig:parts}(b) plots the questions of the API models and the oracles. In text, the six API models ask more often than the oracle at every price, and more often than the
 text-prior oracle at every price but Astra at $c_q=0.05$ ($0.70$ against $0.78$); with the table, their questions fall to about the oracle's or below.
 The questions of GLM and the two Qwen models hardly change with the price: $0.37$--$0.41$, $1.11$--$1.18$ and $1.63$--$1.81$ per
 episode in text.
@@ -1252,7 +1252,7 @@ this comes from asking about the priority item when that is not worth the price.
 \centering\small
 \caption{Questions and checks per episode and total cost (Rao--Blackwellized) by question price $c_q$ on the main
 test: 329, 323 and 348 scenarios. A check costs $1.5\,c_q$ or $0.25\,c_q$ (\S\ref{sec:setting}). Planned and
-descriptive; Figure~\ref{fig:parts}(b) plots the questions.}
+descriptive; Figure~\ref{fig:parts}(b) plots the questions of the API models and the oracles.}
 \label{tab:byprice}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llccccccccc}
@@ -1472,7 +1472,7 @@ $88$--$98\%$ of those steps, and the question about the priority item carries $4
 better carry under $1\%$, and $43$--$67\%$ of each frontier model's steps are the oracle's own. The share of class
 (b) is thus high by arithmetic once valueless and mistimed steps are rare; what separates the models is how many
 class-(b) steps they take, which the next split compares with the text-prior oracle. About half of
-Qwen3-4B's loss lies in valueless steps, mostly repeated questions and checks when no claim was made. Given the
+Qwen3-4B's question-and-check loss lies in valueless steps, mostly repeated questions and checks when no claim was made. Given the
 probabilities, class (b) still carries $87$--$99\%$ of the smaller loss ($73\%$ for GLM, $67\%$ for Qwen3-4B); given the table as
 well, $96$--$99\%$ of the steps of both Opus versions, Sol, Astra and Flash are the oracle's own ($91\%$ for Gemma,
 $88\%$ for Sonnet, $69\%$ for Qwen3.6-27B, $35\%$ for GLM). Figure~\ref{fig:story} shows where each model's loss goes and how much of it the inputs remove.
@@ -2508,16 +2508,16 @@ with 95\% scenario-bootstrap intervals. 0: below $0.0005$ in size.}
 \cmidrule(lr){2-2}\cmidrule(lr){4-8}\cmidrule(lr){9-9}
 Model & Contrast, clustered & No order & $n$ & Probability & Consequence & Use & Contrast & Contrast (751)\\
 \midrule
-Qwen3-4B & .492 $[.212, .768]$ & 111/117/13 & 791 & .205 $[.163, .256]$ & .095 $[.062, .129]$ & .297 $[.268, .330]$ & .003 $[-.064, .072]$ & .005 $[-.065, .076]$\\
-Qwen3.6-27B & .182 $[.102, .296]$ & 2/1/0 & 997 & .128 $[.111, .145]$ & .060 $[.036, .079]$ & .048 $[.034, .069]$ & .140 $[.095, .174]$ & .135 $[.075, .177]$\\
+Qwen3-4B & .492 $[.212, .768]$ & 111/117/13 & 791 & .205 $[.163, .256]$ & .095 $[.062, .129]$ & .298 $[.268, .330]$ & .003 $[-.064, .072]$ & .005 $[-.065, .076]$\\
+Qwen3.6-27B & .182 $[.102, .296]$ & 2/1/0 & 997 & .128 $[.111, .145]$ & .060 $[.037, .079]$ & .048 $[.034, .069]$ & .140 $[.095, .174]$ & .135 $[.075, .177]$\\
 Claude Opus 5.5 & .053 $[.044, .062]$ & 0/0/0 & 1,000 & .036 $[.029, .043]$ & .018 $[.014, .021]$ & 0 $[0, .001]$ & .053 $[.046, .060]$ & .051 $[.043, .059]$\\
-Claude Opus 5.6 & .028 $[.024, .033]$ & 0/0/0 & 1,000 & .020 $[.016, .024]$ & .008 $[.006, .011]$ & 0 $[0, 0]$ & .028 $[.024, .032]$ & .027 $[.023, .032]$\\
+Claude Opus 5.6 & .028 $[.024, .033]$ & 0/0/0 & 1,000 & .020 $[.016, .024]$ & .008 $[.006, .010]$ & 0 $[0, 0]$ & .028 $[.024, .032]$ & .027 $[.023, .032]$\\
 Claude Sonnet 5.5 & .054 $[.039, .078]$ & 1/0/0 & 999 & .030 $[.023, .037]$ & .026 $[.020, .032]$ & .009 $[.007, .011]$ & .047 $[.040, .056]$ & .045 $[.036, .054]$\\
-GPT-6.2 Sol & .029 $[.024, .035]$ & 0/0/0 & 1,000 & .016 $[.012, .020]$ & .014 $[.011, .017]$ & 0 $[0, .001]$ & .029 $[.025, .034]$ & .028 $[.023, .034]$\\
-GPT-6.3 Astra & .021 $[.012, .042]$ & 1/0/0 & 999 & .009 $[.007, .011]$ & .006 $[.004, .007]$ & 0 $[0, 0]$ & .015 $[.012, .017]$ & .015 $[.012, .018]$\\
+GPT-6.2 Sol & .029 $[.024, .035]$ & 0/0/0 & 1,000 & .016 $[.012, .020]$ & .014 $[.011, .017]$ & 0 $[0, 0]$ & .029 $[.025, .034]$ & .028 $[.023, .034]$\\
+GPT-6.3 Astra & .021 $[.012, .042]$ & 1/0/0 & 999 & .009 $[.007, .011]$ & .006 $[.004, .007]$ & 0 $[0, 0]$ & .015 $[.012, .017]$ & .014 $[.012, .017]$\\
 DeepSeek V4.1 Flash & $-$.301 $[-.525, -.119]$ & 2/6/32 & 961 & .041 $[.034, .048]$ & .023 $[.019, .028]$ & .001 $[0, .001]$ & .063 $[.056, .071]$ & .062 $[.054, .071]$\\
-Gemma 4 31B & .043 $[.032, .054]$ & 0/0/0 & 1,000 & .016 $[.008, .024]$ & .032 $[.026, .038]$ & .005 $[.004, .007]$ & .043 $[.034, .051]$ & .043 $[.033, .053]$\\
-GLM-4.7-Flash & $-$.001 $[-.078, .069]$ & 5/0/1 & 994 & .038 $[.017, .060]$ & .073 $[.053, .093]$ & .127 $[.114, .141]$ & $-$.017 $[-.046, .013]$ & $-$.004 $[-.036, .028]$\\
+Gemma 4 31B & .043 $[.032, .054]$ & 0/0/0 & 1,000 & .016 $[.008, .024]$ & .032 $[.026, .038]$ & .005 $[.004, .007]$ & .043 $[.034, .051]$ & .042 $[.033, .053]$\\
+GLM-4.7-Flash & $-$.001 $[-.078, .069]$ & 5/0/1 & 994 & .038 $[.017, .060]$ & .073 $[.053, .093]$ & .127 $[.114, .141]$ & $-$.017 $[-.046, .013]$ & $-$.003 $[-.036, .028]$\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -2784,7 +2784,7 @@ test routes & \texttt{5f131adade1146ae77fd45a59ad7700845aa9269ee0649feff8be1eb7d
 \paragraph{Results.}
 Table~\ref{tab:cargosplit} gives the three-part split and Table~\ref{tab:cargomain} the costs and behaviour. The
 frontier group rule allows no statement, whatever Sol, not run here, would show, since Opus's and Sonnet's contrasts reject with opposite signs. With the
-table, Opus looks up $13.4$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Astra $5.8$, Qwen3-4B $3.3$ and Sonnet $1.9$,
+table, Opus looks up $13.3$ cells per episode, Opus 5.6 $14.7$, Qwen3.6-27B $16.2$, Gemma 4 31B $9.1$, Astra $5.8$, Qwen3-4B $3.3$ and Sonnet $1.9$,
 and Sonnet's full-table cost, $0.340$, stays above its text cost, $0.304$. Given the probabilities, Sonnet asks $0.33$
 questions per episode against $1.11$ in text, and its cost rises to $0.350$. Qwen3.6-27B ends $12\%$ of its
 full-table episodes without a plan, 59 of the 60 on a lookup call with empty or malformed arguments. Qwen3-4B places
@@ -2836,11 +2836,11 @@ with or without the cap; under the scenario bootstrap its probability and use pa
 Model & Gap T$-$O & Probability T$-$P & Consequence P$-$F & Use F$-$O & Contrast\\
 \midrule
 Qwen3-4B & 0.476 & $-$0.015 $[-0.053, 0.023]$ & 0.078 $[0.029, 0.127]$ & 0.413 $[0.381, 0.444]$ & $-$0.350 $[-0.420, -0.279]$\\
-Qwen3.6-27B & 0.140 & 0.020 $[0.003, 0.037]$ & $-$0.073 $[-0.101, -0.045]$ & 0.193 $[0.167, 0.218]$ & $-$0.245 $[-0.299, -0.192]$\\
-Gemma 4 31B & 0.106 & 0.045 $[0.028, 0.063]$ & $-$0.059 $[-0.097, -0.021]$ & 0.120 $[0.087, 0.152]$ & $-$0.133 $[-0.199, -0.068]$\\
+Qwen3.6-27B & 0.140 & 0.020 $[0.003, 0.036]$ & $-$0.073 $[-0.101, -0.045]$ & 0.193 $[0.167, 0.218]$ & $-$0.245 $[-0.299, -0.192]$\\
+Gemma 4 31B & 0.106 & 0.045 $[0.028, 0.062]$ & $-$0.059 $[-0.097, -0.021]$ & 0.120 $[0.087, 0.152]$ & $-$0.133 $[-0.199, -0.067]$\\
 Claude Opus 5.5 & 0.082 & 0.013 $[-0.012, 0.039]$ & 0.050 $[0.033, 0.066]$ & 0.019 $[0.012, 0.026]$ & 0.044 $[0.019, 0.069]$\\
 Claude Opus 5.6 & 0.053 & 0.041 $[0.027, 0.054]$ & 0.010 $[0.003, 0.018]$ & 0.002 $[-0.002, 0.006]$ & 0.049 $[0.033, 0.065]$\\
-Claude Sonnet 5.5 & 0.139 & $-$0.052 $[-0.077, -0.027]$ & 0.003 $[-0.019, 0.025]$ & 0.188 $[0.157, 0.220]$ & $-$0.237 $[-0.298, -0.176]$\\
+Claude Sonnet 5.5 & 0.139 & $-$0.052 $[-0.077, -0.027]$ & 0.003 $[-0.019, 0.025]$ & 0.188 $[0.156, 0.220]$ & $-$0.237 $[-0.298, -0.176]$\\
 GPT-6.3 Astra & 0.013 & 0.006 $[0.001, 0.010]$ & $-$0.006 $[-0.017, 0.006]$ & 0.013 $[0.002, 0.025]$ & $-$0.013 $[-0.036, 0.010]$\\
 \bottomrule
 \end{tabular}
@@ -2857,10 +2857,10 @@ GPT-6.3 Astra & 0.013 & 0.006 $[0.001, 0.010]$ & $-$0.006 $[-0.017, 0.006]$ & 0.
 \toprule
 Method & Total cost & Closed & Asks & Checks & No plan\\
 \midrule
-No-question rule & 0.500 & $-$80 & 0 & 0 & --\\
+No-question rule & 0.499 & $-$80 & 0 & 0 & --\\
 No-question oracle & 0.329 & 0 & 0 & 0 & --\\
 Oracle & 0.114 & 100 & -- & -- & --\\
-Text-prior oracle & 0.118 & 99 & -- & -- & --\\
+Text-prior oracle & 0.117 & 99 & -- & -- & --\\
 \midrule
 Qwen3-4B & 1.048/1.122/.859 & $-$335/$-$370/$-$247 & 2.18/2.21/1.97 & 1.07/.97/.77 & .25/.31/.18\\
 Qwen3.6-27B & .268/.246/.447 & 28/39/$-$55 & 2.23/1.33/1.03 & .82/.86/.45 & .002/0/.12\\

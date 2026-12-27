@@ -227,10 +227,10 @@
   {
    "label": "Gemma 4 31B",
    "tag": "gem31b-test",
-   "gap": 0.0531,
-   "use": 0.0052,
-   "removed": 0.9020715630885122,
-   "copied_from": "results-gemma-1000-2026-12-18.md (eval-runs-v2-test-main-20261218-063551.json, sha f9f438a6...)"
+   "gap": 0.05302245594976766,
+   "use": 0.0052027321683220246,
+   "removed": 0.9018768166217916,
+   "copied_from": "frozen ia_eval on the 3,000 records copied from ORCD, 2026-12-26 (writing session, glm-2026-12-26/out)"
   },
   {
    "label": "Claude Sonnet 5.5",
