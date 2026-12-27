@@ -202,7 +202,8 @@ equally likely, is the reference for a model without the probabilities.
 We test ten models. In replenishment, from the text alone, frontier models know which facts matter: they pay for
 $83$--$97\%$ of the facts worth their price when the request arrives and at most $5\%$ of the useless ones. What they misjudge is worth. They
 also pay for $19$--$41\%$ of facts worth less than their price, against that planner's $17\%$, and at our
-default costs purchases overpriced when made are their largest loss. Overpaying recurs in air cargo: the four frontier models run there buy $26$--$30\%$ of such facts, against $19\%$.
+default costs buying overpriced answers is their largest loss. Overpaying recurs in air cargo: the four frontier models run there buy $26$--$30\%$ of overpriced
+facts, against $19\%$.
 
 What a model lacks differs, but in replenishment two remedies close most of the gap. Given both probabilities and
 costs, eight of the ten models close more than half of it. If a model only reads and an exact solver, with rates counted on training scenarios, decides
@@ -413,7 +414,7 @@ model's gap in text splits into three parts:
 \end{equation}
 The \emph{probability part} is what the probabilities are worth to the model. The \emph{consequence part} is what the
 table adds: the value of an ideal what-if tool. The \emph{use part}
-is what the model still loses with everything the oracle uses. The parts price the inputs as we deliver them, computation
+is what the model still loses with both inputs. The parts price the inputs as we deliver them, computation
 and format included, and any estimate can be negative. Each suggests a remedy to try: calibrated probabilities, a
 what-if tool, or a better model. The first two together are \emph{information}, and our planned test asks whether
 it exceeds the third. How the two divide depends on which is added first, so a fourth condition gives the table without
@@ -647,8 +648,7 @@ The stricter test is the text-prior oracle, an exact planner with the same infor
 leaves open as equally likely. Given the table alone, Opus 5.5 plans as well as it does, within the margin of $0.005$
 fixed before the run (difference $-0.002$ $[-0.005, 0.003]$),
 and where nothing is worth its price it pays in $13\%$ of scenarios, down from $39\%$ in text and no more than the planner's
-$18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. If the planner instead gives a priority item a chance of $1/2$, only Opus 5.6 stays within the margin
-(Table~\ref{tab:beliefs}). Stating the two cost rates that the text omits saves Opus 5.5 only $0.001$
+$18\%$. Opus 5.6 costs slightly less than the planner, $-0.004$ $[-0.007, -0.001]$, and pays in $11\%$, down from $26\%$. If the planner instead gives a priority item a chance of $1/2$, only Opus 5.6's interval stays within the margin (Table~\ref{tab:beliefs}). Stating the two cost rates that the text omits saves Opus 5.5 only $0.001$
 $[-0.012, 0.013]$, against the table's $0.043$.
 
 \paragraph{Where the loss arises.}
@@ -708,13 +708,12 @@ GPT-6.3 Astra & .013 & .000 & .013 & $-$.013 & 5.8 & 6\\
 % result in the e4ea6356 notes, cargo-which-facts-2026-12-27/ (classes recomputed with separate code: 0 of 1,852 differ).
 % Update the shares and "four" when Sol's air-cargo runs are in.
 The overpaying recurs. In text, the four frontier models run here pay for $26$--$30\%$ of the facts worth less than their
-price, against $19\%$ for the text-prior oracle; $21$--$32\%$ of their questions and checks are overpriced when paid for, against $14\%$, which
-makes $0.14$ to $0.24$ more per request (Tables~\ref{tab:cargoselect} and~\ref{tab:voiclasscargo}, exploratory). The Claude models also
+price, against $19\%$ for the text-prior oracle; $21$--$32\%$ of their questions and checks are overpriced when paid for, against $14\%$, and they buy
+$0.14$ to $0.24$ more such answers per request (Tables~\ref{tab:cargoselect} and~\ref{tab:voiclasscargo}, exploratory). The Claude models also
 buy fewer of those worth it and lose most by ordering too early.
 Most of the value here lies in checking, above all the booking (Appendix~\ref{app:cargo}), and in condition F the agent
 looks up the table's cells, at most $60$ of up to $12{,}544$. Of the 16 primary tests (both Qwen models, Opus 5.5 and
-Sonnet), 12 reject. In development this test rejected too often; under a cluster bootstrap that errs the other way, 9 do
-(Appendix~\ref{app:cargo}). The contrast has its replenishment sign for Opus 5.5 and 5.6; for Sonnet, Gemma and both Qwen models it
+Sonnet), 12 reject. In development this test rejected too often; under a two-way cluster bootstrap 9 do (Appendix~\ref{app:cargo}). The contrast has its replenishment sign for Opus 5.5 and 5.6; for Sonnet, Gemma and both Qwen models it
 is negative, as the use part is the largest: with the lookup they still lose $0.12$ to $0.41$ to the oracle
 (Table~\ref{tab:cargoshort}). Use here includes finding the right cells. Astra is within $0.013$ of the oracle from the text alone; none of its primary tests rejects.
 % Air cargo, table alone (condition C), 2026-12-24: plan cargo-table-alone-plan-2026-12-23.md (sha256 9e6f941f), runs
@@ -1339,9 +1338,9 @@ The uniform belief puts it at $1/(n+1)$, while in the generator it is $2/3$ when
 too often. Told $2/3$, it costs $0.0001$ more than the oracle and pays for $2\%$ of the facts worth less than their price
 instead of $17\%$; no other single change lowers its cost in replenishment. Two readings follow. First, \S\ref{sec:results} measures the
 models' overpaying against a planner that itself overpays: with this belief corrected, the difference in Table~\ref{tab:select} would be wider. Second, the
-comparison in Table~\ref{tab:condC} is with uniform beliefs. Against them, and against a chance of $1/3$, both Opus versions stay under the
-bound of $0.005$ with the table alone. At $1/2$, the generator's share of buyers with a priority item before any message, Opus 5.6 does and Opus 5.5
-does not; at $2/3$ neither does. Reading the table and the beliefs with three decimals, as the prompts print them, changes neither conclusion.
+comparison in Table~\ref{tab:condC} is with uniform beliefs. Against them, and against a chance of $1/3$, both Opus versions' intervals stay under the
+bound of $0.005$ with the table alone. At $1/2$, the generator's share of buyers with a priority item before any message, Opus 5.6's does and Opus 5.5's
+does not; at $2/3$ neither does. Three decimals, as the prompts print the table and the beliefs, change neither conclusion.
 
 \begin{table}[!htbp]
 \centering\small
@@ -2859,8 +2858,8 @@ Test scenarios & 1,000 and four shifted sets & 500 on 30 routes held out from th
 \paragraph{Checks.}
 On the 500 test scenarios unless stated: every table passes its invariants (the lowest regret is $-0.003$, from the
 scoring samples); the enumeration agrees with brute force and HiGHS on 40 scenarios to $1.4\times10^{-15}$; the
-oracle's value equals that of the best of every questioning tree wherever at most three facts are open and the others are at their true
-values (1,347 states, 23.1 million trees; the priority item is among the open ones only with up to four shipments); on 4
+oracle's value equals that of the best of every questioning tree at 1,347 states (23.1 million trees): in each scenario
+every three of its open facts stay open, or all if fewer, and the others take their true values (the priority item stays open only with up to four shipments); on 4
 scenarios with 20{,}000 redraws of the hidden variables each, Monte Carlo replays of the oracle and of the no-question
 oracle match their exact expected costs (largest $|z|$ $1.35$); the identity of Proposition~\ref{prop:decomp} holds
 to $8\times10^{-15}$ on 100 validation scenarios. On 6{,}000 training draws, classifiers on every structured
@@ -2888,8 +2887,7 @@ which cells the agent looks up. Each quantity is tested by a two-way cluster-rob
 minimizes the uncapped cost. Without the cap, a few failed episodes carry much of a mean: on centred differences from the first round, the test
 then rejects at $0.05/24$, near the strictest level used here ($0.05/16$), 3.6 times as often as it should, and 1.8 times with the cap. Uncapped means are reported
 beside the tests, and the scenario bootstrap and a two-way cluster bootstrap \citep{owen2007pigeonhole} are sensitivity
-analyses; the latter is conservative, its standard errors being $1.5$ to $1.9$ times the true ones on independent data with the first round's
-routes and weeks. A statement about the contrast of the frontier models as a group requires those of Opus 5.5, Sonnet and Sol all to reject with the
+analyses; on independent data with the first round's routes and weeks, the standard errors of the latter are $1.5$ to $1.9$ times the true ones. A statement about the contrast of the frontier models as a group requires those of Opus 5.5, Sonnet and Sol all to reject with the
 same sign. For each model we report whether its contrast has the same sign in both domains, without a test. SHA-256
 hashes of the frozen plan, code and test routes:
 \begin{center}\tabfont
