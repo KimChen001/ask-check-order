@@ -29,7 +29,12 @@
    "overpriced": 0,
    "useless": 0,
    "group": 0,
-   "cost": 0.0875
+   "cost": 0.0875,
+   "paid": {
+    "worth": 439,
+    "overpriced": 17,
+    "useless": 0
+   }
   },
   {
    "label": "Exact planner, text + costs",
@@ -38,7 +43,12 @@
    "overpriced": 169,
    "useless": 0,
    "group": 0,
-   "cost": 0.0941
+   "cost": 0.0941,
+   "paid": {
+    "worth": 435,
+    "overpriced": 190,
+    "useless": 0
+   }
   },
   {
    "label": "GPT-6.3 Astra",
@@ -47,7 +57,12 @@
    "overpriced": 199,
    "useless": 3,
    "group": 1,
-   "cost": 0.1083
+   "cost": 0.1083,
+   "paid": {
+    "worth": 439,
+    "overpriced": 212,
+    "useless": 0
+   }
   },
   {
    "label": "GPT-6.2 Sol",
@@ -56,7 +71,12 @@
    "overpriced": 340,
    "useless": 10,
    "group": 1,
-   "cost": 0.1173
+   "cost": 0.1173,
+   "paid": {
+    "worth": 446,
+    "overpriced": 351,
+    "useless": 3
+   }
   },
   {
    "label": "Claude Opus 5.6",
@@ -65,7 +85,12 @@
    "overpriced": 296,
    "useless": 8,
    "group": 2,
-   "cost": 0.1158
+   "cost": 0.1158,
+   "paid": {
+    "worth": 418,
+    "overpriced": 307,
+    "useless": 3
+   }
   },
   {
    "label": "Claude Opus 5.5",
@@ -74,7 +99,12 @@
    "overpriced": 433,
    "useless": 5,
    "group": 2,
-   "cost": 0.1411
+   "cost": 0.1411,
+   "paid": {
+    "worth": 416,
+    "overpriced": 436,
+    "useless": 4
+   }
   },
   {
    "label": "Claude Sonnet 5.5",
@@ -83,7 +113,12 @@
    "overpriced": 457,
    "useless": 18,
    "group": 2,
-   "cost": 0.1589
+   "cost": 0.1589,
+   "paid": {
+    "worth": 383,
+    "overpriced": 467,
+    "useless": 13
+   }
   },
   {
    "label": "DeepSeek V4.1 Flash",
@@ -92,7 +127,12 @@
    "overpriced": 527,
    "useless": 35,
    "group": 3,
-   "cost": 0.1673
+   "cost": 0.1673,
+   "paid": {
+    "worth": 439,
+    "overpriced": 544,
+    "useless": 24
+   }
   },
   {
    "label": "Gemma 4 31B",
@@ -102,7 +142,12 @@
    "useless": 11,
    "group": 4,
    "source": "gemma-valueclass-spend-2026-12-24.md, counts (classes c+d, b, a); voiclass-gem31b-test.json 83aab44e on ORCD",
-   "cost": 0.1406
+   "cost": 0.1406,
+   "paid": {
+    "worth": 353,
+    "overpriced": 241,
+    "useless": 10
+   }
   },
   {
    "label": "GLM-4.7-Flash",
@@ -112,7 +157,12 @@
    "useless": 266,
    "group": 4,
    "source": "classes from the frozen oracle, 2026-12-26",
-   "cost": 0.3589
+   "cost": 0.3589,
+   "paid": {
+    "worth": 302,
+    "overpriced": 487,
+    "useless": 115
+   }
   },
   {
    "label": "Qwen3.6-27B",
@@ -122,7 +172,12 @@
    "useless": 285,
    "group": 4,
    "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
-   "cost": 0.3649
+   "cost": 0.3649,
+   "paid": {
+    "worth": 424,
+    "overpriced": 950,
+    "useless": 186
+   }
   },
   {
    "label": "Qwen3-4B",
@@ -132,8 +187,19 @@
    "useless": 1269,
    "group": 4,
    "source": "voi-classes-and-open-cells-2026-12-14.md, shares of steps (voiclass-TPF-qwen.json, sha e4056883, on ORCD)",
-   "cost": 1.41
+   "cost": 1.41,
+   "paid": {
+    "worth": 422,
+    "overpriced": 1029,
+    "useless": 229
+   }
   }
  ],
- "cost_source": "mean Rao-Blackwellized total cost, text condition, main test (tab:main to 4 decimals). API models and planners recomputed 12/24 from the run records with frozen ia_eval; Qwen: results-T1-primary-2026-12-13.json; Gemma: results-gemma-1000-2026-12-18.md"
+ "cost_source": "mean Rao-Blackwellized total cost, text condition, main test (tab:main to 4 decimals). API models and planners recomputed 12/24 from the run records with frozen ia_eval; Qwen: results-T1-primary-2026-12-13.json; Gemma: results-gemma-1000-2026-12-18.md",
+ "kinds": {
+  "worth": 459,
+  "overpriced": 1133,
+  "useless": 267
+ },
+ "paid_source": "facts of each kind that the method pays for, main test, text condition, value at the opening message (tab:select; package table which_facts)"
 }

@@ -101,10 +101,10 @@ record or order; a solver computes the order from public retail sales; and the B
 value. From the text alone, they pay for $83$--$97\%$ of the facts worth their price and at most $5\%$ of the useless
 ones, but also for $19$--$41\%$ of those worth less than their price, against $17\%$ for an exact planner given text and
 costs. At our default costs, overpaying is the largest part of their loss, and a test fixed in advance on a second
-retailer confirms the overpaying for two of them. In replenishment, adding the hidden
+retailer confirms the overpaying for Opus 5.5 and Sonnet 5.5. In replenishment, adding the hidden
 facts' probabilities, the cost of every order under every truth, or both shows what they lack, which differs by model:
-the Claude models gain more from the costs, GPT-6.3 Astra from the probabilities. The gap can be closed: given both, eight of ten models close more than half of it, and given the
-costs alone Opus 5.5 and 5.6 plan at least as well as an exact planner with the same information. In a second benchmark,
+the Claude models gain more from the costs, GPT-6.3 Astra from the probabilities. Given both, eight of ten models close more
+than half of their gap to the optimum; given the costs alone, Opus 5.5 and 5.6 plan as well as an exact planner with uniform priors (margin $0.005$). In a second benchmark,
 air-cargo re-planning, frontier models overpay again; there the costs must be looked up, and most models lose more in
 using them than from lacking them.
 \end{abstract}
@@ -119,12 +119,11 @@ using them than from lacking them.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-teaser.pdf}
-\caption{Frontier models know which facts matter but often pay more than they are worth. (a) One test request with three open facts; an
-answer is worth paying for only if it improves the order by more than it costs. All five frontier models end with the same
-order; the optimal policy pays only for the check. (b) Every question and check paid for on the main test, text
-only, by exact value (exploratory, Appendix~\ref{app:voi}); useless: no answer could improve the order or spare a later question. Total cost: the
+\caption{Frontier models know which facts matter but often pay more than they are worth. (a) One test request with three open facts; an answer is worth paying for only if it is expected to save more than it costs. All five frontier models end with the same
+order; the optimal policy pays only for the check. (b) Share of each kind of fact that a method pays for on the main test, text only, by exact value when the
+request arrives ($459$ worth their price, $1{,}133$ worth less, $267$ useless: no answer could improve the order or spare a question; exploratory, Appendix~\ref{app:voi}). Total cost: the
 order's extra holding and shortage cost plus all charges, in percent of the best order's cost (Table~\ref{tab:main}). The
-exact planner knows what every order costs, but only the text's odds.}
+exact planner knows what every order costs and takes unstated options as equally likely.}
 \label{fig:teaser}
 \end{figure}
 
@@ -661,12 +660,13 @@ they overpay about as often (Table~\ref{tab:costsens}).
 
 The API models' purchases are rarely useless. Of the facts open at the opening message, frontier models pay for $0$--$5\%$ of
 the useless ones, $19$--$41\%$ of those worth less than their price and $83$--$97\%$ of those worth it, against $0\%$, $17\%$ and
-$95\%$ for the text-prior oracle; GLM and both Qwen models pay for $43$--$86\%$ of useless ones (Table~\ref{tab:select}, exploratory). Among facts of the same kind
+$95\%$ for the text-prior oracle; GLM and both Qwen models pay for $43$--$86\%$ of useless ones
+(Figure~\ref{fig:teaser}(b), Table~\ref{tab:select}, exploratory). Among facts of the same kind
 at the same price, frontier models still pay for those worth their price $74$--$94$ points more often than for useless ones, the two simple
 rules $0$ and $3$ points (Table~\ref{tab:samekind}).
 
 Many are overpriced. Valued at the moment they are paid for, $30$--$53\%$ of the API models' questions and checks are worth less than
-their price, though not useless, against $27\%$ for the text-prior oracle (Figure~\ref{fig:teaser}(b), Table~\ref{tab:voiclass}, exploratory). The five
+their price, though not useless, against $27\%$ for the text-prior oracle (Table~\ref{tab:voiclass}, exploratory). The five
 frontier models buy $0.03$ to $0.29$ more of them per request than that planner does, and these purchases carry $96$--$99\%$ of
 their loss at questions and checks. Where nothing is worth its price (Figure~\ref{fig:paying}, exploratory), the API models still pay in $23$--$50\%$ of
 scenarios, against $17\%$ for the text-prior oracle and under $3\%$ given the probabilities and the table. A test
@@ -757,15 +757,13 @@ Appendix~\ref{app:limits}.
 The benchmark prices every question and check exactly and splits a model's gap to the Bayes-optimal policy into what
 it lacks and how it uses what it has. In both domains, frontier models reading only the text know which facts matter
 but pay for ones that are not worth their price. In replenishment, what they lack differs by model: the Claude models the consequences more, GPT-6.3 Astra the odds. Shown there what every
-order would cost under every truth, Opus 5.5 and 5.6 plan at least as well as an exact planner with the same
-information; with the probabilities too, four of the five frontier models all but reach the oracle.
+order would cost under every truth, Opus 5.5 and 5.6 plan as well as an exact planner with uniform priors (margin $0.005$); with the probabilities too, four of the five frontier models all but reach the oracle.
 In air cargo, where the costs must be looked up, most models lose more in using them than from lacking them.
 % 2026-12-20: the air-cargo sentence added with the owner's approval ("航空那句发现加回摘要和结论吧"); 2026-12-22: it now
 % names the lookup, since the two benchmarks also differ in how the table is delivered.
-For practice, the results suggest that a solver doing the arithmetic is not enough: the consequences of each choice,
-and the probabilities of the hidden facts, computed from records, should also be handed to the model, in a form it
-uses.
-The measurement needs only an exact solver, finitely many hidden types and scripted people with known rates; we built
+For practice, the results suggest that a solver doing the arithmetic is not enough: either the model is also handed the consequences of each choice and the
+probabilities of the hidden facts, computed from records, in a form it uses, or it only reads and the solver also decides what to ask.
+The measurement needs an exact solver, finitely many hidden types and scripted people with known rates; we built
 it a second time for air-cargo re-planning, and it could be built for other decisions in which information has a price.
 Knowing that a fact matters is not knowing what it is worth; an agent that acts for people needs both.
 
