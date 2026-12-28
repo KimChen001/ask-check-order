@@ -1,0 +1,102 @@
+{
+ "note": "Share (percent) of a model's expected excess cost over the oracle by decision (Proposition prop:decomp), text condition: decisions.csv (1,000 main-test scenarios) and decisions_air_cargo.csv (500 test scenarios, uncapped cost) of the package.",
+ "parts": [
+  "questions and checks",
+  "ordering too early",
+  "wrong basis",
+  "no order"
+ ],
+ "domains": [
+  {
+   "label": "Replenishment",
+   "models": [
+    {
+     "label": "GPT-6.3 Astra",
+     "share": [
+      44.3487,
+      0.8936,
+      25.1786,
+      29.5792
+     ]
+    },
+    {
+     "label": "GPT-6.2 Sol",
+     "share": [
+      63.0707,
+      0.4059,
+      36.5234,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Opus 5.6",
+     "share": [
+      60.0211,
+      4.8928,
+      35.0861,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Opus 5.5",
+     "share": [
+      70.8248,
+      4.2956,
+      24.8797,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Sonnet 5.5",
+     "share": [
+      65.903,
+      7.3906,
+      18.2613,
+      8.4451
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Air cargo",
+   "models": [
+    {
+     "label": "GPT-6.3 Astra",
+     "share": [
+      79.1213,
+      13.0848,
+      7.7939,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Opus 5.6",
+     "share": [
+      25.2673,
+      43.4461,
+      31.2866,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Opus 5.5",
+     "share": [
+      17.7527,
+      41.7704,
+      40.4769,
+      0.0
+     ]
+    },
+    {
+     "label": "Claude Sonnet 5.5",
+     "share": [
+      13.6005,
+      45.4533,
+      40.9462,
+      0.0
+     ]
+    }
+   ]
+  }
+ ]
+}

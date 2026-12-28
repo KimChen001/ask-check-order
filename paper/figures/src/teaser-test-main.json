@@ -34,20 +34,27 @@
     "worth": 439,
     "overpriced": 17,
     "useless": 0
+   },
+   "parts": {
+    "order": 0.0599386866523525,
+    "worth its price": 0.02760000000000005,
+    "not worth it": 0.0
    }
   },
   {
-   "label": "Exact planner, text + costs",
-   "tag": "tpo",
-   "worth": 456,
-   "overpriced": 169,
-   "useless": 0,
+   "label": "Exact planner, same text",
+   "tag": "text-planner",
    "group": 0,
-   "cost": 0.0941,
+   "cost": 0.0997,
    "paid": {
-    "worth": 435,
-    "overpriced": 190,
-    "useless": 0
+    "worth": 434,
+    "overpriced": 253,
+    "useless": 1
+   },
+   "parts": {
+    "order": 0.050016018809641856,
+    "worth its price": 0.027600000000000048,
+    "not worth it": 0.022125000000000037
    }
   },
   {
@@ -62,6 +69,11 @@
     "worth": 439,
     "overpriced": 212,
     "useless": 0
+   },
+   "parts": {
+    "order": 0.05615556035391225,
+    "worth its price": 0.02728750000000005,
+    "not worth it": 0.02485
    }
   },
   {
@@ -76,6 +88,11 @@
     "worth": 446,
     "overpriced": 351,
     "useless": 3
+   },
+   "parts": {
+    "order": 0.051084240178125975,
+    "worth its price": 0.027662500000000048,
+    "not worth it": 0.038562499999999965
    }
   },
   {
@@ -90,6 +107,11 @@
     "worth": 418,
     "overpriced": 307,
     "useless": 3
+   },
+   "parts": {
+    "order": 0.05620858331683196,
+    "worth its price": 0.025450000000000046,
+    "not worth it": 0.03416249999999997
    }
   },
   {
@@ -104,6 +126,11 @@
     "worth": 416,
     "overpriced": 436,
     "useless": 4
+   },
+   "parts": {
+    "order": 0.05303234537670591,
+    "worth its price": 0.025262500000000035,
+    "not worth it": 0.06278749999999975
    }
   },
   {
@@ -118,6 +145,11 @@
     "worth": 383,
     "overpriced": 467,
     "useless": 13
+   },
+   "parts": {
+    "order": 0.061095057317134,
+    "worth its price": 0.02426250000000004,
+    "not worth it": 0.07354999999999985
    }
   },
   {
@@ -132,6 +164,11 @@
     "worth": 439,
     "overpriced": 544,
     "useless": 24
+   },
+   "parts": {
+    "order": 0.060717072354324754,
+    "worth its price": 0.027025000000000056,
+    "not worth it": 0.07952499999999986
    }
   },
   {
@@ -147,6 +184,11 @@
     "worth": 353,
     "overpriced": 241,
     "useless": 10
+   },
+   "parts": {
+    "order": 0.08524864260212037,
+    "worth its price": 0.020062499999999994,
+    "not worth it": 0.03525000000000005
    }
   },
   {
@@ -162,6 +204,11 @@
     "worth": 302,
     "overpriced": 487,
     "useless": 115
+   },
+   "parts": {
+    "order": 0.16358298901947024,
+    "worth its price": 0.01633749999999996,
+    "not worth it": 0.17894999999999936
    }
   },
   {
@@ -177,6 +224,11 @@
     "worth": 424,
     "overpriced": 950,
     "useless": 186
+   },
+   "parts": {
+    "order": 0.06101333337875029,
+    "worth its price": 0.024937500000000036,
+    "not worth it": 0.2789500000000015
    }
   },
   {
@@ -192,6 +244,11 @@
     "worth": 422,
     "overpriced": 1029,
     "useless": 229
+   },
+   "parts": {
+    "order": 0.9164728318864087,
+    "worth its price": 0.024350000000000042,
+    "not worth it": 0.46918749999999865
    }
   }
  ],
@@ -201,5 +258,86 @@
   "overpriced": 1133,
   "useless": 267
  },
- "paid_source": "facts of each kind that the method pays for, main test, text condition, value at the opening message (tab:select; package table which_facts)"
+ "paid_source": "facts of each kind that the method pays for, main test, text condition, value at the opening message (tab:select; package table which_facts)",
+ "spent_source": "total cost split into what the order loses (regret and overspend charge) and what a method spends on answers worth and not worth their price at the moment they are bought (classes c+d and a+b of tab:voiclass); main test, text (split_read.py, 12/27)",
+ "not_worth": [
+  {
+   "label": "Exact planner",
+   "group": 0,
+   "T": 0.022125000000000037,
+   "P": 0.006550000000000002,
+   "F": 0.0
+  },
+  {
+   "label": "GPT-6.3 Astra",
+   "group": 1,
+   "T": 0.02485,
+   "P": 0.008762499999999998,
+   "F": 0.0007500000000000001
+  },
+  {
+   "label": "GPT-6.2 Sol",
+   "group": 1,
+   "T": 0.038562499999999965,
+   "P": 0.019187499999999982,
+   "F": 0.0013000000000000004
+  },
+  {
+   "label": "Claude Opus 5.6",
+   "group": 2,
+   "T": 0.03416249999999997,
+   "P": 0.009099999999999995,
+   "F": 5e-05
+  },
+  {
+   "label": "Claude Opus 5.5",
+   "group": 2,
+   "T": 0.06278749999999975,
+   "P": 0.022375000000000013,
+   "F": 0.00044999999999999993
+  },
+  {
+   "label": "Claude Sonnet 5.5",
+   "group": 2,
+   "T": 0.07354999999999985,
+   "P": 0.015075000000000005,
+   "F": 0.0025
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "group": 3,
+   "T": 0.07952499999999986,
+   "P": 0.026125000000000013,
+   "F": 0.0007375000000000001
+  },
+  {
+   "label": "Gemma 4 31B",
+   "group": 4,
+   "T": 0.03525000000000005,
+   "P": 0.041537499999999984,
+   "F": 0.002225
+  },
+  {
+   "label": "GLM-4.7-Flash",
+   "group": 4,
+   "T": 0.17894999999999936,
+   "P": 0.15843749999999973,
+   "F": 0.06843750000000005
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "group": 4,
+   "T": 0.2789500000000015,
+   "P": 0.11323750000000005,
+   "F": 0.025712500000000013
+  },
+  {
+   "label": "Qwen3-4B",
+   "group": 4,
+   "T": 0.46918749999999865,
+   "P": 0.2876250000000007,
+   "F": 0.2760125000000012
+  }
+ ],
+ "not_worth_source": "main test: mean spending per request on questions and checks whose answer is worth less than its price at the moment it is bought (classes a and b), share of the best order's cost; T text, P + odds, F + costs; split_read.py, 12/27"
 }

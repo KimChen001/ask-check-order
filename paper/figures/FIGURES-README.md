@@ -10,23 +10,26 @@ Figure 1's quote and track record follow it. `fig_episode.py` and `fig_table_hea
 rather than val-00234's values; the heatmap's colour scale runs to 15 (largest regret 14.58). The sections below on
 val-00234 are kept as history.
 
-There are four vector PDFs for the paper, plus the sources that make them. `figure1-draft.*` is the earliest draft
-and has not been changed. Only `fig-parts.pdf` shows results: the T1 numbers of all five registered prompted models
-from the frozen primary analysis (12/13), and of DeepSeek V4.1 Flash, added later, from the same frozen code run on
-its own (12/13). Flash's consequence part is negative, so its shares cannot be stacked; panel (a) states them in a
-dashed bar instead.
+The paper has 13 figures, all vector PDFs, plus the sources that make them. `figure1-draft.*` is the earliest draft
+and has not been changed. The table below says what each one shows; `main.tex` has the captions and the numbers.
 
 | File | Size | What it shows |
 |---|---|---|
 | `fig-overview.pdf` | 6.73 x 2.32 in, full width | Left two-thirds: the environment. It shows the buyer and records, the agent with its four actions, the order assumptions, the exact SAA solver and its table, and the episode's cost = regret + prices paid. Right third: the three information conditions, and one schematic bar of the gap to the oracle split into probability, consequence and use parts |
 | `fig-episode.pdf` | 3.23 x 3.46 in, one column | One v2 validation episode (val-00038 since 12/13): what the agent sees, what is hidden, what the oracle checks, skips and orders, and the No-ask rule against the oracle |
 | `fig-table-heatmap.pdf` | 3.08 x 3.03 in, one column | The 16 x 16 regret table of the same scenario. The true type, the No-ask row and the diagonal are marked |
-| `fig-parts.pdf` | 3.01 x 2.26 in, one column | Figure 3. (a) Each prompted model's text-condition gap to the oracle as shares of the use, consequence and probability parts, with the use share's 95% interval and the gap; (b) the same gap by decision (Proposition 1) |
-| `fig-teaser.pdf` | 3.25 x 3.08 in, one column | Figure 1. (a) test-main-00054: what each answer is worth against its price; (b) share of the facts of each kind (worth their price, overpriced, useless at the opening message) that each method pays for, with total cost (`fig_teaser.py`, `teaser-test-main.json`: `paid`, `kinds`) |
-| `fig-paying.pdf` | one column | Results: how often the ten models pay when nothing is worth its price (`fig_paying.py`, `story-test-main.json`) |
+| `fig-parts.pdf` | 3.42 x 2.80 in, one column | Appendix. (a) Each prompted model's text-condition gap to the oracle as shares of the use, consequence and probability parts, with the use share's 95% interval and the gap; (b) the same gap by decision (Proposition 1) |
+| `fig-teaser.pdf` | 3.25 x 3.08 in, one column | Figure 1. (a) test-main-00054: what each answer is worth against its price, and what each model pays for; (b) what each method spends on overpriced answers in the three runs (`fig_teaser.py`, `teaser-test-main.json`: `not_worth`, written by `make_teaser_data.py`) |
+| `fig-curves.pdf` | 6.75 x 2.47 in, full width | Figure 3. How often each model pays for a fact, by its worth over its price, main test (`fig_curves.py`, `worth-curves.json`, written by `make_curves_data.py`) |
+| `fig-ratio.pdf` | 3.25 x 1.83 in, one column | Figure 4. Spending on overpriced answers as a multiple of the exact planner's, with intervals and the range over the planner's versions (`fig_ratio.py`, `ratio-to-planner.json`, `make_ratio_data.py`) |
+| `fig-curves-cargo.pdf` | 6.75 x 2.47 in, full width | Appendix. Figure 3 for air cargo (the same script and data file) |
+| `fig-carry.pdf` | 3.25 x 1.68 in, one column | Appendix. Steepness and bar of the pay curves in both domains (`fig_carry.py`, `steepness-and-bar.json`, `make_carry_data.py`) |
+| `fig-money.pdf` | 3.25 x 1.33 in, one column | Appendix. Air cargo: what an episode costs, in three parts (`fig_money.py`, `what-money-buys.json`, `make_money_data.py`) |
+| `fig-loss.pdf` | 3.25 x 1.72 in, one column | Appendix. Where the loss arises in text, by decision, both domains (`fig_loss.py`, `loss-by-decision.json`, `make_loss_data.py TABLES_DIR` from `decisions.csv` and `decisions_air_cargo.csv`) |
+| `fig-paying.pdf` | 3.25 x 2.00 in, one column | Appendix. How often the ten models pay when nothing is worth its price (`fig_paying.py`, `story-test-main.json`) |
 | `fig-story.pdf` | full width | Appendix C since 12/24 (`fig_story.py`, `story-test-main.json`) |
 
-`fig-parts` uses mid-tone fills instead of the pastels (blue use, green consequence, yellow probability, as in
+The result figures use one teal hue from light to dark, plus grey. `fig-parts` uses mid-tone fills instead of the pastels (blue use, green consequence, yellow probability, as in
 Figure 1; purple, orange, rose and hatching in panel b). The pastels failed the dataviz palette validator's
 adjacent-segment checks; these pass. Every segment has a dark outline, and shares of at least 8% are printed.
 

@@ -1,0 +1,163 @@
+{
+ "note": "each pair: replenishment, air cargo; relative to the planner in the same run; bar only for models whose curve is steep enough to have one inside the range of worths",
+ "steepness": {
+  "T": {
+   "GPT-6.3 Astra": [
+    1.0823,
+    0.8683
+   ],
+   "Claude Opus 5.6": [
+    0.6723,
+    0.7099
+   ],
+   "Claude Opus 5.5": [
+    0.4584,
+    0.5841
+   ],
+   "Claude Sonnet 5.5": [
+    0.3345,
+    0.3892
+   ],
+   "Gemma 4 31B": [
+    0.4042,
+    0.3573
+   ],
+   "Qwen3.6-27B": [
+    0.1502,
+    0.2577
+   ],
+   "Qwen3-4B": [
+    0.018,
+    0.0268
+   ]
+  },
+  "P": {
+   "GPT-6.3 Astra": [
+    1.0222,
+    0.9342
+   ],
+   "Claude Opus 5.6": [
+    0.8189,
+    0.9186
+   ],
+   "Claude Opus 5.5": [
+    0.5491,
+    0.7508
+   ],
+   "Claude Sonnet 5.5": [
+    0.3638,
+    0.5041
+   ],
+   "Gemma 4 31B": [
+    0.3508,
+    0.3913
+   ],
+   "Qwen3.6-27B": [
+    0.1548,
+    0.2072
+   ],
+   "Qwen3-4B": [
+    0.0071,
+    0.0285
+   ]
+  },
+  "F": {
+   "GPT-6.3 Astra": [
+    0.9619,
+    0.9489
+   ],
+   "Claude Opus 5.6": [
+    1.0421,
+    1.002
+   ],
+   "Claude Opus 5.5": [
+    1.0025,
+    0.8694
+   ],
+   "Claude Sonnet 5.5": [
+    0.4168,
+    0.5073
+   ],
+   "Gemma 4 31B": [
+    0.5463,
+    0.5217
+   ],
+   "Qwen3.6-27B": [
+    0.1318,
+    0.2902
+   ],
+   "Qwen3-4B": [
+    0.0022,
+    0.0268
+   ]
+  }
+ },
+ "bar": {
+  "T": {
+   "GPT-6.3 Astra": [
+    1.1001,
+    0.7768
+   ],
+   "Claude Opus 5.6": [
+    0.9134,
+    0.8206
+   ],
+   "Claude Opus 5.5": [
+    0.6061,
+    0.9287
+   ],
+   "Claude Sonnet 5.5": [
+    0.5891,
+    1.7172
+   ],
+   "Gemma 4 31B": [
+    1.5392,
+    0.1368
+   ]
+  },
+  "P": {
+   "GPT-6.3 Astra": [
+    0.9363,
+    0.8899
+   ],
+   "Claude Opus 5.6": [
+    0.8607,
+    1.0046
+   ],
+   "Claude Opus 5.5": [
+    0.6903,
+    1.8811
+   ],
+   "Claude Sonnet 5.5": [
+    1.9289,
+    7.4777
+   ],
+   "Gemma 4 31B": [
+    0.5775,
+    0.4691
+   ]
+  },
+  "F": {
+   "GPT-6.3 Astra": [
+    0.9986,
+    0.9658
+   ],
+   "Claude Opus 5.6": [
+    1.0013,
+    1.041
+   ],
+   "Claude Opus 5.5": [
+    1.0318,
+    1.2589
+   ],
+   "Claude Sonnet 5.5": [
+    1.5697,
+    9.5116
+   ],
+   "Gemma 4 31B": [
+    1.1151,
+    2.5809
+   ]
+  }
+ }
+}
