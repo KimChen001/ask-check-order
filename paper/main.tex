@@ -390,7 +390,7 @@ ran with the table but not the odds (\emph{table alone}).
 The oracle knows the odds and costs that the text leaves out, so a model can fall short of it without judging badly. We therefore compare each run with an
 \emph{exact planner}, a program that is told what the model is told in that run, in structured form and without the free previews, and picks every question, check and order by backward induction. Without the odds, it takes each unstated option as equally likely and updates a uniform prior on the
 buyer's accuracy by the stated track record. Without the table, it works out its own from the printed numbers. In replenishment it assumes gamma demand and, as the text gives no holding or shortage cost, holding proportional to price and a shortage $2$, $5$, $10$ or $20$ times
-as costly, equally likely (the truth: $5$); in air cargo it fills in the delays (Appendix~\ref{app:rules}). So from the text it, too, buys some overpriced answers; with both inputs it is the oracle. It is a reference, not a bound: in air cargo it and the oracle minimize the cost before the cap of Table~\ref{tab:cost}, and two models cost slightly less than it in some runs.
+as costly, equally likely (the truth: $5$); in air cargo it fills in the delays (Appendix~\ref{app:rules}). So from the text it, too, buys some overpriced answers; with both inputs it is the oracle. It is a reference, not a bound: in air cargo it guesses the delays and, like the oracle, plans without the cap of Table~\ref{tab:cost}; two models cost less than it in some runs.
 
 \paragraph{Methods.}
 \emph{Prompted models} share one prompt and one set of tools. The prompt states what every question and check costs and asks the agent to think briefly and to ask or
@@ -422,7 +422,7 @@ An answer's exact \emph{worth} is what learning it now, rather than never, saves
 \emph{worth its price} if this is at least its price, which does not yet make it the best next step, else \emph{overpriced}. A fact is \emph{useless} if no answer could improve the order or spare a question, else it \emph{matters}.
 
 The first score is how closely purchases follow worth. Take two facts of the same kind at the same price, both open at the opening message, one
-that the agent pays for at some point and one it never pays for. The \emph{AUC} (area under the ROC curve) is the chance that the one paid for was worth more then, ties counting half; purchases unrelated to worth score $50\%$, a coin flip. Pairs are pooled over kinds and prices; an agent that pays for all or none of a kind at a price has none there (equal weights for all: Table~\ref{tab:auccommon}).
+that the agent pays for at some point and one it never pays for. The \emph{AUC} (area under the ROC curve) is the chance that the one paid for was worth more then, ties counting half; purchases unrelated to worth score $50\%$, a coin flip. Pairs are pooled over kinds and prices (equal weights for all: Table~\ref{tab:auccommon}).
 A high AUC does not rule out overpaying: the Minimax-regret rule reaches $92\%$ but overpays more than any frontier model.
 
 The second score, \emph{total cost}, is in percent (\emph{points}) of the best order's cost and in expectation over what was hidden when the agent
@@ -488,10 +488,10 @@ Qwen3-4B & 56.0 & 49.2 & 48.1 & 51.9 & 54.4 & 52.5 & 141.00 & 132.68 & 50.27 & 5
 % 2026-12-27 (version 6): AUC among facts of the same kind at the same price from picks.json and strict_diff.json, rank correlations auc_scale.json; by question price by_price_iv.json (version 8); Table auc, Appendix rules.
 \paragraph{How closely purchases follow worth, from a coin flip to nearly the planner's level.}
 From the text, Astra's AUC ($91\%$) is not reliably below the planner's ($92\%$), the
-other four frontier models reach $74$ to $88\%$, and GLM ($50\%$) is not reliably better than a coin flip (Table~\ref{tab:cost}, Figure~\ref{fig:curves}). At the highest question price all five score reliably less than the planner.
+other four frontier models reach $74$ to $88\%$, and GLM ($50\%$) is not reliably better than a coin flip (Table~\ref{tab:cost}, Figure~\ref{fig:curves}).
 With odds and costs, four of the five come within $0.2$ points of its $98\%$; GLM and Qwen3-4B stay near $50\%$.
-Nor do the five just follow the stakes: where worth and stakes rank two facts differently, they side with worth in $60$ to $77\%$ of cases from the text
-(planner: $83\%$; Table~\ref{tab:stakesworth}).
+Nor do they just follow the stakes: where worth and stakes disagree on two facts, worth wins in $60$ to $77\%$ of cases from the text
+(planner: $83\%$; told the odds, open for Opus 5.5; Table~\ref{tab:stakesworth}).
 
 % 2026-12-27 (version 8): figures/src/ratio-to-planner.json from beliefs.py and ratio_versions.py (panel-30-2026-12-27/analysis, e4ea6356 notes); no model runs.
 \begin{figure}[t]
@@ -506,15 +506,15 @@ of the planner that make other assumptions ($15$ when told the odds), cut at the
 \paragraph{Most frontier models can tell which facts matter but often overpay for them.}
 From the text, all five buy at most $5\%$ of the useless facts and $86$ to $100\%$ of those worth over four times their price. Of facts worth under half their price, four buy more than the planner: at a quarter to half, it buys $25\%$, Astra $19\%$, the others $40$ to $58\%$ (Table~\ref{tab:shares}).
 
-From the text, the planner thus spends $2.2\%$ of the best order's cost on overpriced answers, and Opus 5.6, Sol, Opus 5.5 and Sonnet $3.4$ to $7.4\%$ (Figures~\ref{fig:teaser}(b) and~\ref{fig:ratio}). Told the odds, all five at least halve this spending, but Sonnet, Sol and Opus 5.5 still spend $1.5$ to $2.2\%$, the planner only $0.7\%$. Astra's excess is reliable in neither run.
-Net of what the answers save, the ratios are larger: from the text the four lose $2.2$ to $6.0$ times as much as the planner; told the odds, when it loses $0.15$ points, Opus 5.6 loses $2.1$ and Sonnet, Sol and Opus 5.5 $4.9$ to $6.7$ times as much. Every reliable excess stays so after Holm's correction (Table~\ref{tab:overloss}).
-From the text, the ratio of spending is $0.7$ to $1.3$ at the lowest question price and $2.4$ to $9.6$ at the highest (Table~\ref{tab:moneyrobust}).
-In both runs every model costs more than the planner on average, none with reliably better orders (Table~\ref{tab:money}).
+From the text, the planner thus spends $2.2\%$ of the best order's cost on overpriced answers, and Opus 5.6, Sol, Opus 5.5 and Sonnet $3.4$ to $7.4\%$ (Figures~\ref{fig:teaser}(b) and~\ref{fig:ratio}). Told the odds, all five at least halve this spending (Sol only just), but Sonnet, Sol and Opus 5.5 still spend $1.5$ to $2.2\%$, the planner only $0.7\%$. Astra overpays in neither run.
+Net of what the answers save, the ratios are larger: from the text the four lose $2.2$ to $6.0$ times as much as the planner; told the odds, when it loses $0.15$ points, Opus 5.6 loses $2.1$ and Sonnet, Sol and Opus 5.5 $4.9$ to $6.7$ times as much. Every reliable excess survives Holm's correction (Table~\ref{tab:overloss}).
+From the text, the ratio of spending is $0.7$ to $1.3$ at the lowest question price and $2.4$ to $9.6$ at the highest; told the odds, Sonnet's excess is reliable only there (Table~\ref{tab:moneyrobust}).
+In both runs every model costs more than the planner on average, none with reliably better orders; told the odds, Sonnet's orders lose more ($3.0$ points) than its overpaying (Table~\ref{tab:money}).
 
 % 2026-12-28 (version 13): rows by make_tables.py from split.json (split_read.py), rates_same_info.json and calibrated_worth.json (panel-30-2026-12-27/analysis, e4ea6356 notes); no model runs.
 \begin{table}[t]
 \centering\tabfont
-\caption{Overpaying under other conditions (exploratory): spending on overpriced answers as a multiple of the planner's. \emph{Planner}: its own spending, in percent of the best order's cost. Every ratio's 95\% interval lies above one. $^\dagger$First $300$ scenarios; dashes: not run.}
+\caption{Overpaying under other conditions (exploratory): spending on overpriced answers as a multiple of the planner's. \emph{Planner}: its own spending, in percent of the best order's cost. Every ratio's 95\% interval lies above one. $^\dagger$First $300$ scenarios (main test there: $2.6$, $3.2$); dashes: not run.}
 \label{tab:hold}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
@@ -537,16 +537,16 @@ $+$ odds: main test & 0.66 & 2.9 & 3.4 & 2.3\\
 \paragraph{Overpaying holds up under other guesses, wording, cost rates, demand and data.}
 \emph{Guesses.} We tried $900$ versions of the planner with other demand, cost rates and odds. From the text, Opus 5.5 and Sonnet reliably outspend every one; told the odds, Opus 5.5 all $15$, Sol $13$ and Sonnet $10$. Even if every purchase is valued under the version that suits it best, $49\%$ of what Opus 5.5 and $54\%$ of what Sonnet spend on overpriced answers from the text stays overpriced (told the odds, $43$ to $64\%$ for the three; Table~\ref{tab:noversion}).
 
-Table~\ref{tab:hold} changes one thing at a time. \emph{Wording:} the prompt says to ask only when the answer \emph{could} change the order by more than it costs, which read literally allows most of these purchases; put as an expected value, the rule curbs Sonnet, but it and Opus 5.5 still spend over twice as much as the planner.
-\emph{Demand:} on later sales, the best orders cost $2.05$ times what past sales predict. With this risk calibrated on validation items (Appendix~\ref{app:rules}), the three still overpay and, told the odds, cost $1.1$ to $2.9$ points more.
+\emph{Wording} (Table~\ref{tab:hold}): the prompt says to ask only when the answer \emph{could} change the order by more than it costs, which read literally allows most of these purchases; put as an expected value (from the text only), the rule curbs Sonnet, but it and Opus 5.5 still spend over twice as much as the planner.
+\emph{Demand:} on later sales, the best orders cost $2.05$ times the prediction. With this risk calibrated on validation items (Appendix~\ref{app:rules}), the three still overpay and, told the odds, cost $1.1$ to $2.9$ points more; against a planner that knows it, Opus 5.6's excess from the text is not reliable.
 
-On those sales, one draw per request, Opus 5.5 and Sonnet cost reliably more than the planner from the text ($3.4$ and $4.5$ points). Told the odds, none does, and Opus 5.6 costs reliably less ($2.0$ points; Appendix~\ref{app:params}).
-On Online Retail II, Opus 5.5's orders lose $1.1$ points less than the planner's, but it spends $4.8$ more on overpriced answers; the planned tests, on how often it and Sonnet buy, hold (Appendix~\ref{app:followup}).
+On those sales, one draw per request, Opus 5.5 and Sonnet cost reliably more than the planner from the text ($3.4$ and $4.5$ points). Told the odds, none does; Opus 5.6 and Sol order reliably better, and Opus 5.6 costs reliably less ($2.0$ points; Appendix~\ref{app:params}).
+On Online Retail II the planned tests, on how often Opus 5.5 and Sonnet buy, hold (Appendix~\ref{app:followup}).
 
 \paragraph{With odds and costs, overpaying nearly vanishes.}
 With both inputs, all five spend at most $0.25\%$ of the best order's cost on overpriced answers, and all but Sonnet come within $0.05$ points of the oracle's total cost. The planned test, that odds and costs together remove more than half of a model's gap to the
 oracle, holds for the five models it was planned for (Table~\ref{tab:split}; Qwen3-4B only if episodes without an order count) and, in separate tests, for Astra, Opus 5.6 and Gemma; it fails for Flash, through its $32$ episodes without an order, and is open for GLM.
-Alone, the table saves the Claude models more than the odds, Astra less (first $300$ scenarios, Table~\ref{tab:condC}; in air cargo open for both Opus, Table~\ref{tab:cargoC}).
+Alone, the table saves the Claude models more than the odds, Astra less (Table~\ref{tab:condC}; in air cargo open for both Opus, Table~\ref{tab:cargoC}).
 
 In parse-then-solve the solver picks the questions from true costs and estimated odds. With Opus 5.6 or Gemma as reader it costs within $0.1$ points of the oracle, with Qwen3-4B $3.0$ more (Table~\ref{tab:readers}; prompt revised on this test).
 
@@ -568,16 +568,16 @@ In parse-then-solve the solver picks the questions from true costs and estimated
 % Astra added 2026-12-26: results-cargo-C-astra-2026-12-26.md (d67f5b3c notes, sha 83623fb7), runs cargo/c5/runs/astra-c5table/C,
 % analysis cargo/c5/school/outputs/analysis-20261226-084756.json; re-scored independently, same numbers.
 % Order of the runs left out of the text on the owner's word, 12/25; the rule for each model was fixed before its runs.
-From the text, the four frontier models run here spend $1.6$ to $2.5$ times the planner's $1.3\%$ on overpriced answers, though Astra's better plans make up for it (Table~\ref{tab:moneycargo}). Told the odds, the excess is at most $0.6$ points; what these purchases lose is reliably more than the planner's for all four in both runs (Table~\ref{tab:overloss}). Opus 5.5 and Sonnet err more the other way: they spend $37\%$ and $68\%$ less on answers worth their price than the planner, and their plans lose $2.6$ and $5.7$ times as much (uncapped: $2.1$, $5.0$).
+From the text, the four frontier models spend $1.6$ to $2.5$ times the planner's $1.3\%$ on overpriced answers, though Astra's better plans make up for it (Table~\ref{tab:moneycargo}); told the odds, the excess is at most $0.6$ points. After Holm's correction the spending stays reliably higher only for Opus 5.5 and Sonnet from the text; what it loses, for all four in both runs (Table~\ref{tab:overloss}). Told the odds, these two err more the other way: they spend $37\%$ and $68\%$ less on answers worth their price than the planner, and their plans lose $2.6$ and $5.7$ times as much (uncapped: $2.1$, $5.0$).
 
-With both inputs (the table by lookup), Opus 5.6, Astra and Opus 5.5 come within $0.3$, $1.4$ and $2.0$ points of the oracle; Sonnet, Gemma and both Qwen models stay $12$ to $41$ above it. The planned test holds for Opus 5.5, one of its four models, and separately for Opus 5.6 (neither in every analysis, Table~\ref{tab:cargosplit}), is open for Astra and fails otherwise.
+With both inputs (the table by lookup), Opus 5.6, Astra and Opus 5.5 come within $0.3$, $1.4$ and $2.0$ points of the oracle; Sonnet, Gemma and both Qwen models stay $12$ to $41$ above it, Sonnet and Qwen3.6-27B reliably worse than from the text. The planned test holds for Opus 5.5, one of its four models, and separately for Opus 5.6 (neither in every analysis, Table~\ref{tab:cargosplit}), is open for Astra and fails otherwise.
 
 % 2026-12-27 (version 9): loss_direction.py (exact split by decision, both domains, all three runs); version 10: direction_planner.py (the planner's own losses), carry_curve.py; Tables direction and directionnet, Appendix rules. Steepness and bar of the pay curves (paycurve.py, between.py) are in the appendix.
 \paragraph{The ranking carries over, the direction of a model's errors need not.}
 In all three runs, the seven models in both domains rank alike by AUC but for a pair of neighbors.
 
-A model asks \emph{too much} when it pays where the oracle would order, and \emph{too little} when it orders where the oracle would still pay; both losses are exact (Proposition~\ref{prop:decomp}, Table~\ref{tab:direction}). Net of the planner's own losses (Table~\ref{tab:directionnet}) and told the odds, asking too much costs Opus 5.5 $0.8$ points $[0.6, 1.0]$ more than asking too little in replenishment, and $4.5$ $[2.5, 7.2]$ less in air cargo (uncapped); from the text, $2.8$ more and $3.9$ less, both reliable.
-Opus 5.6 and Sonnet reverse reliably only from the text, Astra in neither run.
+A model asks \emph{too much} when it pays where the oracle would order, \emph{too little} when it orders where the oracle would pay; both losses are exact (Proposition~\ref{prop:decomp}, Table~\ref{tab:direction}). Net of the planner's losses (Table~\ref{tab:directionnet}) and told the odds, asking too much costs Opus 5.5 $0.8$ points $[0.6, 1.0]$ more than asking too little in replenishment, $4.5$ $[2.5, 7.2]$ less in air cargo (uncapped); so also from the text.
+Opus 5.6 and Sonnet reverse reliably only from the text, Astra never.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -587,7 +587,7 @@ Opus 5.6 and Sonnet reverse reliably only from the text, Astra in neither run.
 Our claims concern scripted buyers, not real ones, with orders scored by the
 SAA model, which understates how far later sales stray (\S\ref{sec:results}), at shortage costs and question prices we set (Tables~\ref{tab:moneyrobust} and~\ref{tab:costsens}). Answers are always truthful and complete, checked records
 correct, at most one statement per replenishment episode is false by design, and the snapshot is stale only in a claim's
-field. The rates of hints, claims and errors are ours, which makes the oracle computable. Requests follow fixed schemas, worded from phrase banks, so the results speak to small, templated problems; finding the question is not tested.
+field. The rates of hints, claims and errors are ours. Requests follow fixed schemas, worded from phrase banks, so the results speak to small, templated problems; finding the question is not tested.
 
 The exact planner solves what a model must judge and guesses what the text leaves out by our assumptions; a model's own assumptions we do not observe. Each model ran at one reasoning
 effort and was told to think briefly (Table~\ref{tab:spend}); more thinking might narrow the gaps. The table helps less behind a lookup tool (Appendix~\ref{app:followup}). The five frontier models come from two providers. On later sales total cost ranks the models nearly as in expectation, but from the text frontier models leave less of the priority item's demand unmet, by value, than the oracle (Appendix~\ref{app:params}).
@@ -915,7 +915,7 @@ that of the total cost $0.96$, $0.82$ and $0.96$.
 
 % 2026-12-28 (version 11): auc_fixed.py, same folder; no model runs.
 The pairs are pooled over the groups of one kind and price, so a group counts by the pairs that a method's own purchases make in it. A method that pays for all facts of a group or for none has no pair there; one that always or never pays has no AUC at all, and we would read it as $50$. Table~\ref{tab:auccommon} gives every method the same weights instead,
-the number of open facts, over the groups in which the planner and all seven models have a pair ($7$, $7$ and $9$ of the $12$ in replenishment, $12$, $13$ and $13$ of the $15$ in air cargo). Sonnet's score told the odds in replenishment moves most, from $78.2$ to $68.7$, and the rank correlation between the domains is again $0.96$ in each run. Over all groups, with $50$ where a method
+the number of open facts, over the groups in which the planner and all seven models have a pair ($7$, $7$ and $9$ of the $12$ in replenishment, $12$, $13$ and $13$ of the $15$ in air cargo). Sonnet's score told the odds in replenishment moves most, from $78.2$ to $68.7$, so whether the odds raise or lower it depends on the weights (from the text it is $73.6$ and $78.2$). The rank correlation between the domains is again $0.96$ in each run. Over all groups, with $50$ where a method
 has no pair, it is $1.00$, $0.96$ and $0.82$.
 
 Under the $15$ sets of demand and cost assumptions described below the planner scores $83.7$ to $92.6\%$ from the text and $82.5$ to $95.1\%$ given the probabilities. On Online Retail II the planner scores $96.6\%$ from the text, Opus 5.5 $74.1\%$ and Sonnet $67.9\%$. With the rule put as an expected value (first
