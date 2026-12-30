@@ -29,13 +29,12 @@ and has not been changed. The table below says what each one shows; `main.tex` h
 | `fig-paying.pdf` | 3.25 x 2.00 in, one column | Appendix. How often the ten models pay when nothing is worth its price (`fig_paying.py`, `story-test-main.json`) |
 | `fig-story.pdf` | full width | Appendix C since 12/24 (`fig_story.py`, `story-test-main.json`) |
 
-The result figures use one teal hue from light to dark, plus grey. `fig-parts` uses mid-tone fills instead of the pastels (blue use, green consequence, yellow probability, as in
-Figure 1; purple, orange, rose and hatching in panel b). The pastels failed the dataviz palette validator's
-adjacent-segment checks; these pass. Every segment has a dark outline, and shares of at least 8% are printed.
+All figures use one teal hue from light to dark (A3D2D6, 6DB9C1, 1B7F8C, 14626E, 0B3954), plus grey. In the figures that compare runs,
+light teal is the text run, middle teal "+ odds" and the darkest "+ costs"; grey is the exact planner. In `fig-parts` every
+segment has an outline, and shares of at least 8% are printed.
 
 The three method figures use the paper's fonts (Times text and Computer Modern maths, from `\usepackage{times}`) at 6–8 pt print
-size. They have a white background and soft pastel fills (blue, yellow, green, purple) that stay distinct under the
-common colour-vision deficiencies. No meaning is carried by colour alone: every coloured part also has a label. Icons
+size. They have a white background and light teal and grey fills. No meaning is carried by colour alone: every coloured part also has a label. Icons
 are Tabler icons (MIT licence, `src/icons/LICENSE-tabler.txt`), drawn as vector paths.
 
 ## Rebuild
@@ -156,7 +155,7 @@ The best order for the true state is 0 / 76 / 46, with an expected cost of $2.43
 price of not knowing the priority item. It chose to bear that rather than pay 0.15 for the question.
 
 **Heatmap.**
-- Regrets lie in [0, 5.25]. The colour scale is square-root Greens up to 5.5, with ticks 0, 0.1, 0.5, 1, 2 and 5.
+- Regrets lie in [0, 5.25]. The colour scale is a square-root scale of the teal hue up to 5.5, with ticks 0, 0.1, 0.5, 1, 2 and 5.
 - Rows on the buyer's value under claim-false truths: 1.62–5.25. These orders count 150 units that arrive too late.
 - Rows on the snapshot value under claim-true truths: 0.47–1.11.
 - The other two blocks: 0–0.81 and 0–0.06.

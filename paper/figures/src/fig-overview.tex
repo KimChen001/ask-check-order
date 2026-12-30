@@ -13,7 +13,7 @@
 \input{figstyle}
 \input{figicons}
 \usetikzlibrary{decorations.pathreplacing}
-\definecolor{envD}{HTML}{9C7A00}
+\definecolor{envD}{HTML}{7C868C}
 % \act{y0}{filled icon}{action}{note}: a one-line action chip, 3.30 x 0.38 cm, in the agent panel
 \newcommand{\act}[4]{%
   \draw[chip] (4.38,#1) rectangle (7.68,{#1+0.38});
@@ -113,7 +113,7 @@
 \draw[ink, line width=0.5pt] (9.50,1.55) rectangle (10.75,2.80);
 \fill[hilF] (10.00,1.55) rectangle ++(0.25,0.25);
 \draw[agtD, line width=0.9pt] (9.50,1.55) rectangle (10.75,1.80);       % row: the assumptions ordered on
-\draw[envD, line width=0.9pt] (10.00,1.55) rectangle (10.25,2.80);      % column: the truth
+\draw[agtD, line width=0.9pt, dash pattern=on 1.8pt off 1pt] (10.00,1.55) rectangle (10.25,2.80);      % column: the truth
 \draw[hil, line width=0.9pt] (10.00,1.55) rectangle ++(0.25,0.25);
 \node[anchor=south, inner sep=0pt, font=\sixpt] at (10.125,2.88) {truth};
 \node[anchor=north, align=center, inner sep=0pt, font=\sixpt, text=muted] at (10.13,3.66)
@@ -146,13 +146,13 @@
 
 % one schematic bar on a cost axis: the oracle's mean cost m_O at the left, the text condition's m_T at the right;
 % the ticks are the mean costs of Equation (1) in the paper
-\fill[agtF] (12.45,2.00) rectangle (13.65,2.36);
-\fill[solF] (13.65,2.00) rectangle (15.15,2.36);
-\fill[envF] (15.15,2.00) rectangle (16.65,2.36);
+\fill[pUse] (12.45,2.00) rectangle (13.65,2.36);
+\fill[pCon] (13.65,2.00) rectangle (15.15,2.36);
+\fill[pPro] (15.15,2.00) rectangle (16.65,2.36);
 \draw[ink, line width=0.5pt] (12.45,2.00) rectangle (16.65,2.36);
 \foreach \x in {13.65,15.15} \draw[ink, line width=0.5pt] (\x,2.00) -- (\x,2.36);
-\foreach \x/\w in {13.05/use,14.40/consequence,15.90/probability}
-  \node[font=\sixhalf, inner sep=0pt, anchor=base] at (\x,2.11) {\w};
+\foreach \x/\w/\tc in {13.05/use/white,14.40/consequence/white,15.90/probability/ink}
+  \node[font=\sixhalf, inner sep=0pt, anchor=base, text=\tc] at (\x,2.11) {\w};
 \foreach \x/\t in {12.45/{$m_O$},13.65/{$m_F$},15.15/{$m_P$},16.65/{$m_T$}} {
   \draw[ink, line width=0.5pt] (\x,2.36) -- (\x,2.43);
   \node[anchor=south, inner sep=0pt, font=\sixpt] at (\x,2.46) {\t};

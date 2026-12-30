@@ -30,9 +30,9 @@ DEFAULT = [NOTES / "results-T1-primary-2026-12-13.json", NOTES / "results-T1-fla
 
 # Display order, top to bottom, as in Figure 1: the frontier models, DeepSeek V4.1 Flash, the open models.
 # (label, name in the descriptive file, text-condition run tag in the primary file)
-MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Opus 5.6", None, "opus56-test"),
+MODELS = [("GPT-6.3 Astra", None, "astra-test"), ("GPT-6.2 Sol", None, "psol62q-test"),
+          ("Claude Opus 5.6", None, "opus56-test"), ("Claude Opus 5.5", "Opus 5.5", "opus-test"),
           ("Claude Sonnet 5.5", "Sonnet 5.5", "sonnet-test"),
-          ("GPT-6.2 Sol", None, "psol62q-test"), ("GPT-6.3 Astra", None, "astra-test"),
           ("DeepSeek V4.1 Flash", None, "dsf41-test"),
           ("Gemma 4 31B", None, "gem31b-test"), ("GLM-4.7-Flash", None, "glm47f-test"),
           ("Qwen3.6-27B", "Qwen3.6-27B", "pre27b-test"),
@@ -42,10 +42,8 @@ MODELS = [("Claude Opus 5.5", "Opus 5.5", "opus-test"), ("Claude Opus 5.6", None
 PARTS_A = [("use", "use", "pUse"), ("consequence", "consequence", "pCon"), ("probability", "probability", "pPro")]
 PARTS_B = [("asks_checks", "questions and checks", "dAsk"), ("too_early", "early orders", "dEarly"),
            ("wrong_basis", "wrong bases", "dBasis"), ("failure", "failures", "white")]
-# Mid-tone fills, checked with the dataviz palette validator: lightness, chroma, and the colour-vision and
-# normal-vision separation of adjacent segments all pass. The hues of (a) follow Figure 1 (blue use, green
-# consequence, yellow probability). Every segment also has a dark outline, and failures are hatched.
-COLOURS = {"pUse": "4F86D0", "pCon": "3FAF8F", "pPro": "E6A020",
+# The paper's teal, dark to light, as in Figure 2's schematic bar: use, consequence, probability; white gaps between segments.
+COLOURS = {"pUse": "0B3954", "pCon": "1B7F8C", "pPro": "A3D2D6",
            "dAsk": "8E7CC3", "dEarly": "F0954F", "dBasis": "C9719F"}
 
 X0, W = 2.10, 4.85          # bar area: x from X0 to X0 + W (cm)
@@ -64,8 +62,8 @@ def legend(y: float, parts, tag: str) -> list[str]:
     for j, (_, name, col) in enumerate(parts):
         pat = HATCH if col == "white" else ""
         at = f"(0,{y:.3f})" if prev is None else f"($({prev}.east)+(0.22,0)$)"
-        out.append(f"\\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, draw=ink, "
-                   f"line width=0.4pt, fill={col}{pat}] ({tag}s{j}) at {at} {{}};")
+        out.append(f"\\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, "
+                   f"fill={col}{pat}] ({tag}s{j}) at {at} {{}};")
         out.append(f"\\node[anchor=west, inner sep=0pt, font=\\sixhalf] ({tag}t{j}) at ($({tag}s{j}.east)+(0.06,0)$) "
                    f"{{{name}}};")
         prev = f"{tag}t{j}"
@@ -92,14 +90,15 @@ def bars(y_top: float, rows, parts, whisker=None, right=None) -> tuple[list[str]
                 w = max(s, 0.0) * W
                 if w > 0:
                     pat = HATCH if col == "white" else ""
-                    out.append(f"\\filldraw[fill={col}{pat}, draw=ink, line width=0.4pt] ({x:.3f},{yb:.3f}) "
+                    out.append(f"\\filldraw[fill={col}{pat}, draw=white, line width=0.6pt] ({x:.3f},{yb:.3f}) "
                                f"rectangle ++({w:.3f},{BAR:.3f});")
                     if s >= LABEL_MIN:
                         box = (", fill=white, fill opacity=0.85, text opacity=1, inner sep=0.4pt" if col == "white"
-                               else ", inner sep=0pt")
+                               else ", inner sep=0pt" + ("" if col == "pPro" else ", text=white"))
                         if whisker is not None and key == parts[0][0]:
                             # this segment carries the whisker at its right end, so its label sits at its left end
-                            out.append(f"\\node[anchor=west, font=\\sixpt{box}] at ({x + 0.03:.3f},{ym:.3f}) "
+                            tight = whisker[i] is not None and max(whisker[i][0], 0.0) * W < 0.42      # a short segment: its label stays clear of the whisker
+                            out.append(f"\\node[anchor=west, font={chr(92) + 'fontsize{5}{6}' + chr(92) + 'selectfont' if tight else chr(92) + 'sixpt'}{box}] at ({x + (0.015 if tight else 0.03):.3f},{ym:.3f}) "
                                        f"{{{pct(s)}}};")
                         else:
                             xm = x + w / 2                 # a label the whisker would cross moves right of it
@@ -110,9 +109,8 @@ def bars(y_top: float, rows, parts, whisker=None, right=None) -> tuple[list[str]
             if whisker is not None and whisker[i] is not None:
                 lo, hi = whisker[i]
                 xl, xh = X0 + max(lo, 0.0) * W, X0 + hi * W
-                out.append(f"\\draw[ink, line width=0.5pt] ({xl:.3f},{ym:.3f}) -- ({xh:.3f},{ym:.3f});")
-                for xx in (xl, xh):
-                    out.append(f"\\draw[ink, line width=0.5pt] ({xx:.3f},{ym - 0.06:.3f}) -- ({xx:.3f},{ym + 0.06:.3f});")
+                for c, lw in (("white", 1.3), ("ink", 0.5)):         # a white edge keeps the whisker visible on the dark fills
+                    out.append(f"\\draw[{c}, line width={lw}pt] ({xl:.3f},{ym:.3f}) -- ({xh:.3f},{ym:.3f}) ({xl:.3f},{ym - 0.06:.3f}) -- ({xl:.3f},{ym + 0.06:.3f}) ({xh:.3f},{ym - 0.06:.3f}) -- ({xh:.3f},{ym + 0.06:.3f});")
         if right is not None:
             out.append(f"\\node[anchor=west, inner sep=0pt, font=\\sixhalf] at ({X0 + W + 0.10:.3f},{ym:.3f}) "
                        f"{{{right[i]}}};")
@@ -132,17 +130,16 @@ def axis(y: float) -> list[str]:
 
 # (b) since 2026-12-14: questions per episode by question price, from byprice-test-main.json (written by byprice.py;
 # the planned split by question cost). The decision split moved to Table decomp. Series in fixed categorical order,
-# colours from the dataviz reference palette (validated: lightness, chroma, CVD and normal-vision separation pass;
-# contrast against white is below 3:1 for three of them, so identity is also carried by marker shape and the legend,
-# and the values are tabulated in the appendix).
+# colours: the paper's teal, darker the more a model asks from the text, DeepSeek in grey; identity is carried by the
+# marker's shape and the legend, and the values are tabulated in the appendix.
 PRICE_FILE = SRC / "byprice-test-main.json"
 PRICES = [0.05, 0.15, 0.4]
-PRICE_MODELS = [("Claude Opus 5.5", "opus-test", "sOpus", "257DE0", "circle"),
-                ("Claude Sonnet 5.5", "sonnet-test", "sSon", "F47230", "square"),
-                ("GPT-6.2 Sol", "psol62q-test", "sSol", "00B894", "triangle"),
-                ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "F2A600", "diamond"),
-                ("GPT-6.3 Astra", "astra-test", "sAst", "EE7FAC", "invtriangle"),   # slot 5 (validated 12/20)
-                ("Claude Opus 5.6", "opus56-test", "sOpx", "008A17", "pentagon")]   # slot 6 (validated 12/23)
+PRICE_MODELS = [("Claude Opus 5.5", "opus-test", "sOpus", "1B7F8C", "circle"),
+                ("Claude Sonnet 5.5", "sonnet-test", "sSon", "0B3954", "square"),
+                ("GPT-6.2 Sol", "psol62q-test", "sSol", "6DB9C1", "triangle"),
+                ("DeepSeek V4.1 Flash", "dsf41-test", "sFla", "8C969B", "diamond"),
+                ("GPT-6.3 Astra", "astra-test", "sAst", "A3D2D6", "invtriangle"),
+                ("Claude Opus 5.6", "opus56-test", "sOpx", "3E96A1", "pentagon")]
 CONDS = [("", "Text (T)"), ("-P", "+ probabilities (P)"), ("-F", "+ outcome table (F)")]
 PX0, PW, PGAP, PH = 0.55, 2.13, 0.22, 1.25   # first panel's left edge, panel width, gap, plot height (cm)
 XMAX, YMAX = 0.45, 1.10
@@ -175,7 +172,7 @@ def price_panels(y_top: float, by: dict) -> tuple[list[str], float]:
     """Three panels (T, P, F): questions per episode against c_q; the oracle in each, the text-prior oracle in T."""
     out = []
     # legend in two rows: the two references, Opus 5.5 and Sonnet, then the other four models (fixed order)
-    entries = [("Oracle", None), ("Text-prior oracle", None)] + [(m[0], m) for m in PRICE_MODELS]
+    entries = [("Oracle", None), ("Table-alone planner", None)] + [(m[0], m) for m in PRICE_MODELS]
     rows = [entries[:4], entries[4:]]
     y = y_top
     for r, row in enumerate(rows):

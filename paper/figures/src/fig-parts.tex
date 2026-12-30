@@ -8,125 +8,116 @@
 \documentclass[border=1pt]{standalone}
 \input{figstyle}
 \usetikzlibrary{patterns,calc}
-\definecolor{pUse}{HTML}{4F86D0}
-\definecolor{pCon}{HTML}{3FAF8F}
-\definecolor{pPro}{HTML}{E6A020}
+\definecolor{pUse}{HTML}{0B3954}
+\definecolor{pCon}{HTML}{1B7F8C}
+\definecolor{pPro}{HTML}{A3D2D6}
 \definecolor{dAsk}{HTML}{8E7CC3}
 \definecolor{dEarly}{HTML}{F0954F}
 \definecolor{dBasis}{HTML}{C9719F}
-\definecolor{sOpus}{HTML}{257DE0}
-\definecolor{sSon}{HTML}{F47230}
-\definecolor{sSol}{HTML}{00B894}
-\definecolor{sFla}{HTML}{F2A600}
-\definecolor{sAst}{HTML}{EE7FAC}
-\definecolor{sOpx}{HTML}{008A17}
+\definecolor{sOpus}{HTML}{1B7F8C}
+\definecolor{sSon}{HTML}{0B3954}
+\definecolor{sSol}{HTML}{6DB9C1}
+\definecolor{sFla}{HTML}{8C969B}
+\definecolor{sAst}{HTML}{A3D2D6}
+\definecolor{sOpx}{HTML}{3E96A1}
 \begin{document}
 \begin{tikzpicture}
 \node[anchor=north west, inner sep=0pt, font=\footnotesize] at (0,0.000) {(a) Three-part split of the text gap};
-\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, draw=ink, line width=0.4pt, fill=pUse] (las0) at (0,-0.500) {};
+\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, fill=pUse] (las0) at (0,-0.500) {};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] (lat0) at ($(las0.east)+(0.06,0)$) {use};
-\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, draw=ink, line width=0.4pt, fill=pCon] (las1) at ($(lat0.east)+(0.22,0)$) {};
+\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, fill=pCon] (las1) at ($(lat0.east)+(0.22,0)$) {};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] (lat1) at ($(las1.east)+(0.06,0)$) {consequence};
-\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, draw=ink, line width=0.4pt, fill=pPro] (las2) at ($(lat1.east)+(0.22,0)$) {};
+\node[anchor=west, minimum width=0.22cm, minimum height=0.15cm, inner sep=0pt, fill=pPro] (las2) at ($(lat1.east)+(0.22,0)$) {};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] (lat2) at ($(las2.east)+(0.06,0)$) {probability};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-0.500) {gap};
-\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-0.825) {Claude Opus 5.5};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-0.950) rectangle ++(0.037,0.250);
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.137,-0.950) rectangle ++(1.587,0.250);
-\node[font=\sixpt, inner sep=0pt] at (2.931,-0.825) {33\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (3.724,-0.950) rectangle ++(3.226,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.337,-0.825) {67\%};
-\draw[ink, line width=0.5pt] (2.115,-0.825) -- (2.165,-0.825);
-\draw[ink, line width=0.5pt] (2.115,-0.885) -- (2.115,-0.765);
-\draw[ink, line width=0.5pt] (2.165,-0.885) -- (2.165,-0.765);
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-0.825) {0.054};
-\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.130) {Claude Opus 5.6};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-1.255) rectangle ++(0.011,0.250);
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.111,-1.255) rectangle ++(1.427,0.250);
-\node[font=\sixpt, inner sep=0pt] at (2.824,-1.130) {29\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (3.538,-1.255) rectangle ++(3.412,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.244,-1.130) {70\%};
-\draw[ink, line width=0.5pt] (2.101,-1.130) -- (2.125,-1.130);
-\draw[ink, line width=0.5pt] (2.101,-1.190) -- (2.101,-1.070);
-\draw[ink, line width=0.5pt] (2.125,-1.190) -- (2.125,-1.070);
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.130) {0.028};
-\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.435) {Claude Sonnet 5.5};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-1.560) rectangle ++(0.593,0.250);
-\node[anchor=west, font=\sixpt, inner sep=0pt] at (2.130,-1.435) {12\%};
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.693,-1.560) rectangle ++(1.771,0.250);
-\node[font=\sixpt, inner sep=0pt] at (3.579,-1.435) {37\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (4.464,-1.560) rectangle ++(2.486,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.707,-1.435) {51\%};
-\draw[ink, line width=0.5pt] (2.545,-1.435) -- (2.871,-1.435);
-\draw[ink, line width=0.5pt] (2.545,-1.495) -- (2.545,-1.375);
-\draw[ink, line width=0.5pt] (2.871,-1.495) -- (2.871,-1.375);
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.435) {0.071};
-\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.740) {GPT-6.2 Sol};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-1.865) rectangle ++(0.041,0.250);
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.141,-1.865) rectangle ++(2.223,0.250);
-\node[font=\sixpt, inner sep=0pt] at (3.253,-1.740) {46\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (4.364,-1.865) rectangle ++(2.586,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.657,-1.740) {53\%};
-\draw[ink, line width=0.5pt] (2.112,-1.740) -- (2.177,-1.740);
-\draw[ink, line width=0.5pt] (2.112,-1.800) -- (2.112,-1.680);
-\draw[ink, line width=0.5pt] (2.177,-1.800) -- (2.177,-1.680);
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.740) {0.030};
-\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-2.045) {GPT-6.3 Astra};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-2.170) rectangle ++(0.014,0.250);
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.114,-2.170) rectangle ++(1.340,0.250);
-\node[font=\sixpt, inner sep=0pt] at (2.784,-2.045) {28\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (3.454,-2.170) rectangle ++(3.496,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.202,-2.045) {72\%};
-\draw[ink, line width=0.5pt] (2.101,-2.045) -- (2.137,-2.045);
-\draw[ink, line width=0.5pt] (2.101,-2.105) -- (2.101,-1.985);
-\draw[ink, line width=0.5pt] (2.137,-2.105) -- (2.137,-1.985);
-\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-2.045) {0.021};
+\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-0.825) {GPT-6.3 Astra};
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-0.950) rectangle ++(0.014,0.250);
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.114,-0.950) rectangle ++(1.340,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (2.784,-0.825) {28\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (3.454,-0.950) rectangle ++(3.496,0.250);
+\node[font=\sixpt, inner sep=0pt] at (5.202,-0.825) {72\%};
+\draw[white, line width=1.3pt] (2.101,-0.825) -- (2.137,-0.825) (2.101,-0.885) -- (2.101,-0.765) (2.137,-0.885) -- (2.137,-0.765);
+\draw[ink, line width=0.5pt] (2.101,-0.825) -- (2.137,-0.825) (2.101,-0.885) -- (2.101,-0.765) (2.137,-0.885) -- (2.137,-0.765);
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-0.825) {0.021};
+\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.130) {GPT-6.2 Sol};
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-1.255) rectangle ++(0.041,0.250);
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.141,-1.255) rectangle ++(2.223,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (3.253,-1.130) {46\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (4.364,-1.255) rectangle ++(2.586,0.250);
+\node[font=\sixpt, inner sep=0pt] at (5.657,-1.130) {53\%};
+\draw[white, line width=1.3pt] (2.112,-1.130) -- (2.177,-1.130) (2.112,-1.190) -- (2.112,-1.070) (2.177,-1.190) -- (2.177,-1.070);
+\draw[ink, line width=0.5pt] (2.112,-1.130) -- (2.177,-1.130) (2.112,-1.190) -- (2.112,-1.070) (2.177,-1.190) -- (2.177,-1.070);
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.130) {0.030};
+\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.435) {Claude Opus 5.6};
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-1.560) rectangle ++(0.011,0.250);
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.111,-1.560) rectangle ++(1.427,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (2.824,-1.435) {29\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (3.538,-1.560) rectangle ++(3.412,0.250);
+\node[font=\sixpt, inner sep=0pt] at (5.244,-1.435) {70\%};
+\draw[white, line width=1.3pt] (2.101,-1.435) -- (2.125,-1.435) (2.101,-1.495) -- (2.101,-1.375) (2.125,-1.495) -- (2.125,-1.375);
+\draw[ink, line width=0.5pt] (2.101,-1.435) -- (2.125,-1.435) (2.101,-1.495) -- (2.101,-1.375) (2.125,-1.495) -- (2.125,-1.375);
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.435) {0.028};
+\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-1.740) {Claude Opus 5.5};
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-1.865) rectangle ++(0.037,0.250);
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.137,-1.865) rectangle ++(1.587,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (2.931,-1.740) {33\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (3.724,-1.865) rectangle ++(3.226,0.250);
+\node[font=\sixpt, inner sep=0pt] at (5.337,-1.740) {67\%};
+\draw[white, line width=1.3pt] (2.115,-1.740) -- (2.165,-1.740) (2.115,-1.800) -- (2.115,-1.680) (2.165,-1.800) -- (2.165,-1.680);
+\draw[ink, line width=0.5pt] (2.115,-1.740) -- (2.165,-1.740) (2.115,-1.800) -- (2.115,-1.680) (2.165,-1.800) -- (2.165,-1.680);
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-1.740) {0.054};
+\node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-2.045) {Claude Sonnet 5.5};
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-2.170) rectangle ++(0.593,0.250);
+\node[anchor=west, font=\sixpt, inner sep=0pt, text=white] at (2.130,-2.045) {12\%};
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.693,-2.170) rectangle ++(1.771,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (3.579,-2.045) {37\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (4.464,-2.170) rectangle ++(2.486,0.250);
+\node[font=\sixpt, inner sep=0pt] at (5.707,-2.045) {51\%};
+\draw[white, line width=1.3pt] (2.545,-2.045) -- (2.871,-2.045) (2.545,-2.105) -- (2.545,-1.985) (2.871,-2.105) -- (2.871,-1.985);
+\draw[ink, line width=0.5pt] (2.545,-2.045) -- (2.871,-2.045) (2.545,-2.105) -- (2.545,-1.985) (2.871,-2.105) -- (2.871,-1.985);
+\node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-2.045) {0.071};
 \node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-2.350) {DeepSeek V4.1 Flash};
 \draw[draw=rule, line width=0.4pt, dash pattern=on 1.6pt off 1.2pt] (2.100,-2.475) rectangle ++(4.850,0.250);
 \node[font=\sixpt\itshape, text=muted, inner sep=0pt] at (4.525,-2.350) {use 239\%, consequence $-$180\%, probability 41\%};
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-2.350) {0.080};
 \node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-2.655) {Gemma 4 31B};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-2.780) rectangle ++(0.476,0.250);
-\node[anchor=west, font=\sixpt, inner sep=0pt] at (2.130,-2.655) {10\%};
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.576,-2.780) rectangle ++(2.932,0.250);
-\node[font=\sixpt, inner sep=0pt] at (4.042,-2.655) {60\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (5.508,-2.780) rectangle ++(1.442,0.250);
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-2.780) rectangle ++(0.476,0.250);
+\node[anchor=west, font=\fontsize{5}{6}\selectfont, inner sep=0pt, text=white] at (2.115,-2.655) {10\%};
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.576,-2.780) rectangle ++(2.932,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (4.042,-2.655) {60\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (5.508,-2.780) rectangle ++(1.442,0.250);
 \node[font=\sixpt, inner sep=0pt] at (6.229,-2.655) {30\%};
-\draw[ink, line width=0.5pt] (2.429,-2.655) -- (2.758,-2.655);
-\draw[ink, line width=0.5pt] (2.429,-2.715) -- (2.429,-2.595);
-\draw[ink, line width=0.5pt] (2.758,-2.715) -- (2.758,-2.595);
+\draw[white, line width=1.3pt] (2.429,-2.655) -- (2.758,-2.655) (2.429,-2.715) -- (2.429,-2.595) (2.758,-2.715) -- (2.758,-2.595);
+\draw[ink, line width=0.5pt] (2.429,-2.655) -- (2.758,-2.655) (2.429,-2.715) -- (2.429,-2.595) (2.758,-2.715) -- (2.758,-2.595);
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-2.655) {0.053};
 \node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-2.960) {GLM-4.7-Flash};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-3.085) rectangle ++(2.430,0.250);
-\node[anchor=west, font=\sixpt, inner sep=0pt] at (2.130,-2.960) {50\%};
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (4.530,-3.085) rectangle ++(1.141,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.387,-2.960) {24\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (5.671,-3.085) rectangle ++(1.279,0.250);
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-3.085) rectangle ++(2.430,0.250);
+\node[anchor=west, font=\sixpt, inner sep=0pt, text=white] at (2.130,-2.960) {50\%};
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (4.530,-3.085) rectangle ++(1.141,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (5.387,-2.960) {24\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (5.671,-3.085) rectangle ++(1.279,0.250);
 \node[font=\sixpt, inner sep=0pt] at (6.311,-2.960) {26\%};
-\draw[ink, line width=0.5pt] (4.084,-2.960) -- (5.104,-2.960);
-\draw[ink, line width=0.5pt] (4.084,-3.020) -- (4.084,-2.900);
-\draw[ink, line width=0.5pt] (5.104,-3.020) -- (5.104,-2.900);
+\draw[white, line width=1.3pt] (4.084,-2.960) -- (5.104,-2.960) (4.084,-3.020) -- (4.084,-2.900) (5.104,-3.020) -- (5.104,-2.900);
+\draw[ink, line width=0.5pt] (4.084,-2.960) -- (5.104,-2.960) (4.084,-3.020) -- (4.084,-2.900) (5.104,-3.020) -- (5.104,-2.900);
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-2.960) {0.271};
 \node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-3.265) {Qwen3.6-27B};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-3.390) rectangle ++(0.834,0.250);
-\node[anchor=west, font=\sixpt, inner sep=0pt] at (2.130,-3.265) {17\%};
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (2.934,-3.390) rectangle ++(1.378,0.250);
-\node[font=\sixpt, inner sep=0pt] at (3.623,-3.265) {28\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (4.312,-3.390) rectangle ++(2.638,0.250);
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-3.390) rectangle ++(0.834,0.250);
+\node[anchor=west, font=\sixpt, inner sep=0pt, text=white] at (2.130,-3.265) {17\%};
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (2.934,-3.390) rectangle ++(1.378,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (3.623,-3.265) {28\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (4.312,-3.390) rectangle ++(2.638,0.250);
 \node[font=\sixpt, inner sep=0pt] at (5.631,-3.265) {54\%};
-\draw[ink, line width=0.5pt] (2.637,-3.265) -- (3.384,-3.265);
-\draw[ink, line width=0.5pt] (2.637,-3.325) -- (2.637,-3.205);
-\draw[ink, line width=0.5pt] (3.384,-3.325) -- (3.384,-3.205);
+\draw[white, line width=1.3pt] (2.637,-3.265) -- (3.384,-3.265) (2.637,-3.325) -- (2.637,-3.205) (3.384,-3.325) -- (3.384,-3.205);
+\draw[ink, line width=0.5pt] (2.637,-3.265) -- (3.384,-3.265) (2.637,-3.325) -- (2.637,-3.205) (3.384,-3.325) -- (3.384,-3.205);
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-3.265) {0.277};
 \node[anchor=east, inner sep=0pt, font=\sixhalf] at (2.020,-3.570) {Qwen3-4B};
-\filldraw[fill=pUse, draw=ink, line width=0.4pt] (2.100,-3.695) rectangle ++(1.523,0.250);
-\node[anchor=west, font=\sixpt, inner sep=0pt] at (2.130,-3.570) {31\%};
-\filldraw[fill=pCon, draw=ink, line width=0.4pt] (3.623,-3.695) rectangle ++(3.022,0.250);
-\node[font=\sixpt, inner sep=0pt] at (5.134,-3.570) {62\%};
-\filldraw[fill=pPro, draw=ink, line width=0.4pt] (6.645,-3.695) rectangle ++(0.305,0.250);
-\draw[ink, line width=0.5pt] (3.319,-3.570) -- (3.997,-3.570);
-\draw[ink, line width=0.5pt] (3.319,-3.630) -- (3.319,-3.510);
-\draw[ink, line width=0.5pt] (3.997,-3.630) -- (3.997,-3.510);
+\filldraw[fill=pUse, draw=white, line width=0.6pt] (2.100,-3.695) rectangle ++(1.523,0.250);
+\node[anchor=west, font=\sixpt, inner sep=0pt, text=white] at (2.130,-3.570) {31\%};
+\filldraw[fill=pCon, draw=white, line width=0.6pt] (3.623,-3.695) rectangle ++(3.022,0.250);
+\node[font=\sixpt, inner sep=0pt, text=white] at (5.134,-3.570) {62\%};
+\filldraw[fill=pPro, draw=white, line width=0.6pt] (6.645,-3.695) rectangle ++(0.305,0.250);
+\draw[white, line width=1.3pt] (3.319,-3.570) -- (3.997,-3.570) (3.319,-3.630) -- (3.319,-3.510) (3.997,-3.630) -- (3.997,-3.510);
+\draw[ink, line width=0.5pt] (3.319,-3.570) -- (3.997,-3.570) (3.319,-3.630) -- (3.319,-3.510) (3.997,-3.630) -- (3.997,-3.510);
 \node[anchor=west, inner sep=0pt, font=\sixhalf] at (7.050,-3.570) {1.322};
 \draw[rule, line width=0.4pt] (2.100,-3.745) -- (6.950,-3.745);
 \draw[rule, line width=0.4pt] (2.100,-3.745) -- (2.100,-3.795);
@@ -151,7 +142,7 @@
 \draw[muted, line width=0.7pt, dash pattern=on 0.7pt off 0.9pt] (0,0) -- (0.42,0);
 \fill[muted] (0.21,0) circle (0.035);
 \end{scope}
-\node[anchor=west, inner sep=0pt, font=\sixhalf] (pl01t) at ($(pl01)+(0.48,0)$) {Text-prior oracle};
+\node[anchor=west, inner sep=0pt, font=\sixhalf] (pl01t) at ($(pl01)+(0.48,0)$) {Table-alone planner};
 \coordinate (pl02) at ($(pl01t.east)+(0.22,0)$);
 \begin{scope}[shift={(pl02)}]
 \draw[sOpus, line width=0.7pt] (0,0) -- (0.42,0);

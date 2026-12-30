@@ -156,7 +156,7 @@ def draw(data: dict) -> None:
     })
     ink, muted = "#1F1F1F", "#5F5F5F"
     acc = "#1B7F8C"  # as in fig_teaser.py
-    g1, g2, g3 = "#0B3954", "#A3D2D6", "#DCE5E8"
+    g1, g2, g3 = "#A3D2D6", "#D9D9D9", "#6DB9C1"      # early orders, wrong bases as in fig_loss.py; other questions
 
     fig = plt.figure(figsize=(6.75, 2.35))
     a = fig.add_axes([0.135, 0.27, 0.40, 0.63])
@@ -190,7 +190,7 @@ def draw(data: dict) -> None:
     rows = data["removed"]
     ys = list(range(len(rows)))[::-1]
     for y, r in zip(ys, rows):
-        c.barh(y, r["removed"], height=0.66, color=g2, edgecolor="white", linewidth=0.5)
+        c.barh(y, r["removed"], height=0.66, color=g1, edgecolor="white", linewidth=0.5)
         c.text(r["removed"] - 0.02, y, f"{r['removed']:.0%}", ha="right", va="center", color=ink, fontsize=6.5)
     c.set_yticks(ys, [r["label"] for r in rows])
     c.set_xlim(0, 1.0); c.set_ylim(-0.6, len(rows) - 0.4)
