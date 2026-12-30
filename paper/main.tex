@@ -94,41 +94,36 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-An agent that acts for people must judge which questions are worth asking. We build a benchmark that computes exactly what every
-question and check is worth. A buyer requests a replenishment order but may leave out a preference or misstate a stock count or due
-date; the agent can ask, check a record, or order; a solver computes the order from public retail sales. We compare ten language models with an exact planner told the same, which guesses the rest. How closely their questions and checks follow worth ranges from a coin flip to nearly the planner's level. Most frontier models can tell which facts matter but often overpay for them. In an exploratory comparison on
-$1{,}000$ requests, four of five spend reliably more than the planner on overpriced answers, worth less than their price. For Claude Opus 5.5 and Sonnet 5.5, about half of this spending stays overpriced under every one of $900$ sets of guesses. Told also each hidden fact's probability, all five at least halve this spending, but three still spend $2.3$ to $3.4$ times as much as the planner. Shown also every order's cost, all five nearly stop, and four nearly reach the optimal policy's total cost. In a second domain, air-cargo re-planning, models rank almost the same by how closely they follow worth, but the direction of their errors need not carry over: from the text or told the probabilities, Opus 5.5 loses more by asking too much in replenishment but too little in air cargo.
+People who hand a task to a language-model agent often leave things out or get things wrong. The agent can ask, check, or guess, but
+asking takes someone's time and a wrong guess costs money. So it must judge what learning a fact is worth, not only whether it
+matters, something few benchmarks test. We build one that computes this worth exactly, for replenishment: a buyer may forget a
+preference or misremember the stock or a delivery, and a solver computes each order from public retail sales. At judging worth, ten
+language models range from a coin flip to nearly the level of an exact planner told the same. Most frontier models can tell which
+facts matter but often overpay for them: four of five spend reliably more than the planner on answers worth less than their price,
+and told the odds, three still spend $2.3$ to $3.4$ times as much. Here, two remedies close most of the gap: show the model the odds
+and every order's cost, or let it only read while the solver decides. In a second domain, air-cargo re-planning, models rank almost
+the same, but the direction of their errors can reverse: from the text, Claude Opus 5.5 and Sonnet 5.5 lose more by asking too much
+in replenishment but by asking too little in air cargo. On new requests, both overpay again, and the reversal returns. Knowing that a
+fact matters is not knowing what it is worth; an agent that acts for people needs both.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Introduction}
 
 % 2026-12-24: first page (abstract, Figure 1) approved by the owner ("替换"). Figure 1: figures/src/fig_teaser.py and
-% teaser-test-main.json (12/27: (b) total cost of every method in three parts, from split.json). (a) is test-main-00054: the check is worth 0.4247 at a price of 0.1, the budget question 0.1427
-% at 0.4, the priority question 0.0361 at 0.4. (b) shares: tab:voiclass, by the one-step value classes of
+% teaser-test-main.json (12/27: (b) total cost of every method in three parts, from split.json). (a) is test-main-00054: the check is worth 0.4247 at a price of 0.1, the budget question 0.1658
+% at 0.4, the priority question 0.0349 at 0.4 (all three at the opening message). (b) shares: tab:voiclass, by the one-step value classes of
 % classify_qc.py; the text-prior oracle's classes: tpo-classes.json (e4ea6356 notes, draft-first-page-2026-12-24/).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-teaser.pdf}
-\caption{Most frontier models can tell which facts matter but often overpay for them. (a) One test request with three facts open at the start; an
+\caption{Most frontier models can tell which facts matter but often overpay for them. (a) One test request, told only the text, with three facts open at the start; an
 answer is worth paying for if it is expected to save at least its price (a question: $0.4$, $40\%$ of the best order's cost; this check: $0.1$). All five frontier models end with the same order; the optimal
 policy pays only for the check. (b) Main test: what each method spends on overpriced answers, those not worth their price when it buys them, from the text
 alone, told also each hidden fact's probability ($+$ odds), and shown also what every order would cost ($+$ costs). The exact planner is a program told the same; it must guess what the text
 leaves out (\S\ref{sec:setup}), so it, too, buys some (dashed line). Bars above $8$ are cut off.}
 \label{fig:teaser}
 \end{figure}
-
-% 2026-12-27: introduction rewritten after a co-author's comments; the owner confirmed the Chinese draft ("可以，改英文").
-% Order: background, importance, gap, two questions, example and method, findings, wider meaning, contributions. Each new
-% source was read on its page or abstract. Previous version: git e540ba0; the information conditions moved to Section 5.
-Language-model agents are moving from answering questions to acting for people. They are in production
-across many industries \citep{pan2026production}: a large retailer runs a shopping agent for its customers
-\citep{luo2026shopping}, and in one public trial a model ran a small shop, deciding what to stock and when to
-reorder \citep{anthropic2025vend}. But people rarely say everything, and some of what they say
-is wrong. Of 718 real requests to coding agents, 88\% gave little beyond the task itself \citep{kim2026realswe}, and
-a quarter of the questions posted on information-seeking forums rest on a false presupposition
-\citep{yu2023crepe}. Stock records can be wrong too: at one retailer, 65\% of nearly 370,000 were inaccurate, costing it an estimated tenth
-of its profit \citep{dehoratius2008inaccuracy,raman2001execution}.
 
 % Method overview, drawn at the text width (figures/src/fig-overview.tex). The buyer's sentence and track record are
 % those of validation scenario val-00038 (v2; val-00234 until 12/13); the rest is schematic. The earlier draft is kept as figures/figure1-draft.*.
@@ -142,6 +137,19 @@ cost under every truth (F, $+$ costs); the truth stays hidden. The mean total co
 \label{fig:overview}
 \end{figure*}
 
+% 2026-12-27: introduction rewritten after a co-author's comments; the owner confirmed the Chinese draft ("可以，改英文").
+% Order: background, importance, gap, two questions, example and method, findings, wider meaning, contributions. Each new
+% source was read on its page or abstract. Previous version: git e540ba0; the information conditions moved to Section 5.
+Language-model agents are moving from answering questions to acting for people. They are in production
+across many industries \citep{pan2026production}: a large retailer runs a shopping agent for its customers
+\citep{luo2026shopping}, and in one public trial a model ran a small shop, deciding what to stock and when to
+reorder \citep{anthropic2025vend}. But people rarely say everything, and some of what they say
+is wrong. Of 718 real requests to coding agents, 88\% gave little beyond the task itself \citep{kim2026realswe}, and
+a quarter of the questions posted on information-seeking forums rest on a false presupposition
+\citep{yu2023crepe}. Stock records can be wrong too: at one retailer, 65\% of nearly 370,000 were inaccurate, costing it an estimated tenth
+of its profit \citep{dehoratius2008inaccuracy,raman2001execution}.
+
+
 % 2026-12-18: main results figure, drawn by figures/src/fig_story.py from figures/src/story-test-main.json (numbers
 % read from the frozen T1 analyses, the exploratory value classes and the restraint counts; SHA-256 of each source in
 % the JSON; Gemma's two numbers copied from the experiment session's 12/18 note). It replaces fig-parts in the main
@@ -150,52 +158,48 @@ cost under every truth (F, $+$ costs); the truth stays hidden. The mean total co
 
 An agent must therefore choose before it acts: ask the person, check a record, or go ahead on an assumption. Each
 choice has a price. A question takes the person's time \citep{horvitz1999principles}; a check is not free either; a wrong assumption costs
-money that often shows only later. Whether a fact is worth its price depends on how much its answer could improve the
-decision and how likely each answer is. \emph{Knowing that a fact
-matters is not knowing what it is worth.}
-
-Most current work does not separate mattering from worth. Asking by uncertainty or information gain
-\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} can pay for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi} rests on the model's own probabilities. Models' judgment is in
-doubt: in 43 planning tasks, frontier models uncovered the facts that change the optimal plan
-only slightly more often than other facts \citep{tang2026ask2decide}. The closest work compares agents with an
-exact optimum \citep{chu2026reliance,zhang2026terms}, and DIVA tells overpriced checks from irrelevant ones
-\citep{lee2026diva}, but there the agent knows its own payoffs. Real requests often do not say what a wrong assumption
-would cost, and the requester may be mistaken. No benchmark we know of gives the exact value of every question and check
-across a multi-turn interaction in which the requester's own statement may be false (Table~\ref{tab:related}).
-
-We ask two questions. Can a language-model agent tell which information is worth paying for? And when it cannot, what helps it, the odds or the consequences of each choice, and how much of its
-gap is left with both?
-
-We answer them for replenishment orders, where the value of a question can be computed rather than judged. A buyer
-writes to a purchasing assistant (the benchmark's messages are templated versions; Appendix~\ref{app:example}):
-\emph{``Please place this week's order for the dairy aisle. The yogurt order from last week is delayed, so plan around
-it.''} The buyer has not said whether an item must not run out, nor whether the
-budget can stretch; and the records show the yogurt arriving on time, so either they are stale or the buyer
-misremembers. The assistant can ask, check the live records, or order now (Figure~\ref{fig:overview}). It never writes
-quantities: it chooses the assumptions the order rests on, its \emph{basis}, and a sample-average-approximation (SAA)
-solver computes the optimal order on public retail sales, so the agent answers for the assumptions, not for the arithmetic. The
-tools list what can be asked and checked: we test whether an agent can tell what an answer is worth, not whether it
-thinks of the question. Preferences and claims are drawn from known distributions over a few values, so the
-Bayes-optimal ask--check--order policy, the \emph{oracle}, follows by backward induction, and with it the exact value of
-every question and check. The same recipe gives a second benchmark in air cargo, where a forwarder re-plans shipments
-after a delay notice.
-
-To see what helps a model, we run it on the same requests three times: from the text alone; told also the \emph{odds}, each hidden fact's probability; and shown also the \emph{costs}, what every order would cost under every truth. The truth stays hidden. Each time we compare it with an \emph{exact planner}, a program told the same that fills in the rest by assumptions we state (\S\ref{sec:setup}).
-
-How closely purchases follow worth differs widely. Take two requests with the same kind of fact open at the same price, where a
-model paid for the fact in only one. From the text, the one paid for is worth more in $91\%$ of such pairs for GPT-6.3 Astra, near
-the planner's $92\%$, and in $50\%$ for GLM-4.7-Flash, a coin flip (ties count half; Figure~\ref{fig:curves}).
-
-Most frontier models can tell which facts matter but often overpay for them. They hardly ever pay for a useless answer and nearly always for
-one worth several times its price. But they also buy \emph{overpriced} answers, worth less than their price. From the text, these take $2.2\%$ of the best order's cost for the planner and $3.4$ to $7.4\%$ for Claude Opus 5.6, GPT-6.2 Sol, Claude Opus 5.5 and Claude Sonnet 5.5; for the last two, about half of that stays overpriced under every one of $900$ sets of guesses. Told the odds, these four and Astra at least halve this. But Sol, Opus 5.5 and Sonnet still spend $2.3$ to $3.4$ times as much as the planner and, net of what the answers save, lose $4.9$ to $6.7$ times as much. Shown also every order's cost, all five nearly stop (Figure~\ref{fig:teaser}(b)), and all but Sonnet nearly reach the optimum.
-
-The ranking carries over: by how closely purchases follow worth, the seven models also run in air cargo rank alike there but for one pair of neighbors. Which way a model errs need not: from the text and told the odds, Opus 5.5 loses more by asking too much in replenishment, but by asking too little in air cargo. There, even both inputs leave Sonnet and the three open-weight models far from the oracle.
-
-The same choice arises wherever information has a price: whether to order a medical test
+money that often shows only later. The same choice arises wherever information has a price: whether to order a medical test
 \citep{pauker1980threshold,nori2026sequential}, interrupt a programmer \citep{trinh2026hilbench}, question a
 customer further \citep{yao2025taubench} or ask a transit operator what the data leave out
-\citep{pavia2024paratransit}. Telling which facts matter is not yet judging what they are worth, and
-agents should be tested on both.
+\citep{pavia2024paratransit}.
+
+So an agent must judge what an answer is worth: how much it could improve the decision, and how likely each answer is.
+\emph{Knowing that a fact matters is not knowing what it is worth.} Much current work does not separate the two. Asking by uncertainty or information gain
+\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} can pay for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi} rests on the model's own probabilities. Two benchmarks come closest. In Ask2Decide a solver marks the hidden facts that matter to the
+plan, and frontier models uncover these only slightly more often than others, but its questions carry no price \citep{tang2026ask2decide}. DIVA prices its checks and
+tells overpriced from irrelevant ones, but it states what each choice gains or loses \citep{lee2026diva}; in other work with an exact optimum, too, the agent knows its own payoffs
+\citep{chu2026reliance,zhang2026terms}. Real requests often do not say what a wrong assumption
+would cost, and the requester may be mistaken. No benchmark we know of gives the exact value of every question and check
+when prices are stated, consequences are not, and the requester's own statement may be false (Table~\ref{tab:related}).
+
+We ask two questions. Can a language-model agent tell which information is worth paying for? When it cannot, what helps: the odds, the consequences, or both?
+
+We answer them for replenishment orders, where the value of a question can be computed rather than judged. A buyer
+writes to a purchasing assistant (the benchmark's messages are templated; Appendix~\ref{app:example}):
+\emph{``Please place this week's order for the dairy aisle. The yogurt order from last week is delayed, so plan around
+it.''} The buyer has not said whether running out of some item would be especially costly, nor whether the
+budget can stretch; and the records show the yogurt arriving on time, so either they are stale or the buyer
+misremembers. The assistant can ask, check the live records, or order now (Figure~\ref{fig:overview}). It never writes
+quantities: it chooses the assumptions the order rests on, its \emph{basis}, and a solver computes the best order for them from public retail sales. The
+tools list what can be asked and checked, so we test whether an agent can tell what an answer is worth, not whether it
+thinks of the question. Preferences and claims are drawn from known distributions over a few values, so the best policy for asking, checking and
+ordering, the \emph{oracle}, can be computed exactly, and with it the value of
+every question and check. The same recipe gives a second benchmark, re-planning air cargo after a delay.
+
+To see what helps a model, we run it on the same requests three times: from the text alone; told also the \emph{odds}, each hidden fact's probability; and shown also the \emph{costs}, what every order would cost under every truth. The truth stays hidden. We compare each run with an \emph{exact planner}, a program told the same that fills in the rest by stated assumptions (\S\ref{sec:setup}).
+
+Figure~\ref{fig:teaser}(a) shows one request. Learning whether the delay is real is expected to save $0.42$ of the best order's cost and costs $0.1$; learning whether the budget can stretch is expected to save $0.17$ but costs $0.4$. Both facts matter; only the first is worth paying for. Six of the ten models pay for both.
+
+How closely purchases follow worth differs widely. Take two facts of the same kind at the same price, of which a model paid for only
+one. From the text, the one it paid for is worth more in $91\%$ of such pairs for GPT-6.3 Astra, near
+the planner's $92\%$, and in $50\%$ for GLM-4.7-Flash, a coin flip (Figure~\ref{fig:curves}).
+
+Most frontier models can tell which facts matter but often overpay for them. In replenishment they hardly ever pay for a useless answer and nearly always for
+one worth several times its price. But they also buy \emph{overpriced} answers, worth less than their price. From the text, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and GPT-6.2 Sol spend $1.5$ to $3.3$ times as much on these as the planner; only Astra keeps close to it. Told the odds, all five at least halve this spending, but Opus 5.5, Sonnet and Sol still spend $2.3$ to $3.4$ times as much as the planner. Shown also every order's cost, all five nearly stop buying overpriced answers (Figure~\ref{fig:teaser}(b)), and all but Sonnet nearly reach the optimum.
+
+In air cargo, the seven models run in both domains rank almost the same by how closely purchases follow worth. The direction of their errors need not carry over: from the text, Opus 5.5 and Sonnet lose more by asking too much in replenishment but by asking too little in air cargo.
+% 2026-12-29: ev-odds-run-2026-12-28 (runs B and A) and direction-run-2026-12-28 (text, both domains), e4ea6356 notes; both read by their locked plans.
+Tests fixed beforehand on $300$ new requests in each domain confirm that these two overpay, in replenishment even with a clearer rule and more thinking, and that the direction reverses. In air cargo, even both inputs leave Sonnet and the three open-weight models far from the optimum.
 
 % 2026-12-18: the "Two domains, two diagnoses" paragraph (approved 12/13) was removed at the owner's direction
 % ("我这也看你"): air cargo is now a second benchmark, not a second finding. Its facts stay in the text: the lookup
@@ -204,13 +208,11 @@ agents should be tested on both.
 \paragraph{Contributions.}
 \makeatletter\@beginparpenalty=10000\makeatother % keep the heading with the list
 \begin{itemize}\setlength\itemsep{1pt}
-\item A benchmark of whether an agent judges what information is worth paying for, with the exact value of every
-  question and check under its SAA cost model (\S\ref{sec:setting}--\ref{sec:env}): 1,000 main test scenarios on public M5
-  sales, four further test sets, and a second domain, air cargo, with 500 test scenarios on public U.S. flight records.
-\item Two scores, total cost and how closely purchases follow exact worth, and a measurement of what helps a model: the same requests with
-  ever more information, each time against an exact planner told the same (\S\ref{sec:setup}).
-\item An evaluation of ten models, seven of them also in air cargo, and two ways to close most of the gap in replenishment: showing a
-  model the odds and what every order would cost, or letting it only read while a solver with estimated odds decides (\S\ref{sec:results}).
+\item A benchmark with the exact value of every question and check under its cost model (\S\ref{sec:setting}--\ref{sec:env}): $1{,}000$ main test
+  requests on public M5 sales and four further test sets, $500$ on public U.S. flight records, and $300$ new ones in each domain to confirm the findings.
+\item Two scores, and a design that shows what helps a model: the same requests with more and more information, beside an exact planner told the same (\S\ref{sec:setup}).
+\item An evaluation of ten models, and two ways to close most of the gap in replenishment when a solver knows the costs: show the
+  model the odds and every order's cost, or let it only read while the solver decides (\S\ref{sec:results}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -222,11 +224,10 @@ agents should be tested on both.
 Table~\ref{tab:related} compares the closest work. In \citet{chu2026reliance}, a model relies on, verifies at a
 price, or assists a partner whose reliability is latent; models buy tests with zero expected value of information,
 and stating the exact posterior fixes some errors and introduces others.
-\citet{lee2026diva} score the checks of 20 open-weight models on records and filings against an exact
-dynamic-programming optimum and tell overpriced checks from irrelevant ones; their DIVA has the model state a small decision model and values each check by its
-imagined outcomes, net of its price, much as our parse-then-solve baseline does with a solver. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by the minimax
-regret \citep{savage1951} a solver computes, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
-reduction in recommendation regret.\looseness=-1
+\citet{lee2026diva} score the checks of 20 open-weight models against an exact optimum; their DIVA has the model state a small decision model and values each check by its
+imagined outcomes, much as our parse-then-solve baseline does with a solver. Ask2Decide \citep{tang2026ask2decide} labels each hidden fact by its minimax
+regret \citep{savage1951}, ElicitBench \citep{joshi2026elicitbench} each question by an ex-post
+reduction in regret.
 
 % 2026-12-18: defined after the first paragraph so that it floats into Section 2 (layout).
 % Table cells checked 12/08 against the arXiv abstracts and HTML of 2610.34107, 2610.32181 (payoff table and check
@@ -257,10 +258,8 @@ TERMS-Bench \citep{zhang2026terms} splits a negotiating model's gap to a Bayes-o
 into three terms by giving it first the exact posterior over the counterpart's type and then the type itself. Our
 second step instead adds the solver's outcome table and keeps the truth hidden, which theirs and the full-information
 condition of HiL-Bench \citep{trinh2026hilbench} reveal. \citet{sun2026diagnosing} split decision loss into a component from inaccurate probabilities and one from optimizing poorly given them, with all evidence given up front. Calibrate-Then-Act
-\citep{ding2026calibrate} gives an agent a prior over the hidden state, which raises how often its choices match the
-optimal policy; it is a precedent for our probabilities condition.
-
-Appendix~\ref{app:related} covers further related work.
+\citep{ding2026calibrate} gives an agent a prior over the hidden state, a precedent for our probabilities condition; its choices then match the
+optimal policy more often. See also Appendix~\ref{app:related}.
 
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -275,7 +274,7 @@ of daily sales. The agent sees last night's planning snapshot $\tilde x$, the sa
 \paragraph{Hidden type and the order model.}
 The buyer has a type $\theta=(k,\beta)$ that the agent does not see: a priority item $k\in\{0,1,\dots,n\}$ ($k=0$:
 none) and a budget level $\beta\in\{\text{fixed},\text{flexible}\}$. An order $q\in\mathbb{Z}^n_{\ge 0}$ is evaluated
-by the SAA objective
+by the sample-average-approximation (SAA) objective
 \begin{equation}
 \begin{split}
 Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})^+\\
@@ -283,7 +282,7 @@ Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})
 \end{split}
 \label{eq:saa}
 \end{equation}
-subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $h_i$ and $\pi_i(\theta)$ are the costs of a unit left over and a unit short, $I_i$ is the inventory position in $x$ (stock plus open orders due by the end of the protection period), and $D_{is}$ are demand samples over the protection period (lead time plus review period) from a 7-day block bootstrap of the last 90 days
+subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $(\cdot)^+=\max(\cdot,0)$, $h_i$ and $\pi_i(\theta)$ are the costs of a unit left over and a unit short, $I_i$ is the inventory position in $x$ (stock plus open orders due by the end of the protection period), and $D_{is}$ are demand samples over the protection period (lead time plus review period) from a 7-day block bootstrap of the last 90 days
 \citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item ($\pi_{0,i}$ for the others), and
 $B(\theta)=B_0$ if the budget is fixed and $(1+\varphi)B_0$ if it is flexible. We write $q^*(x,\theta)$ for an optimal
 order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), the only sense in which
@@ -304,15 +303,15 @@ Answers and checks are always true; only the opening claim can be false.
 The order is scored under the true state and type with $N'=20{,}000$ demand samples drawn independently from the
 same bootstrap; $Z_{x,\theta}$ below is $Z^{N'}_{x,\theta}$. If its spend exceeds the true budget, which happens only when the basis assumes a flexible budget and
 the true budget is fixed, a fixed rule $\mathrm{cut}_\theta$ first cuts it back without re-optimizing
-(Appendix~\ref{app:params}), and it pays a charge $\psi=0.25$ for the approval and rework it causes; the agent's prompt states the
-charge and that the cut is in proportion. The normalized regret and the reward are
+(Appendix~\ref{app:params}), and it pays a charge $\psi=0.25$ for the approval and rework it causes; the prompt states the charge and the
+proportional cut. The normalized regret and the reward are
 \begin{align}
 r&=\frac{Z_{x,\theta}\big(\mathrm{cut}_\theta(\hat q)\big)-Z_{x,\theta}\big(q^*(x,\theta)\big)}
        {Z_{x,\theta}\big(q^*(x,\theta)\big)},\\
 \text{reward}&=-\,r-\psi\,\mathbf{1}_{\text{cut}}-c_q\,n_{\text{ask}}-c_c\,n_{\text{check}},
 \label{eq:reward}
 \end{align}
-and we call $-\text{reward}$ the \emph{total cost} and $q^*(x,\theta)$ the \emph{best order}. The normalizer depends on the true state and type, so the oracle divides each truth's order costs by that truth's optimal cost. Question and check prices are in the same units: $c_q$ is drawn per episode from
+and we call $-\text{reward}$ the \emph{total cost} and $q^*(x,\theta)$ the \emph{best order}. On these samples another order can score slightly better, so $r$ can be slightly negative. The normalizer depends on the true state and type, so the oracle divides each truth's order costs by that truth's optimal cost. Question and check prices are in the same units: $c_q$ is drawn per episode from
 $\{0.05,0.15,0.40\}$ and stated in the prompt; a check costs $1.5\,c_q$ for a shelf count and
 $0.25\,c_q$ for a system lookup (a due date, or no claim).
 
@@ -345,7 +344,7 @@ wording and value distributions. Text comes from phrase banks: about 20 variants
 \paragraph{Solver and outcome tables.}
 A scenario has at most $(n+1)\cdot2\cdot2\le28$ bases, and the hidden truth is one of the same combinations. For each
 scenario we solve the order for every basis and score every order under every true combination, giving a table of
-at most $28\times28$ losses, regret plus any overspend charge: the \emph{outcome table}. Rewards, preview replies, the rule baselines and the oracle are all look-ups. We solve the
+at most $28\times28$ losses, regret plus any overspend charge: the \emph{outcome table}. Rewards, previews, the rules and the oracle all read solutions computed beforehand. We solve the
 mixed-integer linear program for \eqref{eq:saa} to proven optimality, audited against HiGHS \citep{huangfu2018highs}.
 Appendix~\ref{app:example} shows one episode and its table, Appendix~\ref{app:checks} the checks of solver, oracle and
 generator.
@@ -375,22 +374,22 @@ demand.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-curves.pdf}
-\caption{How often each model pays for a fact, by what the answer is worth relative to its price (main test, 1,859 facts; exploratory). Grey: the planner told the text and, dashed, also the odds. Buying exactly what is worth its price at the opening message would be a step at $1$; with the odds and the costs, the oracle and four frontier models come close to it. AUC (\S\ref{sec:setup}; $50$: a coin flip): text, $+$ odds, $+$ costs (planner: $92$, $95$, $98$). Air cargo: Figure~\ref{fig:curvescargo}.}
+\caption{How often each model pays for a fact, by what the answer is worth relative to its price at the opening message (main test, 1,859 facts, grouped by this ratio; exploratory). Grey: the planner told the text and, dashed, also the odds. Buying exactly what is worth its price would be a step at $1$; with the odds and the costs, the oracle and four frontier models come close to it. AUC (\S\ref{sec:setup}; $50$: a coin flip): text, $+$ odds, $+$ costs (planner: $92$, $95$, $98$). Air cargo: Figure~\ref{fig:curvescargo}.}
 \label{fig:curves}
 \end{figure*}
 
 % 2026-12-27 (version 5): three runs; the split of the gap into parts (Equation split) is in Appendix rules.
 \paragraph{Three runs with more and more information.}
-Each prompted model handles the same requests three times: from the text alone; told also each
+On the main tests, each prompted model handles the same requests three times: from the text alone; told also each
 hidden fact's probability given the opening message (\emph{$+$ odds}); and shown also the outcome table, what every order it can
 place would cost under every truth (\emph{$+$ costs}; in air cargo behind a lookup tool). The truth stays hidden. Some models also
 ran with the table but not the odds (\emph{table alone}).
 
 \paragraph{The yardstick: an exact planner told the same.}
 The oracle knows the odds and costs that the text leaves out, so a model can fall short of it without judging badly. We therefore compare each run with an
-\emph{exact planner}, a program that is told what the model is told in that run, in structured form and without the free previews, and picks every question, check and order by backward induction. Without the odds, it takes each unstated option as equally likely and updates a uniform prior on the
-buyer's accuracy by the stated track record. Without the table, it works out its own from the printed numbers. In replenishment it assumes gamma demand and, as the text gives no holding or shortage cost, holding proportional to price and a shortage $2$, $5$, $10$ or $20$ times
-as costly, equally likely (the truth: $5$); in air cargo it fills in the delays (Appendix~\ref{app:rules}). So from the text it, too, buys some overpriced answers; with both inputs it is the oracle. It is a reference, not a bound: in air cargo it guesses the delays and, like the oracle, plans without the cap of Table~\ref{tab:cost}; two models cost less than it in some runs.
+\emph{exact planner}: a program that is told what the model is told in that run and picks every question, check and order by backward induction. It gets the facts in structured form and does without the free previews. What it is not told, it fills in by stated assumptions. Without the odds, it takes each unstated option as equally likely and updates a uniform prior on the
+buyer's accuracy by the stated track record. Without the table, it works out its own from the printed numbers: in replenishment with gamma demand, holding cost proportional to price and a shortage $2$, $5$, $10$ or $20$ times
+as costly, equally likely (the text gives neither cost; the truth is $5$), in air cargo with assumed delays (Appendix~\ref{app:rules}). So from the text it, too, buys some overpriced answers; with both inputs it is the oracle. It is a reference, not a bound: in air cargo it guesses the delays and, like the oracle, plans without the cap of Table~\ref{tab:cost}; two models cost less than it in some runs.
 
 \paragraph{Methods.}
 \emph{Prompted models} share one prompt and one set of tools. The prompt states what every question and check costs and asks the agent to think briefly and to ask or
@@ -417,24 +416,25 @@ rankings are descriptive.
 once on the basis best in expectation; and simple rules. The \emph{track-record rule}, fitted on training scenarios, picks by price, claim type and track record; the \emph{Minimax-regret rule} knows every order's cost but no odds and follows only the \emph{stakes}, how much regret even the safest guess about a fact can leave. In \emph{parse-then-solve} a model only turns the messages into fields, and the oracle's program, with the true costs and
 odds counted on training scenarios, decides everything else.
 
+\paragraph{What an answer is worth.}
+An answer's exact \emph{worth} is how much lower the expected cost is if the agent is told it now than if it never is, with every other step optimal (Appendix~\ref{app:voi}). An answer is
+\emph{worth its price} if this is at least its price, which does not yet make it the best next step, else \emph{overpriced}. In Figure~\ref{fig:teaser}(a), the answer on the budget is worth $0.17$ at the opening message and costs $0.4$: paying for it then \emph{loses} $0.23$, or $23$ \emph{points} (percent of the best order's cost), against the oracle's best step (Proposition~\ref{prop:decomp}). A fact is \emph{useless} if no answer could improve the order or spare a question, else it \emph{matters}.
+
 \paragraph{Two scores.}
-An answer's exact \emph{worth} is what learning it now, rather than never, saves in expectation if all else is optimal (Appendix~\ref{app:voi}). An answer is
-\emph{worth its price} if this is at least its price, which does not yet make it the best next step, else \emph{overpriced}. A fact is \emph{useless} if no answer could improve the order or spare a question, else it \emph{matters}.
+The first score, the \emph{AUC} (area under the ROC curve), is how closely purchases follow worth. Take two facts of the same kind at the same price, both open at the opening message, one
+that the agent pays for at some point and one it never pays for: the AUC is the chance that the one paid for was worth more then, ties counting half. Purchases unrelated to worth score $50\%$, a coin flip; an agent that pays for all facts or for none has no AUC. Pairs are pooled over kinds and prices, so a method's own purchases set the weights; common weights change Sonnet's score most (Table~\ref{tab:auccommon}).
+A high AUC does not rule out overpaying: the Minimax-regret rule reaches $92\%$, like the planner from the text, but costs $47\%$ more in all, as it overpays more than any frontier model.
 
-The first score is how closely purchases follow worth. Take two facts of the same kind at the same price, both open at the opening message, one
-that the agent pays for at some point and one it never pays for. The \emph{AUC} (area under the ROC curve) is the chance that the one paid for was worth more then, ties counting half; purchases unrelated to worth score $50\%$, a coin flip. Pairs are pooled over kinds and prices (equal weights for all: Table~\ref{tab:auccommon}).
-A high AUC does not rule out overpaying: the Minimax-regret rule reaches $92\%$ but overpays more than any frontier model.
+The second score, \emph{total cost}, is in points and in expectation over what was hidden when the agent
+ordered (Corollary~\ref{cor:rb}); an episode without an order counts as ordering nothing. It has three parts: what the order loses, what the agent spends on answers worth their
+price when it buys them, and what it spends on overpriced ones, counted at full price even if the answer helps. A method \emph{overpays} if it spends reliably more on overpriced answers than the planner in that run.
 
-The second score, \emph{total cost}, is in percent (\emph{points}) of the best order's cost and in expectation over what was hidden when the agent
-ordered (Corollary~\ref{cor:rb}); an episode without an order counts as ordering nothing. Its three parts are what the order loses, what the agent spends on answers worth their
-price when it buys them, and what it spends on overpriced ones, counted at full price even if the answer helps. What they \emph{lose}, net of what the answers save, is their cost above the oracle's best step with optimal play afterwards (Proposition~\ref{prop:decomp}). A method \emph{overpays} if it spends reliably more on them than the planner in that run.
-
-For a new model, run the main test with and without the odds and report both scores beside the planner's. It needs no judge; a priced run cost at most about \$66 (Table~\ref{tab:spend}).
+For a new model, run the main test with and without the odds and report both scores beside the planner's. This needs no judge and cost at most about \$66 a run (Table~\ref{tab:spend}).
 
 \paragraph{What was fixed in advance.}
-Total cost was the planned metric (changes before the test: Appendix~\ref{app:release}). Two results rest on tests fixed before their runs and corrected for multiple testing (Appendices~\ref{app:followup}, \ref{app:release} and~\ref{app:cargo}): odds and costs together remove more than half
-of a model's gap to the oracle in replenishment, first seen on validation; and on Online Retail II two models buy more often when nothing is worth buying than a planner that knows the costs. We also fixed that conclusions about judging worth rest on the runs that state the odds; our comparison from the text goes beyond this. The AUC, the cost's three parts and the exact planner are exploratory.
-Intervals are 95\%, bootstrapped by series and week (air cargo: by route and week, cluster-robust for costs) unless stated; \emph{reliable}: the interval alone excludes the null value (zero; one for ratios, $50\%$ for chances).
+Total cost was the planned metric (changes before the test: Appendix~\ref{app:release}). Three results rest on tests fixed before their runs, corrected for multiple testing (Appendices~\ref{app:followup}, \ref{app:newrun}, \ref{app:release} and~\ref{app:cargo}): in replenishment, odds and costs together remove more than half
+of a model's gap to the oracle; on new requests, Opus 5.5 and Sonnet overpay, and the direction of their errors reverses between the domains; on Online Retail II, these two buy more often when nothing is worth buying than a planner that knows the costs. On the main tests, the AUC, the cost's three parts and the exact planner are exploratory. By the plan, conclusions about judging worth rest on the runs that state the odds.
+Intervals are 95\%, bootstrapped by series and week (air cargo: by route and week, cluster-robust for costs) unless stated; \emph{reliable}: the interval alone excludes zero (ratios: one; chances: $50\%$).
 
 % 2026-12-27 (version 6): both scores of every run in both domains, the AUC among facts of the same kind at the same price; picks.py and cost_by_domain.py (panel-30-2026-12-27/analysis, e4ea6356 notes), rows by make_tables.py from the unrounded values.
 % Add Sol's air-cargo cells when its runs are in.
@@ -489,9 +489,8 @@ Qwen3-4B & 56.0 & 49.2 & 48.1 & 51.9 & 54.4 & 52.5 & 141.00 & 132.68 & 50.27 & 5
 \paragraph{How closely purchases follow worth, from a coin flip to nearly the planner's level.}
 From the text, Astra's AUC ($91\%$) is not reliably below the planner's ($92\%$), the
 other four frontier models reach $74$ to $88\%$, and GLM ($50\%$) is not reliably better than a coin flip (Table~\ref{tab:cost}, Figure~\ref{fig:curves}).
-With odds and costs, four of the five come within $0.2$ points of its $98\%$; GLM and Qwen3-4B stay near $50\%$.
-Nor do they just follow the stakes: where worth and stakes disagree on two facts, worth wins in $60$ to $77\%$ of cases from the text
-(planner: $83\%$; told the odds, open for Opus 5.5; Table~\ref{tab:stakesworth}).
+With odds and costs, four of the five are within $0.2$ percentage points of the planner; GLM and Qwen3-4B stay near $50\%$.
+The five do not just follow the stakes: from the text, where these disagree with worth, all side with worth more often (Table~\ref{tab:stakesworth}).
 
 % 2026-12-27 (version 8): figures/src/ratio-to-planner.json from beliefs.py and ratio_versions.py (panel-30-2026-12-27/analysis, e4ea6356 notes); no model runs.
 \begin{figure}[t]
@@ -504,17 +503,16 @@ of the planner that make other assumptions ($15$ when told the odds), cut at the
 
 % 2026-12-27 (version 6): Tables money, moneyrobust; by question price split_price_iv.json; shares by worth curves.json.
 \paragraph{Most frontier models can tell which facts matter but often overpay for them.}
-From the text, all five buy at most $5\%$ of the useless facts and $86$ to $100\%$ of those worth over four times their price. Of facts worth under half their price, four buy more than the planner: at a quarter to half, it buys $25\%$, Astra $19\%$, the others $40$ to $58\%$ (Table~\ref{tab:shares}).
+From the text, all five frontier models buy at most $5\%$ of the useless facts and at least $86\%$ of those worth over four times their price. In between, four of them buy too much: of the facts worth a quarter to half their price, the planner buys $25\%$, Opus 5.6, Sol, Opus 5.5 and Sonnet $40$ to $58\%$ (Table~\ref{tab:shares}).
 
-From the text, the planner thus spends $2.2\%$ of the best order's cost on overpriced answers, and Opus 5.6, Sol, Opus 5.5 and Sonnet $3.4$ to $7.4\%$ (Figures~\ref{fig:teaser}(b) and~\ref{fig:ratio}). Told the odds, all five at least halve this spending (Sol only just), but Sonnet, Sol and Opus 5.5 still spend $1.5$ to $2.2\%$, the planner only $0.7\%$. Astra overpays in neither run.
-Net of what the answers save, the ratios are larger: from the text the four lose $2.2$ to $6.0$ times as much as the planner; told the odds, when it loses $0.15$ points, Opus 5.6 loses $2.1$ and Sonnet, Sol and Opus 5.5 $4.9$ to $6.7$ times as much. Every reliable excess survives Holm's correction (Table~\ref{tab:overloss}).
-From the text, the ratio of spending is $0.7$ to $1.3$ at the lowest question price and $2.4$ to $9.6$ at the highest; told the odds, Sonnet's excess is reliable only there (Table~\ref{tab:moneyrobust}).
-In both runs every model costs more than the planner on average, none with reliably better orders; told the odds, Sonnet's orders lose more ($3.0$ points) than its overpaying (Table~\ref{tab:money}).
+These four spend $1.5$ to $3.3$ times as much as the planner on overpriced answers (Figures~\ref{fig:teaser}(b) and~\ref{fig:ratio}). Told the odds, all five at least halve this spending, but Sonnet, Sol and Opus 5.5 still spend $2.3$ to $3.4$ times as much as the planner. Astra overpays in neither run. From the text, the dearer the question, the larger the multiple (Table~\ref{tab:moneyrobust}).
+
+An overpriced answer may still save something. Net of that, the same four lose reliably more by these purchases than the planner in both runs: told the odds, the planner loses $0.15$ points, Opus 5.6 $0.32$ and the other three $0.7$ to $1.0$ (Table~\ref{tab:overloss}). Every model costs more in all than the planner, none with reliably better orders (Table~\ref{tab:money}).
 
 % 2026-12-28 (version 13): rows by make_tables.py from split.json (split_read.py), rates_same_info.json and calibrated_worth.json (panel-30-2026-12-27/analysis, e4ea6356 notes); no model runs.
 \begin{table}[t]
 \centering\tabfont
-\caption{Overpaying under other conditions (exploratory): spending on overpriced answers as a multiple of the planner's. \emph{Planner}: its own spending, in percent of the best order's cost. Every ratio's 95\% interval lies above one. $^\dagger$First $300$ scenarios (main test there: $2.6$, $3.2$); dashes: not run.}
+\caption{Overpaying under other conditions: spending on overpriced answers as a multiple of the planner's (\emph{Planner}: its own, in points). Every ratio's 95\% interval lies above one. New requests: tests fixed beforehand, on the differences; else exploratory. $^\dagger$First $300$ scenarios (main test there: $2.6$, $3.2$); dashes: not run.}
 \label{tab:hold}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
@@ -522,11 +520,14 @@ In both runs every model costs more than the planner on average, none with relia
  & Planner & Sol & Opus 5.5 & Sonnet\\
 \midrule
 Text: main test & 2.21 & 1.7 & 2.8 & 3.3\\
+\quad new requests & 2.00 & -- & 3.1 & 2.8\\
 \quad rule put as an expected value$^\dagger$ & 2.34 & -- & 2.1 & 2.2\\
 \quad cost rates stated$^\dagger$ & 2.44 & -- & 2.6 & --\\
 \quad demand calibrated & 2.42 & 1.8 & 2.7 & 3.1\\
 \quad Online Retail II & 1.79 & -- & 3.7 & 3.0\\
 $+$ odds: main test & 0.66 & 2.9 & 3.4 & 2.3\\
+\quad new requests & 0.38 & -- & 5.8 & 4.0\\
+\quad new requests, other prompt & 0.38 & -- & 3.9 & 3.9\\
 \quad demand calibrated & 1.10 & 2.2 & 2.5 & 1.6\\
 \quad Online Retail II & 0.31 & -- & 8.1 & 4.1\\
 \bottomrule
@@ -534,21 +535,20 @@ $+$ odds: main test & 0.66 & 2.9 & 3.4 & 2.3\\
 \end{table}
 
 % 2026-12-27 (version 10): ratio_versions.py; rates_same_info.py; calibrate.py, calibrated_worth.py, calibrated_variants.py, calibrated_check.py (demand); realized_*.py; same_info_uci_grid.py (panel-30-2026-12-27/analysis, e4ea6356 notes); no model runs.
-\paragraph{Overpaying holds up under other guesses, wording, cost rates, demand and data.}
-\emph{Guesses.} We tried $900$ versions of the planner with other demand, cost rates and odds. From the text, Opus 5.5 and Sonnet reliably outspend every one; told the odds, Opus 5.5 all $15$, Sol $13$ and Sonnet $10$. Even if every purchase is valued under the version that suits it best, $49\%$ of what Opus 5.5 and $54\%$ of what Sonnet spend on overpriced answers from the text stays overpriced (told the odds, $43$ to $64\%$ for the three; Table~\ref{tab:noversion}).
+% 2026-12-29: new requests and other prompt from ev-odds-run-2026-12-28/results/AB-300.json and direction-run-2026-12-28/results/T-300.json (e4ea6356 notes), read by their locked plans.
+\paragraph{Overpaying holds up on new requests and under other prompts, assumptions and data.}
+Every comparison in Table~\ref{tab:hold} shows overpaying.
+\emph{New requests and prompt.} On $300$ new requests from the same generator, every test fixed beforehand confirmed that Opus 5.5 and Sonnet overpay, together and each alone, from the text and told the odds (Appendix~\ref{app:newrun}). Our prompt says to ask only when the answer \emph{could} change the order by more than it costs, which read literally allows most of these purchases. With an expected-value rule, high effort and no request to think briefly, the two, told the odds, still spend $3.9$ $[1.9, 12.1]$ times as much as the planner: Opus 5.5 sheds $40\%$ of its excess, Sonnet almost none.
 
-\emph{Wording} (Table~\ref{tab:hold}): the prompt says to ask only when the answer \emph{could} change the order by more than it costs, which read literally allows most of these purchases; put as an expected value (from the text only), the rule curbs Sonnet, but it and Opus 5.5 still spend over twice as much as the planner.
-\emph{Demand:} on later sales, the best orders cost $2.05$ times the prediction. With this risk calibrated on validation items (Appendix~\ref{app:rules}), the three still overpay and, told the odds, cost $1.1$ to $2.9$ points more; against a planner that knows it, Opus 5.6's excess from the text is not reliable.
+\emph{Guesses.} The text leaves out the demand, cost rates and odds, so we tried $900$ sets of guesses for the planner. From the text, Opus 5.5 and Sonnet reliably outspend it under every one, and about half of what they spend on overpriced answers goes to answers that no set makes worth their price (told the odds: Table~\ref{tab:noversion}).
 
-On those sales, one draw per request, Opus 5.5 and Sonnet cost reliably more than the planner from the text ($3.4$ and $4.5$ points). Told the odds, none does; Opus 5.6 and Sol order reliably better, and Opus 5.6 costs reliably less ($2.0$ points; Appendix~\ref{app:params}).
-On Online Retail II the planned tests, on how often Opus 5.5 and Sonnet buy, hold (Appendix~\ref{app:followup}).
+\emph{Demand and data.} On later sales the best orders cost $2.05$ times the prediction; with this risk calibrated in (Appendix~\ref{app:rules}), the three still overpay told the odds. On those sales themselves, Opus 5.5 and Sonnet cost reliably more than the planner from the text ($3.4$ and $4.5$ points); told the odds, none of the five does, and Opus 5.6 costs reliably less (Appendix~\ref{app:params}). The planned tests on Online Retail II hold as well (Appendix~\ref{app:followup}).
 
 \paragraph{With odds and costs, overpaying nearly vanishes.}
 With both inputs, all five spend at most $0.25\%$ of the best order's cost on overpriced answers, and all but Sonnet come within $0.05$ points of the oracle's total cost. The planned test, that odds and costs together remove more than half of a model's gap to the
-oracle, holds for the five models it was planned for (Table~\ref{tab:split}; Qwen3-4B only if episodes without an order count) and, in separate tests, for Astra, Opus 5.6 and Gemma; it fails for Flash, through its $32$ episodes without an order, and is open for GLM.
-Alone, the table saves the Claude models more than the odds, Astra less (Table~\ref{tab:condC}; in air cargo open for both Opus, Table~\ref{tab:cargoC}).
+oracle, holds for all five models it was planned for and, tested separately, for all others but Flash and GLM (Table~\ref{tab:split}). Without the episodes that end in no order, it would be open for Qwen3-4B and hold for Flash (Table~\ref{tab:robust}). On the first $300$ requests, the costs alone help the Claude models more, the odds alone Astra (Table~\ref{tab:condC}).
 
-In parse-then-solve the solver picks the questions from true costs and estimated odds. With Opus 5.6 or Gemma as reader it costs within $0.1$ points of the oracle, with Qwen3-4B $3.0$ more (Table~\ref{tab:readers}; prompt revised on this test).
+The solver can also decide: parse-then-solve, with true costs and estimated odds, costs within $0.1$ points of the oracle with Opus 5.6 or Gemma as reader, $3.0$ more with Qwen3-4B (Table~\ref{tab:readers}; prompt revised on this test).
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -568,29 +568,26 @@ In parse-then-solve the solver picks the questions from true costs and estimated
 % Astra added 2026-12-26: results-cargo-C-astra-2026-12-26.md (d67f5b3c notes, sha 83623fb7), runs cargo/c5/runs/astra-c5table/C,
 % analysis cargo/c5/school/outputs/analysis-20261226-084756.json; re-scored independently, same numbers.
 % Order of the runs left out of the text on the owner's word, 12/25; the rule for each model was fixed before its runs.
-From the text, the four frontier models spend $1.6$ to $2.5$ times the planner's $1.3\%$ on overpriced answers, though Astra's better plans make up for it (Table~\ref{tab:moneycargo}); told the odds, the excess is at most $0.6$ points. After Holm's correction the spending stays reliably higher only for Opus 5.5 and Sonnet from the text; what it loses, for all four in both runs (Table~\ref{tab:overloss}). Told the odds, these two err more the other way: they spend $37\%$ and $68\%$ less on answers worth their price than the planner, and their plans lose $2.6$ and $5.7$ times as much (uncapped: $2.1$, $5.0$).
+From the text, the four frontier models spend $1.6$ to $2.5$ times as much as the planner on overpriced answers (Table~\ref{tab:moneycargo}), reliably after Holm's correction for Opus 5.5 and Sonnet, which overpay on $300$ new requests as well. Yet these two lose more the other way, by buying too little: told the odds, they spend $37\%$ and $68\%$ less than the planner on answers worth their price, and their plans lose $2.6$ and $5.7$ times as much.
 
-With both inputs (the table by lookup), Opus 5.6, Astra and Opus 5.5 come within $0.3$, $1.4$ and $2.0$ points of the oracle; Sonnet, Gemma and both Qwen models stay $12$ to $41$ above it, Sonnet and Qwen3.6-27B reliably worse than from the text. The planned test holds for Opus 5.5, one of its four models, and separately for Opus 5.6 (neither in every analysis, Table~\ref{tab:cargosplit}), is open for Astra and fails otherwise.
+Both inputs, the costs here behind a lookup tool, help some models and hurt others. Opus 5.6, Astra and Opus 5.5 come within $2$ points of the oracle; Sonnet and Qwen3.6-27B end up reliably worse than from the text and stay, with Gemma and Qwen3-4B, $12$ to $41$ points above the oracle. Of its four models, the planned test holds only for Opus 5.5, not in every analysis; for the others it is reversed (Table~\ref{tab:cargosplit}).
 
 % 2026-12-27 (version 9): loss_direction.py (exact split by decision, both domains, all three runs); version 10: direction_planner.py (the planner's own losses), carry_curve.py; Tables direction and directionnet, Appendix rules. Steepness and bar of the pay curves (paycurve.py, between.py) are in the appendix.
 \paragraph{The ranking carries over, the direction of a model's errors need not.}
-In all three runs, the seven models in both domains rank alike by AUC but for a pair of neighbors.
-
-A model asks \emph{too much} when it pays where the oracle would order, \emph{too little} when it orders where the oracle would pay; both losses are exact (Proposition~\ref{prop:decomp}, Table~\ref{tab:direction}). Net of the planner's losses (Table~\ref{tab:directionnet}) and told the odds, asking too much costs Opus 5.5 $0.8$ points $[0.6, 1.0]$ more than asking too little in replenishment, $4.5$ $[2.5, 7.2]$ less in air cargo (uncapped); so also from the text.
-Opus 5.6 and Sonnet reverse reliably only from the text, Astra never.
+In all three runs, the seven models in both domains rank alike by AUC but for a pair of neighbors. A model asks \emph{too much} when it pays where the oracle would order, \emph{too little} when it orders where the oracle would pay; both losses are exact (Proposition~\ref{prop:decomp}). From the text and beyond the planner's losses, Opus 5.5 and Sonnet lose $2.8$ and $3.4$ points more by asking too much in replenishment, but $3.9$ and $7.6$ points more by asking too little in air cargo (Table~\ref{tab:directionnet}). Tests fixed beforehand confirm both on $300$ new requests in each domain.
+% 2026-12-29: by question price: direction-run-2026-12-28/results/looks.txt and looks-main-test.txt (e4ea6356 notes).
+In replenishment the difference grows with the question's price, but the domains also differ at similar prices (Appendix~\ref{app:newrun}). Told the odds, it reverses for Opus 5.5 as well (exploratory); for Opus 5.6 it does so reliably only from the text, for Astra never.
 % TBD plan: claim actions by posterior (Appendix app:rules); transfer when text runs exist on the other test sets.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
 \label{sec:limits}
 
-Our claims concern scripted buyers, not real ones, with orders scored by the
-SAA model, which understates how far later sales stray (\S\ref{sec:results}), at shortage costs and question prices we set (Tables~\ref{tab:moneyrobust} and~\ref{tab:costsens}). Answers are always truthful and complete, checked records
-correct, at most one statement per replenishment episode is false by design, and the snapshot is stale only in a claim's
-field. The rates of hints, claims and errors are ours. Requests follow fixed schemas, worded from phrase banks, so the results speak to small, templated problems; finding the question is not tested.
+Our claims concern scripted buyers and templated requests. Answers are truthful and complete, checked records
+correct, at most one statement per replenishment episode is false, and the rates of hints, claims and errors are ours. Finding the question is not tested. Orders are scored by the
+SAA model, which understates how far later sales stray, at shortage costs and question prices we set (Tables~\ref{tab:moneyrobust} and~\ref{tab:costsens}).
 
-The exact planner solves what a model must judge and guesses what the text leaves out by our assumptions; a model's own assumptions we do not observe. Each model ran at one reasoning
-effort and was told to think briefly (Table~\ref{tab:spend}); more thinking might narrow the gaps. The table helps less behind a lookup tool (Appendix~\ref{app:followup}). The five frontier models come from two providers. On later sales total cost ranks the models nearly as in expectation, but from the text frontier models leave less of the priority item's demand unmet, by value, than the oracle (Appendix~\ref{app:params}).
+The exact planner solves what a model must judge and fills in what the text leaves out by our assumptions; a model's own we do not observe. On the main tests each model ran in one setting, told to think briefly (Table~\ref{tab:spend}); we tried another only for Opus 5.5 and Sonnet, told the odds. The table helps less behind a lookup tool (Appendix~\ref{app:followup}). The five frontier models come from two providers. On later sales, frontier models told only the text leave less of the priority item's demand unmet than the oracle (Appendix~\ref{app:params}).
 
 \section{Conclusion}
 
@@ -601,14 +598,15 @@ effort and was told to think briefly (Table~\ref{tab:spend}); more thinking migh
 % direction ("我这也看你"); air cargo is named as the second build of the measurement.
 % 2026-12-18: the "For practice" sentence added with the owner's approval ("按新版本加"), after a check of prior
 % model-plus-solver work (cited in Appendix app:related).
-How closely the purchases of ten models follow exact worth ranges from a coin flip to nearly the level of an exact planner told the same. Most frontier models can tell which facts matter but often overpay for them: from the text four of the five do, and told the odds, Sol, Opus 5.5 and Sonnet still spend $2.3$ to $3.4$ times as much as the planner on overpriced answers and lose $4.9$ to $6.7$ times as much by them. In replenishment, odds and costs together nearly end this spending for all five, and four nearly reach the oracle. How models rank by
-the AUC carries over to air cargo, the direction of their errors need not: from the text and told the odds, Opus 5.5 loses more by asking too much in replenishment, but by asking too little in air cargo.
+Over ten models, how closely purchases follow worth ranges from a coin flip to nearly the level of an exact planner told the same. Most frontier models can tell which facts matter but often overpay for them: told the odds, three of the five still spend more than twice as much as the planner on overpriced answers, and on new requests two of these do so again, even with a clearer rule and more thinking. In replenishment, odds and costs together nearly end this spending, and four of the five nearly reach the oracle. How models rank by
+the AUC carries over to air cargo; the direction of their errors need not: from the text, Opus 5.5 and Sonnet lose more by asking too much in replenishment, but by asking too little in air cargo, on new requests, too.
 % 2026-12-20: the air-cargo sentence added with the owner's approval ("航空那句发现加回摘要和结论吧"); 2026-12-22: it now
 % names the lookup, since the two benchmarks also differ in how the table is delivered.
-For practice, two approaches worked well in replenishment, both with a solver that knows the costs: showing the model the probabilities and the solver's outcome table, or having it only read while the
+
+
+For practice, two approaches worked well in replenishment, both with a solver that knows the costs: showing the model the odds and the solver's outcome table, or having it only read while the
 solver decides, with odds estimated from past requests.
-Our measurement needs an exact solver, finitely many hidden types and scripted people with known rates; it could
-serve other decisions where information has a price.
+Our measurement needs an exact solver, finitely many hidden types and scripted people with known rates.
 Knowing that a fact matters is not knowing what it is worth; an agent that acts for people needs both.
 
 % Both statements are required by the ICML 2027 call and do not count toward the page limit. The owner asked on
@@ -782,8 +780,8 @@ charge when it applies. Questions and checks cost extra.
 \end{verbatim}}
 
 \paragraph{Decoding and reply limits.}
-Each prompted model has one decoding setting and one reply-length limit, the same in every condition and
-fixed on validation scenarios before any test run. Qwen3-4B decodes greedily with replies of up to 4,096 tokens;
+Each prompted model has one decoding setting and one reply-length limit, the same in every condition of the main tests and
+fixed on validation scenarios before any test run (the other setting on new requests: Appendix~\ref{app:newrun}). Qwen3-4B decodes greedily with replies of up to 4,096 tokens;
 Qwen3.6-27B samples in thinking mode (temperature 0.6, top-$p$ 0.95, its earlier reasoning kept in the conversation)
 with replies of up to 32,000 tokens. The five frontier models run at medium reasoning effort and are sent no
 sampling settings: the Claude models in Claude Code, which has no reply-length setting (its default never bound; the
@@ -808,7 +806,7 @@ order by the provider (a request that fails four times, each timing out after 90
 403 or 404; a Claude Code session that fails or exceeds 900 s) or by our spending limit is not scored and is run
 again. A scenario with no record after three such reruns (reruns stopped by a usage or spending limit do not
 count) is left out for that model only, in all its conditions, so its conditions and the oracle stay paired; in
-the end none was. Format failures are never left out. Except in the Claude Code and Codex runs (below), only
+the end none was. Format failures count, except where our tool refused a form that our instructions allow: Opus 5.6's air-cargo run with the full table was made again after a fix, as was one episode of Astra's (Appendix~\ref{app:cargo}). Except in the Claude Code and Codex runs (below), only
 the first tool call in a reply is executed; any others receive a fixed reply saying they were ignored, which is not a
 failure, and do not count toward the limit of eight calls.
 
@@ -888,8 +886,8 @@ Prompted models: text & text & $\le3$ previews & no\\
 % split_price_iv.py and by_price_iv.py (by question price), split_settings.py and split_settings_read.py (other true costs), beliefs.py, beliefs_read.py and ratio_versions.py (900 versions of the planner), realized_*.py (later sales, Appendix params);
 % table rows by make_tables.py (gpt-review/round12).
 \paragraph{The exact planner told the same.}
-\S\ref{sec:setup} compares each run of a model with an exact planner that has the information of that run (exploratory, and no model was
-rerun). In the main text, \emph{odds} are the probabilities of the hidden facts and \emph{costs} the outcome table, so its runs are the conditions T (text), P (probabilities) and F (full table) of this appendix. With both inputs this planner is the oracle; with the table alone it is the \emph{table-alone planner}, whose beliefs are described below; given the
+\S\ref{sec:setup} compares each run of a model with an exact planner that has the information of that run (exploratory on the main tests, where it needed no new
+model runs; tested on new requests in Appendix~\ref{app:newrun}). In the main text, \emph{odds} are the probabilities of the hidden facts and \emph{costs} the outcome table, so its runs are the conditions T (text), P (probabilities) and F (full table) of this appendix. With both inputs this planner is the oracle; with the table alone it is the \emph{table-alone planner}, whose beliefs are described below; given the
 probabilities it uses them in place of its uniform beliefs. Without the outcome table it works out its own from what the message prints: each
 item's unit price, minimum order, stock and mean and standard deviation of daily sales, the open orders, the horizon of $H$ days, the budget and the claim, and
 from the instructions the priority multiplier, the budget's flexibility and the overspend charge. It takes an item's demand over the horizon as gamma distributed with $H$ times the daily
@@ -914,7 +912,7 @@ $76\%$, against $54\%$ $[46, 61]$ within a kind and price (in air cargo $63\%$ $
 that of the total cost $0.96$, $0.82$ and $0.96$.
 
 % 2026-12-28 (version 11): auc_fixed.py, same folder; no model runs.
-The pairs are pooled over the groups of one kind and price, so a group counts by the pairs that a method's own purchases make in it. A method that pays for all facts of a group or for none has no pair there; one that always or never pays has no AUC at all, and we would read it as $50$. Table~\ref{tab:auccommon} gives every method the same weights instead,
+The pairs are pooled over the groups of one kind and price, so a group counts by the pairs that a method's own purchases make in it. A method that pays for all facts of a group or for none has no pair there; one that always or never pays has no AUC at all; where a number is needed we set it to $50$, a convention. Table~\ref{tab:auccommon} gives every method the same weights instead,
 the number of open facts, over the groups in which the planner and all seven models have a pair ($7$, $7$ and $9$ of the $12$ in replenishment, $12$, $13$ and $13$ of the $15$ in air cargo). Sonnet's score told the odds in replenishment moves most, from $78.2$ to $68.7$, so whether the odds raise or lower it depends on the weights (from the text it is $73.6$ and $78.2$). The rank correlation between the domains is again $0.96$ in each run. Over all groups, with $50$ where a method
 has no pair, it is $1.00$, $0.96$ and $0.82$.
 
@@ -947,7 +945,7 @@ changes no sign for Opus 5.5: net of the planner's losses, asking too much then 
 % 2026-12-28 (version 11): by_kind.py and by_kind_read.py (strict definition; the parts agree with loss_direction.py), same folder; no model runs.
 The exact planner errs as well where it must guess, mostly by asking too much in replenishment and hardly either way in air cargo. Table~\ref{tab:directionnet} subtracts its losses. Beyond the planner Opus 5.5 still turns in both runs: in replenishment asking too much costs it $2.8$ $[2.1, 3.5]$ points more than asking too little from the text
 and $0.8$ $[0.6, 1.0]$ given the probabilities, in air cargo $3.9$ $[1.8, 6.6]$ and $4.5$ $[2.5, 7.2]$ points less. Opus 5.6 and Sonnet turn reliably only from the text (Opus 5.6: $0.8$ $[0.5, 1.1]$ more in replenishment, $2.2$ $[0.6, 4.3]$ less in air cargo; Sonnet: $3.4$ $[2.5, 4.3]$ and $7.6$ $[4.6, 11.1]$). Given the probabilities, Sonnet loses
-beyond the planner in both ways in both domains, in air cargo mostly by ordering too early.
+beyond the planner in both ways in both domains, in air cargo mostly by ordering too early. New requests confirm the reversal for Opus 5.5 and Sonnet from the text (Appendix~\ref{app:newrun}).
 
 % 2026-12-27 (version 7): paycurve.py, paycurve_variants.py, paycurve_more.py, between.py, same folder; no model runs.
 \paragraph{Steepness and bar of a pay curve.}
@@ -988,7 +986,7 @@ which knows the true table and spends $1.17$, $0.90$ to $2.06$ more; every inter
 \paragraph{What overpriced answers lose.}
 An overpriced answer counts here at its full price, though it may still improve the order. What such a purchase \emph{loses} is its exact decision loss (Proposition~\ref{prop:decomp}): its cost above the oracle's best step with optimal play afterwards, or its price less what having the answer now saves against playing on optimally from there. In the terms of Appendix~\ref{app:voi} this is
 $\Delta=p-\mathrm{VOI}_\infty(K,u)+V(K)-V_{-u}(K)$; the last difference is the value of being able to learn $u$ later. The loss thus lies between the price minus the worth and the price.
-Table~\ref{tab:overloss} gives these losses. The planner loses $35\%$ of what it spends on them from the text and $23\%$ when told the odds; from the text Astra loses $37\%$, Sol $48\%$, Opus 5.6 $49\%$, Opus 5.5 $60\%$ and Sonnet $64\%$. The median overpriced answer bought from the text is worth $62\%$ of its price for the planner, $42\%$ for Opus 5.5 and $38\%$ for Sonnet.
+Table~\ref{tab:overloss} gives these losses. The planner loses $35\%$ of what it spends on them from the text and $23\%$ when told the odds; from the text Astra loses $37\%$, Sol $48\%$, Opus 5.6 $49\%$, Opus 5.5 $60\%$ and Sonnet $64\%$. The median overpriced answer bought from the text is worth $62\%$ of its price for the planner, $42\%$ for Opus 5.5 and $38\%$ for Sonnet. On new requests, too, these two lose more by such purchases than the planner (Appendix~\ref{app:newrun}).
 So in both runs all five ratios to the planner are larger for the loss than for the spending, though Astra's excess stays open. In points the excess is smaller, since the answers save part of their price: $3.90$ instead of $5.14$ for Sonnet from the text.
 Told the odds, Opus 5.6, too, loses reliably more than the planner ($0.17$ $[0.06, 0.28]$ points), though it does not spend reliably more. With both inputs Sonnet still spends $0.25$ and loses $0.10$, the other four lose at most $0.02$.
 
@@ -1748,7 +1746,7 @@ GLM-4.7-Flash & 0.2713 & 0.0715 $[0.0360, 0.1142]$ & 0.0638 $[0.0354, 0.0886]$ &
 Let $K$ be the current knowledge state, $\mathcal{B}(K)$ the bases consistent with it (a basis and a truth are the same combination of priority item, budget level and claim value), and $r(b,v)$ the normalized regret, including
 the overspend charge, of ordering on basis $b$ when the truth is $v$. The minimax-regret basis is
 $b^\circ(K)\in\arg\min_{b\in\mathcal{B}(K)}\max_{v\in\mathcal{B}(K)}r(b,v)$, with ties broken toward no priority
-item, a fixed budget and the snapshot. Solver impact and Minimax regret both order on $b^\circ(K)$ when they stop and
+item, a fixed budget and the snapshot. (Unlike $r$ in Equation~\ref{eq:reward}, $r(b,v)$ here includes the charge.) Solver impact and Minimax regret both order on $b^\circ(K)$ when they stop and
 use no probabilities. For an open unknown $u$, write $b^\circ_{u=w}$ for $b^\circ(K)$ with its $u$-component set to
 $w$, and $Z^*(b)$ for the optimal expected cost of basis $b$ when $b$ is the truth. \emph{Solver impact}, after the objective-swing term of SAILOR's main configuration (its released
 default disables solver-derived scores and uses uniform importance), asks about the unknown with the largest swing
@@ -2098,8 +2096,8 @@ Uniform; inputs with three decimals & .0941 & .17 & $-.0020$ $[-.0051, .0025]$ &
 In the terms of two-stage stochastic programming \citep{birge2011intro}, the order is the first-stage decision and
 the unknowns are its uncertain data. Questions and checks are decisions that reveal some of the data before the
 order, as in stochastic programs with decision-dependent information discovery \citep{goel2006class}; the oracle
-solves this small multistage problem exactly by backward induction. Ordering on the true basis has zero regret and
-zero cost; taking that as the decision under perfect information (a few other bases score slightly better on the
+solves this small multistage problem exactly by backward induction. Ordering on the true basis has zero regret and,
+before the price of any question, zero cost; taking that as the decision under perfect information (a few other bases score slightly better on the
 scoring samples, \S\ref{sec:setting}), the oracle restricted to ordering at once, on the best basis given the opening
 message, has expected total cost equal, up to that noise, to the expected value of perfect information (EVPI) about the unknowns. The oracle's own total cost, the prices it pays plus
 the regret it accepts, is the portion of the EVPI that asking and checking cannot profitably recover; the rest is the net value of optimal asking and
@@ -2194,7 +2192,7 @@ with no claim are valueless in both senses. Unlike $\mathrm{VOI}_1$,
 $\mathrm{VOI}_\infty$ depends on the episode's question and check prices through the continuation. In
 decision-analysis terms \citep{howard1966}, $\mathrm{VOI}_1$ is the expected value of perfect information about $u$
 alone, given $K$. The definitions ignore the question's price; whether a question with positive value was worth its
-price shows in the total cost.
+price shows in the total cost. They also assume no limit on calls. With the limit of eight calls (in air cargo ten) built in, the worth or the loss changes for $6$ of the $41{,}791$ questions and checks paid for in the three runs of the main tests, and none moves between overpriced and worth its price; only what Sonnet and GLM lose by overpriced purchases from the text in replenishment changes, to $5.36$ and $15.92$ points (Table~\ref{tab:overloss}).
 
 % 2026-12-14 evening: exploratory, added after an outside review of v5 asked whether the questions-and-checks loss
 % comes from answers worth less than their price or from good questions asked at the wrong time. Experiment session
@@ -2625,7 +2623,7 @@ $[-0.066, 0.080]$, against $E/2=0.106$. For Sonnet the result is partial: the ra
 $\Delta=0.083$ $[0.014, 0.152]$, about a third of $E=0.232$, and the interval reaches above $E/2$. Paid steps worth
 less than their price (Table~\ref{tab:voiclass}) give the same readings. Against the exact planner with the same text, which spends $2.34\%$ of the best order's cost on overpriced answers in these scenarios, both
 still overpay under the changed rule (exploratory): Opus 5.5 spends $2.1$ times as much $[1.5, 3.0]$ (before: $2.6$) and Sonnet $2.2$ times $[1.5, 3.4]$ (before: $3.2$). Both models cut mostly at the higher prices,
-and their costs change by $-0.009$ $[-0.021, 0.002]$ and $-0.014$ $[-0.031, 0.004]$. The text runs were made up to
+and their costs change by $-0.009$ $[-0.021, 0.002]$ and $-0.014$ $[-0.031, 0.004]$. Appendix~\ref{app:newrun} changes the sentence for models told the odds, with more thinking. The text runs were made up to
 three days earlier, so any change in the served models over those days is inside $\Delta$.
 
 \paragraph{The table behind a lookup tool.}
@@ -2755,7 +2753,7 @@ budget $0.2$, claim-error rates as in training); and
 % 2026-12-07 (experiment session): the shifted set changes only the two rates the text never states; rho stays at the
 % v2 set. Wired into ia_gen (V2_SHIFT_PARAMS) at freeze prep, 12/08.
 500 from Online Retail II (a new store, not a new period; below); a fourth replays the main test at seven question prices, the three used in training and
-$c_q\in\{0.02,0.10,0.25,0.60\}$. All test sets were generated once, after the generator
+$c_q\in\{0.02,0.10,0.25,0.60\}$. The $300$ new requests of Appendix~\ref{app:newrun} continue the main test. All test sets were generated once, after the generator
 and analysis plan were frozen and hashed (Appendix~\ref{app:release}). The main-test and Online Retail II periods were development data
 for earlier work by the authors on the same demand series, so they are not untouched (Appendix~\ref{app:release}). Orders are scored on a bootstrap of each scenario's past 90 days, so the split holds out
 items, dates and scenarios, not future demand.
@@ -3080,7 +3078,7 @@ teach it. These comparisons are descriptive.
 % collect_spend.py 1f618745, read only). Claude dollars are as reported by claude -p.
 \paragraph{Spend of the prompted runs.}
 Table~\ref{tab:spend} gives each prompted model's mean spend per episode on the main test and the air-cargo test,
-read from the usage that every episode record stores (every record holds it). Spend is reported
+read from the usage that every episode record stores (every record holds it); Table~\ref{tab:newspend} gives the new requests'. Spend is reported
 beside cost and never enters it. For the Claude models, input counts every prompt token, most of them read from the
 prompt cache, and output includes thinking; the dollars are the cost at API prices that Claude Code reports for each
 session, which prices cache writes and reads. With every input token at the list input price (\$4 and \$20 per
@@ -3290,6 +3288,175 @@ $\psi$ are our choices.
 Training needs each episode's true type and the whole outcome table; logs
 rarely record a buyer's type, and we do not test partial or noisy labels.
 
+\section{New Requests with Tests Fixed in Advance}
+\label{app:newrun}
+% 2026-12-29 (writing session): plans ev-odds-run-2026-12-28/PLAN.md (5e109304..., addenda 500f4f8b..., cbaf6475...) and direction-run-2026-12-28/PLAN.md (bd742dd3...), e4ea6356 notes, hashed before the first episode of each run;
+% read by the locked analyze_new_run.py (241a3bbc...) and analyze_direction.py (4a28f776...): results/AB-300.json, T-300.json; second code check_B.py and check_T.py. Other measures: v17/described (describe_new.py, read_described.py, looks_json.py).
+% Runs: runs/opus-new-{T,A,B}, runs/sonnet-new-{T,A,B}, cargo/c5/runs/opus-c5new/T, cargo/c5/runs/sonnet-c5new/T; A: the paper's prompt, B: the other. Written by v17/make_newrun.py.
+That Claude Opus 5.5 and Claude Sonnet 5.5 overpay, and that the direction of their errors reverses between the domains, was found on the main tests by exploratory comparisons with the exact planner. Here both are tested on $300$ new requests in each domain. The requests, runs, measures and tests, with their order and levels, were fixed before the first run. Every test passed.
+
+\paragraph{Requests.}
+The replenishment requests are the next $300$ of the main test's generator, with the same items, dates, parameters and wordings; the air-cargo requests are the next $300$ of that domain's test generator, with the same $30$ routes, year, parameters and wordings. None was left out or replaced. They are new requests, not a new period or place: $16$ of the air-cargo requests share route and flight day with a main-test request and $5$ of these the booked flight as well; none shares its shipments. In one replenishment request an order costs exactly the fixed budget, and rounding in the solver ruled it out; its table was computed again with the budget raised by one part in $10^9$. Without this request no difference from the planner changes by more than $0.02$ points, and every test still passes.
+
+\paragraph{Runs.}
+Each model answered every replenishment request in three separate runs, from the text, told the odds, and told the odds with another prompt, and every air-cargo request once, from the text: $2{,}400$ episodes. The other prompt differs from the main one (Appendix~\ref{app:prompt}) in two sentences and in the effort setting (Table~\ref{tab:newprompt}): its rule asks for the expected improvement, not for one that is merely possible, and it does not ask for brief thinking. Two episodes ended without an order, one of Opus 5.5 from the text and one of Sonnet with the other prompt; they count at their cost. Seven sessions that began without their tools were run again, whatever their outcome. Table~\ref{tab:newspend} gives the spend per episode.
+% Both deviations (the table computed again, the seven sessions) were decided before any result was read: ADDENDUM-1.md and ADDENDUM-2.md of ev-odds-run-2026-12-28.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The two prompts of the runs told the odds. Everything else is the same.}
+\label{tab:newprompt}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lp{0.36\textwidth}p{0.42\textwidth}}
+\toprule
+ & The main prompt & The other prompt\\
+\midrule
+Rule & ``Ask or check only when the answer could change the order by more than it costs.'' & ``Ask or check only when, averaged over the answers you might get, it is expected to improve the order by more than it costs.''\\
+Thinking & ``Think briefly, then call one tool.'' & ``Think as long as you need, then call one tool.''\\
+Effort & medium & high\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean spend per episode on the new requests ($300$ per run); columns as in Table~\ref{tab:spend}.}
+\label{tab:newspend}
+\setlength{\tabcolsep}{5pt}\fontsize{8}{9.6}\selectfont
+\begin{tabular}{llrrrcc}
+\toprule
+Model & Run & Input tokens & Cache & Output (thinking) & Replies & \$ per episode\\
+\midrule
+\multicolumn{7}{l}{\emph{Replenishment}}\\
+Claude Opus 5.5 & text & 16,118 & 11,753 & 1,117 (300) & 3.93 & 0.060\\
+ & $+$ odds & 16,038 & 11,317 & 1,163 (346) & 3.70 & 0.063\\
+ & $+$ odds, other prompt & 18,606 & 13,261 & 1,787 (866) & 3.99 & 0.081\\
+Claude Sonnet 5.5 & text & 14,786 & 10,449 & 927 (198) & 3.68 & 0.028\\
+ & $+$ odds & 12,697 & 9,526 & 817 (146) & 3.04 & 0.022\\
+ & $+$ odds, other prompt & 16,061 & 11,107 & 1,287 (453) & 3.57 & 0.034\\
+\midrule
+\multicolumn{7}{l}{\emph{Air cargo}}\\
+Claude Opus 5.5 & text & 29,842 & 23,314 & 1,861 (670) & 5.09 & 0.094\\
+Claude Sonnet 5.5 & text & 24,106 & 18,065 & 1,205 (225) & 4.29 & 0.038\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tests.}
+All tests are two-sided and use the two-way cluster bootstrap over store-item series and decision weeks, in air cargo over routes and ISO weeks, with $50{,}000$ draws. Each test had a first look at $300$ requests and room for a second at $600$; level $0.0294$ at each look keeps the overall level at $0.05$ \citep{pocock1977group}. The runs told the odds with the main prompt had one look, at $0.05$. \emph{Overpaying} is tested on the mean of the two models minus the exact planner told the same: first what overpriced purchases lose, then what is spent on them, each test read only if the one before it passed; then each model alone, with Holm's correction over the two. Told the odds, the other prompt comes first and the main one second; from the text, replenishment first and air cargo second. \emph{Direction} is what a model loses by asking too much minus what it loses by asking too little, minus the planner's difference; it must lie above zero in replenishment and below zero in air cargo, both at that level, for the mean of the two and then for each model alone (Holm). All tests passed at the first look, so there was no second. The largest $p$-value, adjusted where a model is tested alone, is $0.012$ (Opus 5.5's spending in air cargo).
+
+\paragraph{Overpaying.}
+Table~\ref{tab:newover} gives the estimates. Told the odds, the two models spend on average $4.9$ times as much as the planner on overpriced answers with the main prompt and $3.9$ times with the other, and lose $8.8$ and $6.4$ times as much by them. The ratios have wide intervals because the planner loses only $0.12$ points here; the differences are the tested quantities.
+
+The other prompt makes both models think more: $866$ instead of $346$ thinking tokens per episode for Opus 5.5 and $453$ instead of $146$ for Sonnet. Paired on the same requests, Opus 5.5 then spends $0.73$ $[0.01, 1.61]$ points less on overpriced answers and loses $0.62$ $[0.17, 1.29]$ less by them, which leaves $60\%$ and $47\%$ of its excess over the planner. Its total cost falls from $10.52$ to $9.21$ (change $-1.31$ $[-3.05, 0.07]$), no longer reliably above the planner's $8.43$. For Sonnet the prompt changes neither the spending ($-0.02$ $[-0.96, 0.90]$) nor the loss ($0.04$ $[-0.56, 0.68]$), and it still costs $4.09$ $[1.36, 7.56]$ points more than the planner.
+
+From the text the two models spend on average $2.9$ times as much as the planner in replenishment and $2.0$ times in air cargo. On the same requests, the odds remove $64.7\%$ $[51.1, 76.1]$ of what Opus 5.5 spends on overpriced answers from the text, $72.9\%$ $[57.2, 85.0]$ of what Sonnet does, and $81.2\%$ $[65.2, 93.4]$ of the planner's.
+
+\begin{table}[!htbp]
+\centering
+\caption{Overpaying on the new requests, in percent of the best order's cost: spending on overpriced answers and what these purchases lose, as in Table~\ref{tab:overloss} for the main test. \emph{Beyond}: minus the exact planner told the same on the same requests (the tested quantity); \emph{ratio}: to the planner's. Brackets: 95\% two-way cluster bootstrap intervals. Without the cap in air cargo.}
+\label{tab:newover}
+\setlength{\tabcolsep}{4pt}\fontsize{7.5}{9}\selectfont
+\begin{tabular}{lcccccc}
+\toprule
+ & Spent & Beyond & Ratio & Lost & Beyond & Ratio\\
+\midrule
+\multicolumn{7}{l}{\emph{Replenishment, text}}\\
+Exact planner & 2.00 & & & 0.90 & & \\
+Claude Opus 5.5 & 6.18 & 4.19 [2.63, 5.93] & 3.10 [2.09, 4.80] & 4.12 & 3.22 [2.04, 4.61] & 4.59 [2.79, 7.98]\\
+Claude Sonnet 5.5 & 5.54 & 3.54 [2.08, 5.14] & 2.77 [1.85, 4.34] & 3.82 & 2.92 [1.86, 4.15] & 4.25 [2.65, 7.22]\\
+Mean of the two & 5.86 & 3.86 [2.59, 5.21] & 2.94 [2.04, 4.47] & 3.97 & 3.07 [2.15, 4.11] & 4.42 [2.83, 7.42]\\
+\midrule
+\multicolumn{7}{l}{\emph{Replenishment, $+$ odds}}\\
+Exact planner & 0.38 & & & 0.12 & & \\
+Claude Opus 5.5 & 2.18 & 1.81 [1.04, 2.78] & 5.82 [2.78, 18.84] & 1.30 & 1.18 [0.65, 1.91] & 10.54 [3.74, 75.59]\\
+Claude Sonnet 5.5 & 1.50 & 1.13 [0.36, 2.07] & 4.00 [1.64, 13.64] & 0.87 & 0.74 [0.32, 1.31] & 7.01 [2.48, 48.39]\\
+Mean of the two & 1.84 & 1.47 [0.86, 2.19] & 4.91 [2.38, 15.91] & 1.08 & 0.96 [0.59, 1.44] & 8.78 [3.32, 60.82]\\
+\midrule
+\multicolumn{7}{l}{\emph{Replenishment, $+$ odds, the other prompt}}\\
+Exact planner & 0.38 & & & 0.12 & & \\
+Claude Opus 5.5 & 1.46 & 1.08 [0.47, 1.77] & 3.89 [1.81, 11.62] & 0.68 & 0.56 [0.20, 0.94] & 5.51 [1.66, 38.13]\\
+Claude Sonnet 5.5 & 1.48 & 1.10 [0.36, 2.03] & 3.94 [1.63, 12.99] & 0.91 & 0.78 [0.32, 1.43] & 7.33 [2.63, 47.79]\\
+Mean of the two & 1.47 & 1.09 [0.55, 1.73] & 3.92 [1.90, 12.10] & 0.79 & 0.67 [0.34, 1.08] & 6.42 [2.32, 42.38]\\
+\midrule
+\multicolumn{7}{l}{\emph{Air cargo, text}}\\
+Exact planner & 1.64 & & & 0.61 & & \\
+Claude Opus 5.5 & 3.26 & 1.62 [0.38, 3.14] & 1.99 [1.19, 3.39] & 1.80 & 1.19 [0.57, 1.99] & 2.95 [1.82, 5.02]\\
+Claude Sonnet 5.5 & 3.29 & 1.65 [0.48, 3.07] & 2.00 [1.24, 3.50] & 2.05 & 1.44 [0.68, 2.36] & 3.37 [1.88, 6.26]\\
+Mean of the two & 3.28 & 1.64 [0.63, 2.80] & 2.00 [1.30, 3.30] & 1.92 & 1.31 [0.75, 1.99] & 3.16 [1.99, 5.43]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The direction of errors.}
+Table~\ref{tab:newdirection} sets the new requests beside the main test. The direction reverses again for both: beyond the planner's losses, from the text, they lose more by asking too much in replenishment and more by asking too little in air cargo. Without the $16$ air-cargo requests that share route and day with the main test, the mean of the two there is $-4.34$ $[-7.57, -1.91]$ instead of $-4.21$ $[-7.28, -1.89]$.
+
+The price of a question explains part of the difference in replenishment. At $5\%$ there is no clear one, on the main test or on the new requests; it grows with the price. But the domains also differ at similar prices: air cargo's questions cost $1$, $3$ or $8\%$, and there the main test has $-7.39$ $[-12.45, -3.64]$ at $3\%$ and $-4.48$ $[-9.69, -0.73]$ at $8\%$, against $-0.07$ $[-0.44, 0.26]$ at $5\%$ in replenishment. On the new requests the difference at $8\%$ is not reliable. The split by price was not planned and is not tested.
+
+\begin{table}[!htbp]
+\centering
+\caption{Which way the two models err beyond the exact planner, from the text, on the main test (exploratory) and on the new requests (tested): what is lost by paying where the oracle would order (\emph{asks too much}) and by ordering where it would still pay (\emph{asks too little}), each minus the planner's, and the difference of the two, in percent of the best order's cost. Below it, the difference by question price (exploratory). Brackets: 95\% two-way cluster bootstrap intervals. Without the cap in air cargo.}
+\label{tab:newdirection}
+\setlength{\tabcolsep}{2.2pt}\fontsize{7}{8.5}\selectfont
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Main test} & \multicolumn{3}{c}{New requests}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & Opus 5.5 & Sonnet 5.5 & Mean of the two & Opus 5.5 & Sonnet 5.5 & Mean of the two\\
+\midrule
+\multicolumn{7}{l}{\emph{Replenishment}}\\
+Asks too much & 2.99 [2.35, 3.70] & 3.87 [3.07, 4.73] & 3.43 [2.83, 4.07] & 3.13 [1.94, 4.52] & 2.83 [1.78, 4.04] & 2.98 [2.06, 4.02]\\
+Asks too little & 0.21 [0.09, 0.43] & 0.51 [0.30, 0.77] & 0.36 [0.21, 0.58] & 0.17 [0.06, 0.31] & 0.51 [0.21, 0.95] & 0.34 [0.16, 0.58]\\
+Difference & 2.77 [2.10, 3.50] & 3.36 [2.51, 4.28] & 3.07 [2.41, 3.76] & 2.96 [1.78, 4.34] & 2.32 [1.18, 3.59] & 2.64 [1.69, 3.69]\\
+\quad at $5\%$ & 0.17 [$-$0.18, 0.49] & $-$0.31 [$-$0.82, 0.15] & $-$0.07 [$-$0.44, 0.26] & 0.41 [$-$0.03, 0.83] & 0.28 [$-$0.40, 0.88] & 0.34 [$-$0.10, 0.78]\\
+\quad at $15\%$ & 3.06 [2.10, 3.93] & 2.87 [1.77, 3.87] & 2.96 [2.03, 3.78] & 2.68 [1.25, 4.25] & 1.07 [$-$0.60, 2.74] & 1.88 [0.61, 3.19]\\
+\quad at $40\%$ & 4.96 [3.43, 6.69] & 7.30 [5.24, 9.51] & 6.13 [4.70, 7.69] & 6.28 [2.76, 10.45] & 6.05 [2.88, 9.78] & 6.17 [3.31, 9.36]\\
+\midrule
+\multicolumn{7}{l}{\emph{Air cargo}}\\
+Asks too much & 0.57 [0.26, 0.96] & 0.95 [0.41, 1.57] & 0.76 [0.39, 1.18] & 0.75 [0.21, 1.44] & 0.94 [0.25, 1.79] & 0.85 [0.30, 1.50]\\
+Asks too little & 4.50 [2.43, 7.14] & 8.51 [5.70, 11.85] & 6.51 [4.37, 9.04] & 3.49 [1.49, 6.54] & 6.62 [3.84, 10.30] & 5.06 [2.90, 7.99]\\
+Difference & $-$3.93 [$-$6.60, $-$1.82] & $-$7.56 [$-$11.10, $-$4.56] & $-$5.74 [$-$8.37, $-$3.49] & $-$2.74 [$-$5.93, $-$0.56] & $-$5.68 [$-$9.50, $-$2.70] & $-$4.21 [$-$7.28, $-$1.89]\\
+\quad at $1\%$ & $-$3.79 [$-$7.74, $-$1.12] & $-$7.16 [$-$12.83, $-$3.05] & $-$5.47 [$-$9.72, $-$2.40] & $-$3.37 [$-$8.06, $-$0.30] & $-$7.65 [$-$15.61, $-$2.19] & $-$5.51 [$-$10.92, $-$1.71]\\
+\quad at $3\%$ & $-$3.74 [$-$8.98, $-$0.55] & $-$11.03 [$-$18.60, $-$5.64] & $-$7.39 [$-$12.45, $-$3.64] & $-$4.82 [$-$12.45, $-$0.66] & $-$9.07 [$-$17.19, $-$3.41] & $-$6.94 [$-$13.55, $-$2.64]\\
+\quad at $8\%$ & $-$4.24 [$-$10.52, $-$0.26] & $-$4.72 [$-$10.47, $-$0.32] & $-$4.48 [$-$9.69, $-$0.73] & $-$0.42 [$-$3.43, 2.08] & $-$1.20 [$-$4.66, 2.18] & $-$0.81 [$-$3.63, 1.84]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Other measures.}
+Table~\ref{tab:newother} gives what else was measured, without a test. The AUC of each model comes back within $2.1$ points of its value on the main test in all three runs with the main prompt. With the other prompt Opus 5.5's rises by $6.2$ $[0.6, 12.5]$ points, still below the planner's; Sonnet's does not ($0.2$ $[-11.9, 12.4]$). Even if every purchase is valued under the version of the planner that suits it best (Appendix~\ref{app:rules}), $54\%$ of what Opus 5.5 and $57\%$ of what Sonnet spend on overpriced answers from the text stays overpriced (main test: $49$ and $54\%$); told the odds, $56$ and $59\%$ ($54$ and $64\%$), and with the other prompt $45$ and $59\%$. Overpaying does not come from buying more of everything: in every run both models spend less than the planner on answers worth their price.
+
+\begin{table}[!htbp]
+\centering
+\caption{Other measures on the new requests, described without a test: the AUC (as in Table~\ref{tab:auc}); the share of the spending on overpriced answers that is worth its price neither at the true costs and odds nor under any version of the planner (replenishment only, as in Table~\ref{tab:noversion}), both in percent with 95\% two-way cluster bootstrap intervals; and, in percent of the best order's cost, spending on answers worth their price (\emph{Worth it}), the parts of the loss (\emph{Over}: paid where the oracle would order; \emph{Under}: ordered where it would pay; \emph{Other}: paid for another fact than it would; \emph{Basis}: a wrong basis; \emph{None}: no order) and total cost, in air cargo capped at $100$ per episode.}
+\label{tab:newother}
+\setlength{\tabcolsep}{4.2pt}\fontsize{7.5}{9}\selectfont
+\begin{tabular}{lccccccccc}
+\toprule
+ & AUC & No version & Worth it & Over & Under & Other & Basis & None & Total cost\\
+\midrule
+\multicolumn{10}{l}{\emph{Replenishment, text}}\\
+Exact planner & 95.4 [92.2, 98.0] & -- & 3.20 & 0.79 & 0.01 & 0.14 & 0.32 & 0.00 & 9.29\\
+Claude Opus 5.5 & 79.8 [72.1, 86.5] & 54.4 [37.4, 69.0] & 2.62 & 3.91 & 0.18 & 0.21 & 1.36 & 0.25 & 13.98\\
+Claude Sonnet 5.5 & 75.1 [66.9, 82.6] & 57.2 [41.0, 70.5] & 2.63 & 3.62 & 0.52 & 0.20 & 1.19 & 0.00 & 13.54\\
+\midrule
+\multicolumn{10}{l}{\emph{Replenishment, $+$ odds}}\\
+Exact planner & 96.2 [92.4, 98.7] & -- & 3.00 & 0.12 & 0.02 & 0.02 & 0.28 & 0.00 & 8.43\\
+Claude Opus 5.5 & 82.4 [74.6, 89.2] & 56.1 [34.8, 73.4] & 2.82 & 1.16 & 0.12 & 0.14 & 0.46 & 0.00 & 10.52\\
+Claude Sonnet 5.5 & 79.4 [69.5, 88.6] & 58.9 [27.6, 79.9] & 2.03 & 0.79 & 1.43 & 0.08 & 1.09 & 0.00 & 11.82\\
+\midrule
+\multicolumn{10}{l}{\emph{Replenishment, $+$ odds, the other prompt}}\\
+Claude Opus 5.5 & 88.6 [81.9, 93.8] & 45.1 [23.8, 64.1] & 2.80 & 0.62 & 0.07 & 0.06 & 0.27 & 0.00 & 9.21\\
+Claude Sonnet 5.5 & 79.6 [71.2, 87.5] & 58.6 [27.9, 78.7] & 2.36 & 0.89 & 0.50 & 0.02 & 0.93 & 0.89 & 12.52\\
+\midrule
+\multicolumn{10}{l}{\emph{Air cargo, text}}\\
+Exact planner & 88.5 [83.5, 92.4] & -- & 6.10 & 0.53 & 0.16 & 0.11 & 0.58 & 0.00 & 11.46\\
+Claude Opus 5.5 & 81.6 [75.6, 87.1] & -- & 4.24 & 1.28 & 3.66 & 0.83 & 2.57 & 0.00 & 17.78\\
+Claude Sonnet 5.5 & 66.8 [59.8, 73.6] & -- & 3.47 & 1.47 & 6.79 & 0.92 & 6.95 & 0.00 & 23.38\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Documentation and Release}
 \label{app:release}
 % Added 2026-12-05 (iteration 36), after S3 run10 (6 reviewers: no datasheet or release plan). It only gathers what
@@ -3315,8 +3482,8 @@ the value of information rest on the other two conditions; (v) the use part is s
 (Proposition~\ref{prop:decomp}) only if its test rejects. The exploratory Table~\ref{tab:direction} splits it for every run, beyond (v). The exploratory shares of facts and steps that a model pays for in text
 (Tables~\ref{tab:voiclass}--\ref{tab:samekind} and~\ref{tab:cargoselect}--\ref{tab:voiclasscargo}) go beyond (iv): they are
 read next to those of the table-alone planner and of the exact planner told the same, not against zero, as is the money spent on overpriced answers
-(Tables~\ref{tab:money}--\ref{tab:moneycal}), and Appendix~\ref{app:followup} tests related predictions, on how often two models
-buy, on a second retailer.
+(Tables~\ref{tab:money}--\ref{tab:moneycal}). Appendix~\ref{app:followup} tests related predictions, on how often two models
+buy, on a second retailer, and Appendix~\ref{app:newrun} tests this spending and the direction of errors for the same two on new requests.
 
 \paragraph{Data and licenses.} Demand comes from M5 \citep{makridakis2022m5}, whose competition rules forbid
 redistributing the data, and from Online Retail II \citep{chen2012onlineretail}, released under CC BY 4.0. Supply-side
@@ -3608,7 +3775,7 @@ from 2023 and 500 validation scenarios from 2024, and 10 serve the test, with 50
 175 by band; 7 to 26 per route). The design was revised after a first round of runs, test runs included, on 18 of the
 design routes; the version reported here was frozen with its analysis before any scenario on the test routes existed,
 and their 2025 records were read only after the freeze. No test scenario shares a route and day with any scenario
-built before. Test scenarios are worded only with a held-out phrase bank of 10 wordings for each of 18 slots; the
+built before. The $300$ new requests of Appendix~\ref{app:newrun} come from the same $30$ routes and year. Test scenarios are worded only with a held-out phrase bank of 10 wordings for each of 18 slots; the
 held-out wordings of the booking confirmation and of the delay cause were written by a separate agent with a fresh
 context, given only the setting, the slot and the formatting rules, and used unchanged.
 
