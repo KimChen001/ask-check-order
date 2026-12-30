@@ -548,7 +548,7 @@ Every comparison in Table~\ref{tab:hold} shows overpaying.
 With both inputs, all five spend at most $0.25\%$ of the best order's cost on overpriced answers, and all but Sonnet come within $0.05$ points of the oracle's total cost. The planned test, that odds and costs together remove more than half of a model's gap to the
 oracle, holds for all five models it was planned for and, tested separately, for all others but Flash and GLM (Table~\ref{tab:split}). Without the episodes that end in no order, it would be open for Qwen3-4B and hold for Flash (Table~\ref{tab:robust}). On the first $300$ requests, the costs alone help the Claude models more, the odds alone Astra (Table~\ref{tab:condC}).
 
-The solver can also decide: parse-then-solve, with true costs and estimated odds, costs within $0.1$ points of the oracle with Opus 5.6 or Gemma as reader, $3.0$ more with Qwen3-4B (Table~\ref{tab:readers}; prompt revised on this test).
+The solver can also decide: on $300$ new requests, parse-then-solve, with true costs and estimated odds, costs within $0.2$ points of the oracle with Opus 5.6 or Gemma as reader, $2.1$ more with Qwen3-4B (main test, where its prompt was revised: $0.1$ and $3.0$; Table~\ref{tab:readers}).
 
 % TBD plan: check, adopt and reject rates by a claim's posterior probability of being false, with the oracle and
 % the one-shot interval (Appendix app:rules).
@@ -1797,9 +1797,16 @@ given the true probabilities. Against that, letting the model only
 read saves $0.004$ $[0.002, 0.007]$ for Gemma and $0.385$ $[0.315, 0.478]$ for Qwen3-4B, and makes no clear difference for
 Opus 5.6 ($0.0009$ more, $[-0.0001, 0.0025]$).
 
+% 2026-12-30: plan parse-then-solve-new-requests-plan-2026-12-29.md (4dbeabd5..., locked before any reading), results-parse-then-solve-new-requests-2026-12-30.md (c4c8aae2...), d67f5b3c notes;
+% runs/r1n-oracle-{opus56,gem31b,4b}-test-new; r1_new/outputs/score-r1n-oracle-opus56-test-new-20261230-012205.json (Gemma and Qwen3-4B scored on the cluster).
+\paragraph{The same readers on new requests.}
+The second prompt was written after a run on the main test, so we ran the three readers, with nothing changed, on the $300$ new requests of Appendix~\ref{app:newrun} as well. For Opus 5.6 and Gemma one test each was fixed beforehand:
+that the cost is less than $0.01$ above the oracle's (two-way cluster bootstrap, Holm's correction over the two). Both pass. The cost is $0.0008$ $[0.0000, 0.0026]$ above the oracle's with Opus 5.6 reading and $0.0016$ $[0.0001, 0.0046]$ with Gemma; Qwen3-4B leaves $0.0205$ $[0.0104, 0.0386]$.
+All budget answers are read right. Opus 5.6 misread one request and Gemma three, so their intervals rest on few misreads and do not cover a rare, costly one that did not occur.
+
 \begin{table}[!htbp]
 \centering\small
-\caption{Parse-then-solve by reader, main test (M5, 1,000 scenarios); total cost and gap closed as in Table~\ref{tab:main}.
+\caption{Parse-then-solve by reader, on the main test (M5, 1,000 scenarios) and on the 300 new requests of Appendix~\ref{app:newrun}; total cost and gap closed as in Table~\ref{tab:main}. On the new requests the oracle costs 0.080 and the no-question oracle 0.143.
 Budget prompt: whether the prompt for a budget answer states the order's budget. All right: episodes in which every field that the solver uses is
 read correctly.}
 \label{tab:readers}
@@ -1808,6 +1815,7 @@ read correctly.}
 \toprule
 Reader & Budget prompt & Total cost & Closed & Asks & Checks & All right\\
 \midrule
+\multicolumn{7}{l}{\emph{Main test}}\\
 Qwen3-4B (Table~\ref{tab:main}) & not stated & 0.127 & 24 & 0.20 & 0.23 & 758\\
 Gemma 4 31B & not stated & 0.105 & 66 & 0.21 & 0.24 & 958\\
 \midrule
@@ -1816,6 +1824,12 @@ Gemma 4 31B & stated & 0.088 & 98 & 0.20 & 0.24 & 988\\
 Claude Opus 5.6 & stated & 0.088 & 98 & 0.21 & 0.24 & 993\\
 \midrule
 No mistakes & -- & 0.088 & 100 & 0.20 & 0.24 & 1,000\\
+\midrule
+\multicolumn{7}{l}{\emph{New requests}}\\
+Qwen3-4B & stated & 0.101 & 67 & 0.22 & 0.22 & 238\\
+Gemma 4 31B & stated & 0.082 & 97 & 0.26 & 0.23 & 297\\
+Claude Opus 5.6 & stated & 0.081 & 99 & 0.26 & 0.23 & 299\\
+No mistakes & -- & 0.080 & 100 & 0.26 & 0.23 & 300\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2654,6 +2668,8 @@ a branch-and-bound over per-item Pareto (spend, cost) points and the linear-rela
 knapsack. On 706 audited training solves, HiGHS \citep{huangfu2018highs} never found a cheaper order than this branch-and-bound
 beyond floating-point round-off ($2\times10^{-16}$ relative); where it differed, it stopped within its own optimality
 gap.
+% 2026-12-29: true_slack3.py, own_slack4.py, uci157.py, slack_frontier.py (scratch, writing session): test-main-00935 and uci-test-00157; the new request test-new-01211 is described in Appendix app:newrun.
+Rounding can make our solver rule out an order that costs exactly the fixed budget. This happened in one main-test request and in one on Online Retail II; leaving the request out moves no frontier model's mean total cost by more than $0.03$ points and no other method's by more than $0.14$.
 (i) On the final generator, for the 262 of the first 500 validation scenarios with $n\le4$ (126 with $n=4$), we
 enumerated every questioning tree (up to 61,788 per scenario); the best tree's value equals the oracle's
 backward-induction value to $2.2\times10^{-16}$. (ii) Following the oracle in the environment with 20,000 redraws of
