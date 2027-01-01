@@ -889,15 +889,17 @@ model runs; tested on new requests in Appendix~\ref{app:newrun}). In the main te
 probabilities it uses them in place of its uniform beliefs. Without the outcome table it works out its own from what the message prints: each
 item's unit price, minimum order, stock and mean and standard deviation of daily sales, the open orders, the horizon of $H$ days, the budget and the claim, and
 from the instructions the priority multiplier, the budget's flexibility and the overspend charge. It takes an item's demand over the horizon as gamma distributed with $H$ times the daily
-mean and $H$ times the daily variance, its holding cost as proportional to its price, and its shortage cost as $2$, $5$, $10$ or $20$ times the
+mean and $H$ times the daily variance, both from the printed figures with one decimal ($200$ equally likely quantiles, rounded to whole units), its holding cost as proportional to its price, and its shortage cost as $2$, $5$, $10$ or $20$ times the
 holding cost; it solves every order under each ratio with the benchmark's solver and averages the four tables. It never previews a plan, though
 a model may, which gives the model more to go on, not less. Its questions, checks and order are scored on the true table. The plans fixed in advance used the table-alone planner as the reference in every condition;
 where tables set it beside models that had only the text, it thus knows the true table and they do not.
 
 The missing table makes up about half of the planner's gap to the oracle from the text: with its own table it costs $0.0057$ $[0.0039, 0.0075]$ more than with the true one. A second program, which reads the printed messages, solves the orders by
 another method and shares no code with the first, makes the same purchases at the same cost in all $200$ main-test scenarios checked. In air cargo the message prints every fee but only summarizes the next flight's
-record, the share of flights that arrived $15$ or more minutes late and the share cancelled. The planner fills in the delays from these, taking a late flight to be $45$ minutes late on average; its plans lose more
+record, the share of flights that arrived $15$ or more minutes late and the share cancelled. The planner fills in the delays from these: a late flight is $15$ minutes late plus an exponential delay with a mean of $45$, so $60$ in all; the other flights land anywhere from $20$ minutes early to $15$ late, uniformly; and the time announced for F0 is off by a normal error with a standard deviation of $10$ minutes. Its plans lose more
 than Astra's ($4.33$ against $3.15$, Table~\ref{tab:moneycargo}, Figure~\ref{fig:money}).
+
+When its own table ranks several plans equal, the planner takes the first listed. This bears on what its plans lose, not on what it buys. If it took the plan that fits the most probable case instead, its total cost in air cargo would be $12.5$ instead of $13.2$ from the text and $12.1$ instead of $12.7$ told the odds, no model would cost less than it, and Astra's plans from the text would no longer lose reliably less; on the $300$ new requests it would be $11.7$ instead of $11.5$. In replenishment this changes the cost of $4$ of the $1{,}000$ requests from the text and the mean by $0.02$ points.
 
 % 2026-12-27 (version 6): picks.py and strict_diff.py (AUC), auc_scale.py (rules), curves.py (Figures curves and curvescargo), demand.py and demand_cargo.py (purchases by price), simple_rules.py and one_step_cargo.py (one-step rule), same folder; no model runs.
 \paragraph{How closely purchases follow worth.}
@@ -977,7 +979,7 @@ $1.3$ $[0.9, 1.9]$ and Astra $1.6$ $[1.1, 2.2]$. On Online Retail II the planner
 Opus 5.5 lose $1.13$ $[0.51, 1.74]$ less than the planner's and Sonnet's $0.79$ $[-0.01, 1.53]$ less, against $4.83$ and $3.62$ of extra spending. Given the probabilities, the planner spends $0.31$ there, Opus 5.5 $2.51$ and
 Sonnet $1.26$, which is $2.20$ $[1.66, 2.81]$ and $0.95$ $[0.55, 1.39]$ more.
 
-In air cargo the planner must guess the delays. With a mean delay of $90$ minutes instead of $45$, the four frontier models still spend $0.78$ to $1.94$ more than it from the text on overpriced answers, and against the table-alone planner,
+In air cargo the planner must guess the delays. With late flights $105$ instead of $60$ minutes late on average, the four frontier models still spend $0.78$ to $1.94$ more than it from the text on overpriced answers, and against the table-alone planner,
 which knows the true table and spends $1.17$, $0.90$ to $2.06$ more; every interval lies above zero.
 
 % 2026-12-28 (version 14): loss_and_spend.py (the parts Order and Not of Table askparts, 50,000 draws) and split_cargo_uncapped.py, same folder; no model runs.
@@ -989,13 +991,13 @@ So in both runs all five ratios to the planner are larger for the loss than for 
 Told the odds, Opus 5.6, too, loses reliably more than the planner ($0.17$ $[0.06, 0.28]$ points), though it does not spend reliably more. With both inputs Sonnet still spends $0.25$ and loses $0.10$, the other four lose at most $0.02$.
 
 The differences between the five frontier models and the planner, from the text and told the odds, are ten comparisons for spending and ten for loss. After Holm's correction within each ten (two-way cluster bootstrap $p$-values) every difference whose interval excludes zero stays reliable ($p\le0.0005$ for spending and $p\le0.012$ for loss).
-In air cargo there are eight comparisons for spending and eight for loss (four models, two runs), corrected in the same way within each eight, with bootstrap $p$-values over routes and weeks for both; the intervals of Table~\ref{tab:moneycargo} are cluster-robust instead. The four frontier models lose reliably more than the planner in both runs, $0.56$ to $1.70$ points from the text and $0.22$ to $0.40$ told the odds ($p\le0.013$ after the correction); their extra spending stays reliable only for Opus 5.5 and Sonnet from the text ($p\le0.014$).
+In air cargo there are eight comparisons for spending and eight for loss (four models, two runs), corrected in the same way within each eight, with bootstrap $p$-values over routes and weeks for both; the intervals of Table~\ref{tab:moneycargo} are cluster-robust instead. The four frontier models lose reliably more than the planner in both runs, $0.56$ to $1.70$ points from the text and $0.22$ to $0.40$ told the odds ($p\le0.014$ after the correction); their extra spending stays reliable only for Opus 5.5 and Sonnet from the text ($p\le0.02$).
 
 Told the odds, the five spend less on overpriced answers than from the text: Sonnet $0.20$ times as much $[0.16, 0.26]$, Opus 5.6 $0.27$ $[0.21, 0.34]$, Astra $0.35$ $[0.25, 0.46]$, Opus 5.5 $0.36$ $[0.28, 0.45]$ and Sol $0.50$ $[0.39, 0.62]$.
 
 \paragraph{Air cargo without the cap.}
 The cap of $100$ per episode enters the total cost and, through it, the plan's loss in Table~\ref{tab:moneycargo}; the spending, the losses of Table~\ref{tab:overloss}, the AUC and the direction of errors do not involve it. The planner and the oracle minimize the cost before the cap. Without it the planner's total cost from the text is $14.8$, Astra's $12.8$, Opus 5.6's $18.0$, Opus 5.5's $22.4$ and Sonnet's $30.4$.
-The plans of Opus 5.5 and Sonnet still lose reliably more than the planner's: from the text $2.4$ and $3.9$ times as much ($2.6$ and $4.1$ with the cap), told the odds $2.1$ and $5.0$ times ($2.6$ and $5.7$). What the plans of Opus 5.6 lose beyond the planner's from the text, $3.0$ $[-0.7, 6.7]$ points, is reliable only with the cap.
+The plans of Opus 5.5 and Sonnet still lose reliably more than the planner's: from the text $2.4$ and $3.9$ times as much ($2.6$ and $4.1$ with the cap), told the odds $2.1$ and $5.0$ times ($2.6$ and $5.7$). What the plans of Opus 5.6 lose beyond the planner's from the text, $3.0$ $[-0.8, 6.8]$ points, is reliable only with the cap.
 
 % 2026-12-28 (version 11): by_kind.py and by_kind_read.py, same folder; no model runs.
 \paragraph{What the overpaying is for.}
@@ -1039,7 +1041,7 @@ It covers less of what they spend on purchases that no version justifies: for $1
 \paragraph{Demand calibrated out of sample.}
 On the sales that followed, the best orders of the main test cost $2.05$ times what the model of past sales expects (Appendix~\ref{app:params}): demand strays further from the last $90$ days than a bootstrap of them shows, so an answer may be worth more than our exact values say. We therefore measured how far it strays elsewhere and valued every answer again (exploratory).
 The $500$ validation scenarios have other items and earlier dates than the main test. For each of their $2{,}221$ pairs of an item and a scenario we took the demand of the period that followed, minus the mean of its bootstrap, over the bootstrap's standard deviation, and grouped these errors by the length of the period. Each main-test item then has the demand $\max(0, \mu + \sigma e)$, with its own bootstrap mean $\mu$
-and standard deviation $\sigma$ and every error $e$ of its period length equally likely. We scored every order under every truth on this demand and computed every worth anew. The recorded orders and purchases stay as they are; only the planner that is given this demand chooses anew. On this demand the best orders cost $1.88$ times what the bootstrap says, so it explains most of the difference.
+and standard deviation $\sigma$ and every error $e$ of its period length equally likely. We scored every order, and ordering nothing, under every truth on this demand and computed every worth anew. The recorded orders and purchases stay as they are; only the planner that is given this demand chooses anew. On this demand the best orders cost $1.88$ times what the bootstrap says, so it explains most of the difference.
 
 Of the $1{,}859$ facts open at the opening message, $89\%$ keep their class and $93\%$ stay on their side of the price line; $61$ rise above it and $71$ fall below. Table~\ref{tab:moneycal} gives the split. From the text the four models overpay as before and Astra now does, too. Given the probabilities, Sol, Opus 5.5 and Sonnet spend $2.2$, $2.5$ and $1.6$ times as much as the planner on overpriced answers; no one's orders are reliably better,
 and in total they cost $1.1$, $1.1$ and $2.9$ points more than it, reliably. A planner that knows this demand costs less, and against it the three spend $2.7$, $3.0$ and $2.0$ times as much; from the text, where that planner buys more of these answers, Sonnet spends $2.3$, Opus 5.5 $2.0$, Sol $1.3$, Opus 5.6 $1.1$ and Astra $0.9$ times as much, the last two not reliably different from it. Other ways to calibrate (the errors of all period lengths together, errors centered at zero, or later demand as a multiple of the mean) give $2.0$ to $2.3$ times for Sol, $2.2$ to $2.6$ for Opus 5.5 and $1.4$ to $1.7$ for Sonnet.
@@ -1415,33 +1417,33 @@ Method & Plan & worth it & overpriced & Total & Plan & worth it & overpriced & o
 \midrule
 \multicolumn{9}{l}{\emph{Text}}\\
 Exact planner & 4.33 & 7.57 & 1.31 & 13.20 & & & & \\
-GPT-6.3 Astra & 3.15 & 7.54 & 2.07 & 12.76 & $-$1.18 [$-$1.90, $-$0.45] & $-$0.02 [$-$0.62, 0.57] & 0.76 [0.32, 1.20] & 1.58 [1.16, 2.00]\\
-Claude Opus 5.6 & 7.70 & 6.70 & 2.33 & 16.73 & 3.37 [1.76, 4.98] & $-$0.87 [$-$1.63, $-$0.10] & 1.03 [0.48, 1.58] & 1.78 [1.24, 2.33]\\
-Claude Opus 5.5 & 11.41 & 5.41 & 2.81 & 19.63 & 7.08 [4.90, 9.26] & $-$2.16 [$-$2.95, $-$1.36] & 1.51 [0.90, 2.11] & 2.15 [1.50, 2.81]\\
-Claude Sonnet 5.5 & 17.85 & 4.23 & 3.23 & 25.32 & 13.53 [11.10, 15.96] & $-$3.33 [$-$4.28, $-$2.39] & 1.92 [1.11, 2.74] & 2.47 [1.57, 3.36]\\
-Gemma 4 31B & 8.00 & 6.58 & 7.44 & 22.03 & 3.68 [1.53, 5.83] & $-$0.98 [$-$1.69, $-$0.27] & 6.14 [5.13, 7.14] & 5.69 [4.13, 7.26]\\
-Qwen3.6-27B & 5.89 & 6.58 & 12.93 & 25.40 & 1.57 [$-$0.14, 3.27] & $-$0.99 [$-$1.50, $-$0.48] & 11.63 [10.32, 12.94] & 9.89 [7.16, 12.61]\\
-Qwen3-4B & 38.90 & 4.11 & 16.00 & 59.00 & 34.57 [31.23, 37.91] & $-$3.46 [$-$4.41, $-$2.51] & 14.69 [13.21, 16.17] & 12.23 [8.69, 15.78]\\
+GPT-6.3 Astra & 3.15 & 7.54 & 2.07 & 12.76 & $-$1.18 [$-$1.92, $-$0.44] & $-$0.02 [$-$0.63, 0.58] & 0.76 [0.31, 1.21] & 1.58 [1.15, 2.02]\\
+Claude Opus 5.6 & 7.70 & 6.70 & 2.33 & 16.73 & 3.37 [1.72, 5.02] & $-$0.87 [$-$1.65, $-$0.08] & 1.03 [0.46, 1.59] & 1.78 [1.22, 2.35]\\
+Claude Opus 5.5 & 11.41 & 5.41 & 2.81 & 19.63 & 7.08 [4.84, 9.32] & $-$2.16 [$-$2.97, $-$1.34] & 1.51 [0.88, 2.13] & 2.15 [1.48, 2.82]\\
+Claude Sonnet 5.5 & 17.85 & 4.23 & 3.23 & 25.32 & 13.53 [11.03, 16.02] & $-$3.33 [$-$4.30, $-$2.36] & 1.92 [1.09, 2.76] & 2.47 [1.55, 3.39]\\
+Gemma 4 31B & 8.00 & 6.58 & 7.44 & 22.03 & 3.68 [1.47, 5.88] & $-$0.98 [$-$1.71, $-$0.25] & 6.14 [5.11, 7.16] & 5.69 [4.08, 7.30]\\
+Qwen3.6-27B & 5.89 & 6.58 & 12.93 & 25.40 & 1.57 [$-$0.19, 3.32] & $-$0.99 [$-$1.52, $-$0.46] & 11.63 [10.28, 12.97] & 9.89 [7.09, 12.69]\\
+Qwen3-4B & 38.90 & 4.11 & 16.00 & 59.00 & 34.57 [31.14, 38.00] & $-$3.46 [$-$4.44, $-$2.48] & 14.69 [13.17, 16.21] & 12.23 [8.59, 15.87]\\
 \midrule
 \multicolumn{9}{l}{\emph{$+$ odds (probabilities)}}\\
 Exact planner & 4.82 & 7.56 & 0.30 & 12.68 & & & & \\
-GPT-6.3 Astra & 3.38 & 8.14 & 0.66 & 12.18 & $-$1.43 [$-$2.25, $-$0.62] & 0.58 [0.15, 1.00] & 0.36 [0.05, 0.66] & --\\
-Claude Opus 5.6 & 4.81 & 7.31 & 0.54 & 12.67 & 0.00 [$-$1.10, 1.09] & $-$0.25 [$-$0.72, 0.22] & 0.24 [$-$0.20, 0.68] & --\\
-Claude Opus 5.5 & 12.66 & 4.75 & 0.88 & 18.29 & 7.84 [5.61, 10.07] & $-$2.81 [$-$3.50, $-$2.12] & 0.58 [0.07, 1.09] & --\\
-Claude Sonnet 5.5 & 27.56 & 2.39 & 0.59 & 30.54 & 22.74 [19.62, 25.87] & $-$5.17 [$-$6.13, $-$4.21] & 0.29 [$-$0.06, 0.64] & --\\
-Gemma 4 31B & 6.58 & 6.59 & 4.35 & 17.52 & 1.76 [0.01, 3.51] & $-$0.98 [$-$1.52, $-$0.43] & 4.04 [3.15, 4.94] & --\\
-Qwen3.6-27B & 7.56 & 7.25 & 8.60 & 23.42 & 2.74 [1.02, 4.47] & $-$0.31 [$-$1.17, 0.55] & 8.30 [7.07, 9.54] & --\\
-Qwen3-4B & 40.25 & 4.70 & 15.55 & 60.50 & 35.43 [32.33, 38.54] & $-$2.86 [$-$3.59, $-$2.14] & 15.24 [13.39, 17.09] & --\\
+GPT-6.3 Astra & 3.38 & 8.14 & 0.66 & 12.18 & $-$1.43 [$-$2.27, $-$0.59] & 0.58 [0.14, 1.01] & 0.36 [0.04, 0.67] & --\\
+Claude Opus 5.6 & 4.81 & 7.31 & 0.54 & 12.67 & 0.00 [$-$1.12, 1.12] & $-$0.25 [$-$0.73, 0.23] & 0.24 [$-$0.21, 0.70] & --\\
+Claude Opus 5.5 & 12.66 & 4.75 & 0.88 & 18.29 & 7.84 [5.55, 10.13] & $-$2.81 [$-$3.52, $-$2.10] & 0.58 [0.06, 1.10] & --\\
+Claude Sonnet 5.5 & 27.56 & 2.39 & 0.59 & 30.54 & 22.74 [19.54, 25.95] & $-$5.17 [$-$6.16, $-$4.19] & 0.29 [$-$0.07, 0.65] & --\\
+Gemma 4 31B & 6.58 & 6.59 & 4.35 & 17.52 & 1.76 [$-$0.03, 3.56] & $-$0.98 [$-$1.53, $-$0.42] & 4.04 [3.12, 4.97] & --\\
+Qwen3.6-27B & 7.56 & 7.25 & 8.60 & 23.42 & 2.74 [0.97, 4.51] & $-$0.31 [$-$1.19, 0.57] & 8.30 [7.03, 9.57] & --\\
+Qwen3-4B & 40.25 & 4.70 & 15.55 & 60.50 & 35.43 [32.24, 38.62] & $-$2.86 [$-$3.61, $-$2.12] & 15.24 [13.34, 17.14] & --\\
 \midrule
 \multicolumn{9}{l}{\emph{$+$ costs (full table)}}\\
 Exact planner & 3.50 & 7.93 & 0.00 & 11.43 & & & & \\
-GPT-6.3 Astra & 4.49 & 8.00 & 0.25 & 12.75 & 0.99 [$-$0.04, 2.03] & 0.08 [$-$0.22, 0.38] & 0.25 [0.08, 0.42] & --\\
-Claude Opus 5.6 & 4.17 & 7.28 & 0.20 & 11.65 & 0.67 [0.13, 1.21] & $-$0.65 [$-$1.05, $-$0.25] & 0.20 [0.08, 0.32] & --\\
-Claude Opus 5.5 & 6.35 & 6.59 & 0.39 & 13.34 & 2.85 [1.74, 3.96] & $-$1.33 [$-$2.10, $-$0.56] & 0.39 [0.19, 0.59] & --\\
-Claude Sonnet 5.5 & 28.41 & 1.62 & 0.21 & 30.23 & 24.91 [21.26, 28.56] & $-$6.31 [$-$7.36, $-$5.26] & 0.21 [0.07, 0.34] & --\\
-Gemma 4 31B & 19.10 & 3.69 & 0.60 & 23.40 & 15.60 [11.86, 19.34] & $-$4.23 [$-$5.26, $-$3.20] & 0.60 [0.38, 0.82] & --\\
-Qwen3.6-27B & 22.28 & 4.44 & 3.96 & 30.69 & 18.78 [15.64, 21.92] & $-$3.48 [$-$4.45, $-$2.52] & 3.96 [3.20, 4.72] & --\\
-Qwen3-4B & 35.56 & 3.79 & 13.34 & 52.69 & 32.06 [27.28, 36.83] & $-$4.13 [$-$5.19, $-$3.08] & 13.34 [11.33, 15.35] & --\\
+GPT-6.3 Astra & 4.49 & 8.00 & 0.25 & 12.75 & 0.99 [$-$0.07, 2.06] & 0.08 [$-$0.23, 0.39] & 0.25 [0.07, 0.43] & --\\
+Claude Opus 5.6 & 4.17 & 7.28 & 0.20 & 11.65 & 0.67 [0.11, 1.22] & $-$0.65 [$-$1.07, $-$0.23] & 0.20 [0.08, 0.33] & --\\
+Claude Opus 5.5 & 6.35 & 6.59 & 0.39 & 13.34 & 2.85 [1.71, 3.99] & $-$1.33 [$-$2.12, $-$0.54] & 0.39 [0.19, 0.60] & --\\
+Claude Sonnet 5.5 & 28.41 & 1.62 & 0.21 & 30.23 & 24.91 [21.16, 28.66] & $-$6.31 [$-$7.39, $-$5.23] & 0.21 [0.07, 0.34] & --\\
+Gemma 4 31B & 19.10 & 3.69 & 0.60 & 23.40 & 15.60 [11.76, 19.45] & $-$4.23 [$-$5.29, $-$3.18] & 0.60 [0.38, 0.82] & --\\
+Qwen3.6-27B & 22.28 & 4.44 & 3.96 & 30.69 & 18.78 [15.56, 22.01] & $-$3.48 [$-$4.47, $-$2.49] & 3.96 [3.18, 4.74] & --\\
+Qwen3-4B & 35.56 & 3.79 & 13.34 & 52.69 & 32.06 [27.15, 36.96] & $-$4.13 [$-$5.22, $-$3.05] & 13.34 [11.28, 15.40] & --\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1629,16 +1631,16 @@ Method & Order & worth it & overpriced & Total & Order & overpriced & Total & ov
 \multicolumn{9}{l}{\emph{Text}}\\
 Exact planner & 5.68 & 2.55 & 2.42 & 10.65 & & & & \\
 \quad that knows this demand & 4.71 & 2.37 & 3.30 & 10.37 & & & & \\
-GPT-6.3 Astra & 6.90 & 2.30 & 2.92 & 12.11 & 1.22 [0.29, 3.20] & 0.50 [0.03, 1.03] & 1.46 [0.55, 3.50] & 1.21 [1.01, 1.47]\\
+GPT-6.3 Astra & 6.80 & 2.30 & 2.92 & 12.02 & 1.13 [0.29, 2.82] & 0.50 [0.03, 1.03] & 1.37 [0.55, 3.11] & 1.21 [1.01, 1.47]\\
 GPT-6.2 Sol & 6.04 & 2.34 & 4.28 & 12.66 & 0.36 [$-$0.18, 0.98] & 1.86 [1.29, 2.47] & 2.01 [1.52, 2.61] & 1.77 [1.50, 2.12]\\
 Claude Opus 5.6 & 6.40 & 2.23 & 3.73 & 12.36 & 0.73 [0.21, 1.29] & 1.31 [0.74, 1.94] & 1.72 [1.26, 2.22] & 1.54 [1.29, 1.87]\\
 Claude Opus 5.5 & 5.78 & 2.21 & 6.60 & 14.59 & 0.10 [$-$0.56, 0.88] & 4.18 [3.28, 5.21] & 3.94 [3.14, 4.89] & 2.73 [2.23, 3.43]\\
-Claude Sonnet 5.5 & 6.54 & 2.21 & 7.58 & 16.32 & 0.87 [$-$0.20, 2.83] & 5.16 [4.05, 6.36] & 5.67 [4.24, 8.10] & 3.13 [2.57, 3.87]\\
+Claude Sonnet 5.5 & 6.50 & 2.21 & 7.58 & 16.29 & 0.83 [$-$0.20, 2.68] & 5.16 [4.05, 6.36] & 5.64 [4.24, 7.93] & 3.13 [2.57, 3.87]\\
 Gemma 4 31B & 9.67 & 1.60 & 3.93 & 15.20 & 3.99 [3.11, 4.91] & 1.52 [0.78, 2.26] & 4.55 [3.69, 5.57] & 1.63 [1.30, 2.04]\\
-DeepSeek V4.1 Flash & 6.30 & 2.41 & 8.24 & 16.95 & 0.62 [$-$1.29, 5.00] & 5.83 [4.87, 6.91] & 6.30 [4.34, 10.42] & 3.41 [2.81, 4.23]\\
-GLM-4.7-Flash & 16.42 & 1.16 & 18.37 & 35.95 & 10.74 [7.29, 15.55] & 15.95 [13.79, 18.27] & 25.30 [21.35, 30.53] & 7.60 [6.12, 9.58]\\
-Qwen3.6-27B & 6.09 & 2.35 & 28.04 & 36.48 & 0.41 [$-$4.24, 11.83] & 25.62 [23.04, 28.20] & 25.83 [20.51, 36.99] & 11.59 [9.51, 14.36]\\
-Qwen3-4B & 88.37 & 2.27 & 47.08 & 137.72 & 82.69 [60.82, 106.35] & 44.66 [41.26, 48.00] & 127.07 [104.98, 150.81] & 19.47 [16.03, 24.28]\\
+DeepSeek V4.1 Flash & 6.15 & 2.41 & 8.24 & 16.81 & 0.48 [$-$1.29, 4.51] & 5.83 [4.87, 6.91] & 6.16 [4.32, 9.92] & 3.41 [2.81, 4.23]\\
+GLM-4.7-Flash & 15.87 & 1.16 & 18.37 & 35.40 & 10.20 [7.19, 14.17] & 15.95 [13.79, 18.27] & 24.75 [21.17, 29.19] & 7.60 [6.12, 9.58]\\
+Qwen3.6-27B & 5.88 & 2.35 & 28.04 & 36.27 & 0.20 [$-$4.25, 11.10] & 25.62 [23.04, 28.20] & 25.62 [20.48, 36.27] & 11.59 [9.51, 14.36]\\
+Qwen3-4B & 79.94 & 2.27 & 47.08 & 129.29 & 74.26 [54.91, 95.28] & 44.66 [41.26, 48.00] & 118.64 [98.87, 139.73] & 19.47 [16.03, 24.28]\\
 \midrule
 \multicolumn{9}{l}{\emph{$+$ odds (probabilities)}}\\
 Exact planner & 7.29 & 2.20 & 1.10 & 10.59 & & & & \\
@@ -1649,10 +1651,10 @@ Claude Opus 5.6 & 7.31 & 2.14 & 1.29 & 10.74 & 0.02 [$-$0.41, 0.47] & 0.19 [$-$0
 Claude Opus 5.5 & 6.90 & 2.11 & 2.70 & 11.71 & $-$0.39 [$-$0.92, 0.21] & 1.60 [1.14, 2.10] & 1.12 [0.68, 1.66] & 2.45 [1.91, 3.22]\\
 Claude Sonnet 5.5 & 10.19 & 1.48 & 1.81 & 13.47 & 2.90 [2.17, 3.72] & 0.71 [0.27, 1.22] & 2.88 [2.24, 3.64] & 1.64 [1.22, 2.29]\\
 Gemma 4 31B & 7.23 & 1.99 & 4.52 & 13.74 & $-$0.06 [$-$0.66, 0.58] & 3.42 [2.75, 4.21] & 3.15 [2.50, 3.88] & 4.10 [3.16, 5.60]\\
-DeepSeek V4.1 Flash & 9.21 & 2.24 & 2.91 & 14.35 & 1.91 [$-$0.09, 4.81] & 1.81 [1.35, 2.32] & 3.76 [1.79, 6.65] & 2.64 [2.09, 3.46]\\
+DeepSeek V4.1 Flash & 8.97 & 2.24 & 2.91 & 14.12 & 1.68 [$-$0.17, 4.33] & 1.81 [1.35, 2.32] & 3.53 [1.72, 6.17] & 2.64 [2.09, 3.46]\\
 GLM-4.7-Flash & 11.63 & 1.36 & 16.15 & 29.14 & 4.34 [2.89, 5.92] & 15.05 [12.94, 17.22] & 18.55 [16.37, 20.81] & 14.66 [11.00, 20.28]\\
-Qwen3.6-27B & 8.66 & 1.95 & 11.55 & 22.15 & 1.36 [$-$1.14, 6.79] & 10.44 [8.80, 12.17] & 11.55 [8.71, 16.91] & 10.48 [7.97, 14.30]\\
-Qwen3-4B & 100.16 & 1.87 & 28.94 & 130.97 & 92.87 [67.90, 122.25] & 27.84 [24.97, 30.81] & 120.38 [95.03, 150.39] & 26.28 [20.13, 35.58]\\
+Qwen3.6-27B & 8.48 & 1.95 & 11.55 & 21.97 & 1.19 [$-$1.14, 6.11] & 10.44 [8.80, 12.17] & 11.38 [8.71, 16.22] & 10.48 [7.97, 14.30]\\
+Qwen3-4B & 90.60 & 1.87 & 28.94 & 121.41 & 83.31 [60.85, 109.80] & 27.84 [24.97, 30.81] & 110.82 [88.14, 137.99] & 26.28 [20.13, 35.58]\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2277,7 +2279,7 @@ text were not the first of their reply. Valued at what the model knew before the
 Table~\ref{tab:voiclass} moves by at most $0.002$; with only the first paid call of each reply it is $0.258$ for Opus 5.5, $0.111$ for Opus 5.6 and
 $0.276$ for Sonnet. In air cargo (Table~\ref{tab:voiclasscargo}) $66$ to $128$ of $720$ to $846$ steps were not the first. Valued before the
 reply, the excess is $0.222$, $0.166$ and $0.224$, and with first calls only $0.188$, $0.082$ and $0.174$. Every 95\% interval lies above
-zero. The lowest lower limits, both for Opus 5.6 with first calls only, are $0.084$ in replenishment (scenario bootstrap) and $0.024$ in air cargo (clustered by route and
+zero. The lowest lower limits, both for Opus 5.6 with first calls only, are $0.084$ in replenishment (scenario bootstrap) and $0.022$ in air cargo (clustered by route and
 week). The comparison with the exact planner holds as well, on the main tests and on the new requests. Valued before the reply, what a model spends on overpriced answers and loses by them beyond the planner moves by at most $0.09$ points and the direction of its errors by at most $0.18$, both largest for Opus 5.6 in air cargo, and no interval comes to include zero or stops doing so.
 
 \begin{figure*}[!htbp]
@@ -2352,7 +2354,7 @@ the two drops out. In text the frontier models' differences are
 $74$ to $94$ points, the table-alone planner's $94$. The two simple rules, which go by kind, price, hints and track record and not by the
 scenario's costs, reach $0$ and $3$ points, although they pay for $87$--$90\%$ of the facts worth their price (Table~\ref{tab:select}). The frontier models thus
 respond to what the scenario makes a fact worth. Where they fall short is between facts worth their price and facts worth less: $27$ to $56$ points
-against $64$ for the table-alone planner and $48$ for the exact planner that has only the text, which Astra's $56$ exceeds. In air cargo ($15$ groups) their two differences are $31$--$70$ and
+against $64$ for the table-alone planner and $48$ for the exact planner that has only the text, which Astra's $56$ exceeds. In air cargo ($14$ groups) their two differences are $31$--$70$ and
 $15$--$48$ points, against $74$ and $59$ for the table-alone planner and $71$ and $56$ for the planner that has only the text.
 
 \begin{table}[!htbp]
@@ -2896,7 +2898,7 @@ Question price $c_q$ & $\{0.05,0.15,0.40\}$, stated in the prompt & same\\
 Check price & $1.5\,c_q$ (stock count), $0.25\,c_q$ (order date or no claim) & same\\
 Overspend charge $\psi$ & $0.25$ when the cut fires & same\\
 Calls; previews & at most 8; at most 3 & same\\
-SAA samples; scoring samples & $N=200$; $N'=20{,}000$, 7-day block bootstrap of 90 days & same\\
+SAA samples; scoring samples & $N=200$; $N'=20{,}000$, circular 7-day block bootstrap of 90 days & same\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -3315,7 +3317,7 @@ rarely record a buyer's type, and we do not test partial or noisy labels.
 That Claude Opus 5.5 and Claude Sonnet 5.5 overpay, and that the direction of their errors reverses between the domains, was found on the main tests by exploratory comparisons with the exact planner. Here both are tested on $300$ new requests in each domain. GPT-6.2 Sol, the third frontier model that overpays on the main test even when told the odds, is tested told the odds. The requests, runs, measures and tests were fixed before the first run. Every test passed but Sol's with a second prompt.
 
 \paragraph{Requests.}
-The replenishment requests are the next $300$ of the main test's generator, with the same items, dates, parameters and wordings; the air-cargo requests are the next $300$ of that domain's test generator, with the same $30$ routes, year, parameters and wordings. None was left out or replaced. They are new requests, not a new period or place: $16$ of the air-cargo requests share route and flight day with a main-test request and $5$ of these the booked flight as well; none shares its shipments. In one replenishment request an order costs exactly the fixed budget, and rounding in the solver ruled it out; its table was computed again with the budget raised by one part in $10^9$. Without this request no difference from the planner changes by more than $0.02$ points, and no test changes sides.
+The replenishment requests are the next $300$ of the main test's generator, with the same items, dates, parameters and wordings; the air-cargo requests are the next $300$ of that domain's test generator, with the same $30$ routes, year, parameters and wordings. None was left out or replaced. They are new requests, not a new period or place. Of the replenishment requests, $75$ share store and decision day with a main-test request and $30$ of these an item as well, none the whole list of items; without these $75$, every replenishment interval of Table~\ref{tab:newover} and of the direction still excludes zero. Of the air-cargo requests, $16$ share route and flight day with a main-test request and $5$ of these the booked flight as well; none shares its shipments. In one replenishment request, rounding in the solver ruled out an order that costs exactly the fixed budget; its table was computed again with the budget raised by one part in $10^9$. Without this request no difference from the planner changes by more than $0.02$ points, and no test changes sides.
 
 \paragraph{Runs.}
 Opus 5.5 and Sonnet answered every replenishment request in three separate runs, from the text, told the odds, and told the odds with another prompt, and every air-cargo request once, from the text; Sol answered the replenishment requests in the two runs told the odds: $3{,}000$ episodes in all. Sol ran in the Codex CLI, set up as for GPT-6.3 Astra (Appendix~\ref{app:prompt}), not through the Responses API as on the main test. The other prompt differs from the main one (Appendix~\ref{app:prompt}) in two sentences and in the effort setting (Table~\ref{tab:newprompt}): its rule asks for the expected improvement, not for one that is merely possible, and it does not ask for brief thinking. Two episodes ended without an order, one of Opus 5.5 from the text and one of Sonnet with the other prompt; they count at their cost. Seven Claude sessions that began without their tools were run again, whatever their outcome. Table~\ref{tab:newspend} gives the spend per episode.
@@ -3369,9 +3371,9 @@ All tests are two-sided and use the two-way cluster bootstrap over store-item se
 \paragraph{Overpaying.}
 Table~\ref{tab:newover} gives the estimates. Told the odds, Opus 5.5 and Sonnet spend on average $4.9$ times as much as the planner on overpriced answers with the main prompt and $3.9$ times with the other, and lose $8.8$ and $6.4$ times as much by them. Sol spends $3.7$ and $2.2$ times as much and loses $5.2$ and $2.5$ times as much. The ratios have wide intervals because the planner loses only $0.12$ points here; the differences are the tested quantities.
 
-The other prompt makes all three think more: $866$ instead of $346$ thinking tokens per episode for Opus 5.5, $453$ instead of $146$ for Sonnet and $1{,}293$ instead of $233$ for Sol. Paired on the same requests, Opus 5.5 then spends $0.73$ $[0.01, 1.61]$ points less on overpriced answers and loses $0.62$ $[0.17, 1.29]$ less by them, which leaves $60\%$ and $47\%$ of its excess over the planner. Its total cost falls from $10.52$ to $9.21$ (change $-1.31$ $[-3.05, 0.07]$), no longer reliably above the planner's $8.43$. For Sonnet the prompt changes neither the spending ($-0.02$ $[-0.96, 0.90]$) nor the loss ($0.04$ $[-0.56, 0.68]$), and it still costs $4.09$ $[1.36, 7.56]$ points more than the planner. Sol spends $0.58$ $[0.02, 1.13]$ points less and loses $0.34$ $[0.03, 0.69]$ less, which leaves $43\%$ and $34\%$ of its excess; its total cost does not reliably change ($0.30$ $[-1.45, 3.25]$) and is not reliably above the planner's with either prompt.
+The other prompt makes all three think more: $866$ instead of $346$ thinking tokens per episode for Opus 5.5, $453$ instead of $146$ for Sonnet and $1{,}293$ instead of $233$ for Sol. Paired on the same requests, Opus 5.5 then spends $0.73$ $[0.01, 1.61]$ points less on overpriced answers and loses $0.62$ $[0.17, 1.29]$ less by them, which leaves $60\%$ and $47\%$ of its excess over the planner. Its total cost falls from $9.94$ to $9.05$ (change $-0.89$ $[-1.83, -0.25]$), still $0.62$ $[0.18, 1.08]$ above the planner's $8.43$. For Sonnet the prompt changes neither the spending ($-0.02$ $[-0.96, 0.90]$) nor the loss ($0.04$ $[-0.56, 0.68]$), and it still costs $2.85$ $[1.37, 5.64]$ points more than the planner. Sol spends $0.58$ $[0.02, 1.13]$ points less and loses $0.34$ $[0.03, 0.69]$ less, which leaves $43\%$ and $34\%$ of its excess; its total cost does not reliably change ($-0.05$ $[-0.83, 1.23]$) and lies above the planner's by $0.70$ $[0.29, 1.21]$ with the main prompt and by $0.65$ $[-0.04, 1.94]$ with the other.
 
-From the text Opus 5.5 and Sonnet spend on average $2.9$ times as much as the planner in replenishment and $2.0$ times in air cargo. On the same requests, the odds remove $64.7\%$ $[51.1, 76.1]$ of what Opus 5.5 spends on overpriced answers from the text, $72.9\%$ $[57.2, 85.0]$ of what Sonnet does, and $81.2\%$ $[65.2, 93.4]$ of the planner's.
+From the text Opus 5.5 and Sonnet spend on average $2.9$ times as much as the planner in replenishment and $2.0$ times in air cargo. There the planner must guess the delays; if it takes late flights to be $105$ instead of $60$ minutes late on average (Appendix~\ref{app:rules}), they still spend $1.45$ $[0.34, 2.62]$ points more than it and lose $1.16$ $[0.44, 1.86]$ more. On the same requests, the odds remove $64.7\%$ $[51.1, 76.1]$ of what Opus 5.5 spends on overpriced answers from the text, $72.9\%$ $[57.2, 85.0]$ of what Sonnet does, and $81.2\%$ $[65.2, 93.4]$ of the planner's.
 
 \begin{table}[!htbp]
 \centering
@@ -3447,7 +3449,7 @@ Difference & $-$3.93 [$-$6.60, $-$1.82] & $-$7.56 [$-$11.10, $-$4.56] & $-$5.74 
 \end{table}
 
 \paragraph{Other measures.}
-Table~\ref{tab:newother} gives what else was measured, without a test. The AUC of each model comes back within $2.1$ points of its value on the main test in every run with the main prompt. With the other prompt Opus 5.5's rises by $6.2$ $[0.6, 12.5]$ points, still below the planner's; Sonnet's ($0.2$ $[-11.9, 12.4]$) and Sol's ($0.8$ $[-3.9, 5.5]$) do not. Even if every purchase is valued under the version of the planner that suits it best (Appendix~\ref{app:rules}), $54\%$ of what Opus 5.5 and $57\%$ of what Sonnet spend on overpriced answers from the text stays overpriced (main test: $49$ and $54\%$); told the odds, $56$ and $59\%$ ($54$ and $64\%$), and with the other prompt $45$ and $59\%$. For Sol, told the odds, it is $30\%$ (main test: $43\%$), and $29\%$ with the other prompt. Overpaying does not come from buying more of everything: in every run each model spends less than the planner on answers worth their price.
+Table~\ref{tab:newother} gives what else was measured, without a test. The AUC of each model comes back within $2.1$ points of its value on the main test in every run with the main prompt. With the other prompt Opus 5.5's rises by $6.2$ $[0.6, 12.5]$ points, still below the planner's; Sonnet's ($0.2$ $[-11.9, 12.4]$) and Sol's ($0.8$ $[-3.9, 5.5]$) do not. Even if every purchase is valued under the version of the planner that suits it best (Appendix~\ref{app:rules}), $54\%$ of what Opus 5.5 and $57\%$ of what Sonnet spend on overpriced answers from the text stays overpriced (main test: $49$ and $54\%$); told the odds, $56$ and $59\%$ ($54$ and $64\%$), and with the other prompt $45$ and $59\%$. For Sol, told the odds, it is $30\%$ (main test: $43\%$), and $29\%$ with the other prompt. Overpaying does not come from buying more of everything: in every run each model spends less on average than the planner on answers worth their price.
 
 \begin{table}[!htbp]
 \centering
@@ -3465,14 +3467,14 @@ Claude Sonnet 5.5 & 75.1 [66.9, 82.6] & 57.2 [41.0, 70.5] & 2.63 & 3.62 & 0.52 &
 \midrule
 \multicolumn{10}{l}{\emph{Replenishment, $+$ odds}}\\
 Exact planner & 96.2 [92.4, 98.7] & -- & 3.00 & 0.12 & 0.02 & 0.02 & 0.28 & 0.00 & 8.43\\
-Claude Opus 5.5 & 82.4 [74.6, 89.2] & 56.1 [34.8, 73.4] & 2.82 & 1.16 & 0.12 & 0.14 & 0.46 & 0.00 & 10.52\\
-Claude Sonnet 5.5 & 79.4 [69.5, 88.6] & 58.9 [27.6, 79.9] & 2.03 & 0.79 & 1.43 & 0.08 & 1.09 & 0.00 & 11.82\\
-GPT-6.2 Sol & 93.8 [88.1, 97.5] & 30.4 [11.2, 49.6] & 2.75 & 0.55 & 0.07 & 0.10 & 0.39 & 0.00 & 9.64\\
+Claude Opus 5.5 & 82.4 [74.6, 89.2] & 56.1 [34.8, 73.4] & 2.82 & 1.16 & 0.12 & 0.14 & 0.46 & 0.00 & 9.94\\
+Claude Sonnet 5.5 & 79.4 [69.5, 88.6] & 58.9 [27.6, 79.9] & 2.03 & 0.79 & 1.43 & 0.08 & 1.09 & 0.00 & 11.39\\
+GPT-6.2 Sol & 93.8 [88.1, 97.5] & 30.4 [11.2, 49.6] & 2.75 & 0.55 & 0.07 & 0.10 & 0.39 & 0.00 & 9.13\\
 \midrule
 \multicolumn{10}{l}{\emph{Replenishment, $+$ odds, the other prompt}}\\
-Claude Opus 5.5 & 88.6 [81.9, 93.8] & 45.1 [23.8, 64.1] & 2.80 & 0.62 & 0.07 & 0.06 & 0.27 & 0.00 & 9.21\\
-Claude Sonnet 5.5 & 79.6 [71.2, 87.5] & 58.6 [27.9, 78.7] & 2.36 & 0.89 & 0.50 & 0.02 & 0.93 & 0.89 & 12.52\\
-GPT-6.2 Sol & 94.7 [89.5, 98.3] & 28.7 [0.0, 61.7] & 2.75 & 0.25 & 0.08 & 0.05 & 0.68 & 0.00 & 9.94\\
+Claude Opus 5.5 & 88.6 [81.9, 93.8] & 45.1 [23.8, 64.1] & 2.80 & 0.62 & 0.07 & 0.06 & 0.27 & 0.00 & 9.05\\
+Claude Sonnet 5.5 & 79.6 [71.2, 87.5] & 58.6 [27.9, 78.7] & 2.36 & 0.89 & 0.50 & 0.02 & 0.93 & 0.89 & 11.28\\
+GPT-6.2 Sol & 94.7 [89.5, 98.3] & 28.7 [0.0, 61.7] & 2.75 & 0.25 & 0.08 & 0.05 & 0.68 & 0.00 & 9.08\\
 \midrule
 \multicolumn{10}{l}{\emph{Air cargo, text}}\\
 Exact planner & 88.5 [83.5, 92.4] & -- & 6.10 & 0.53 & 0.16 & 0.11 & 0.58 & 0.00 & 11.46\\
@@ -3818,7 +3820,7 @@ For each basis the solver enumerates all $4^n\le4{,}096$ assignments under the b
 cheapest that respects F1's space and the expedite budget, $B_0$ or $(1+\varphi)B_0$ with $\varphi=1$. A plan is
 scored under the true type on 20{,}000 samples: shipments put on an F1 that is in fact full are offloaded to the next
 day with the move fee paid, and an expedite spend over the true budget is cut by a fixed rule and charged $\psi=0.25$,
-as in replenishment. Costs are normalized by the optimal expected cost, as in \eqref{eq:reward}.
+as in replenishment: expedited shipments stay so, those that save the most late cost per dollar of fee under the chosen basis first, as long as their fees fit the budget; the others stay on F0. Costs are normalized by the optimal expected cost, as in \eqref{eq:reward}.
 
 \paragraph{The two statements.}
 The notice states F0's delay $X$ and its main cause in the records, both taken from one analog that left at least 90
@@ -4012,8 +4014,8 @@ Table~\ref{tab:cargoselect} repeats Table~\ref{tab:select} for air cargo (explor
 the opening messages, 235 are useless, 800 are worth something but less than their price and 817 are worth it. The shares are ordered as in
 replenishment: in text the four frontier models pay for $2$--$9\%$ of the useless facts, $26$--$30\%$ of those worth less than their
 price and $57$--$79\%$ of those worth it. Of the second group they buy $7$ to $11$ points more than the table-alone planner (95\%
-intervals between $5.0$ and $14.2$, clustered by route and week), and $7$ to $10$ points more than the exact planner that has only the text
-(between $4.8$ and $13.5$; Appendix~\ref{app:rules}). Two things differ from replenishment. First, the Claude models buy
+intervals between $4.9$ and $14.2$, clustered by route and week), and $7$ to $10$ points more than the exact planner that has only the text
+(between $4.7$ and $13.6$; Appendix~\ref{app:rules}). Two things differ from replenishment. First, the Claude models buy
 fewer of the facts worth their price than the table-alone planner, by $4$ points (Opus 5.6) to $22$ (Sonnet); Astra does not. Second, questions
 and checks carry only $14$--$25\%$ of the Claude models' excess cost in text (the four parts of Proposition~\ref{prop:decomp}, uncapped), against $42$--$45\%$ for ordering too early and
 $31$--$41\%$ for a wrong basis; for Astra they carry $79\%$. In the 109 scenarios in which nothing is worth its price at the opening
@@ -4062,18 +4064,18 @@ Table~\ref{tab:voiclass}. The table-alone planner takes $0.220$ class-(b) steps 
 \toprule
 Method & Steps & Steps (a)\,/\,(b)\,/\,(c)\,/\,(d) & Loss (a)\,/\,(b)\,/\,(c) & (b) interval & Excess\\
 \midrule
-Qwen3-4B & 3.26 & .40\,/\,.29\,/\,.08\,/\,.22 & .595\,/\,.389\,/\,.016 & [.353, .425] & $.722$ $[.627, .817]$\\
-Qwen3.6-27B & 3.05 & .19\,/\,.38\,/\,.11\,/\,.32 & .340\,/\,.630\,/\,.031 & [.582, .678] & $.924$ $[.855, .993]$\\
-Gemma 4 31B & 2.32 & .12\,/\,.34\,/\,.10\,/\,.44 & .288\,/\,.661\,/\,.051 & [.604, .712] & $.580$ $[.520, .640]$\\
-Claude Opus 5.5 & 1.63 & .05\,/\,.27\,/\,.13\,/\,.55 & .115\,/\,.674\,/\,.211 & [.598, .747] & $.218$ $[.162, .274]$\\
-Claude Opus 5.6 & 1.69 & .04\,/\,.23\,/\,.13\,/\,.60 & .119\,/\,.614\,/\,.267 & [.535, .693] & $.168$ $[.109, .227]$\\
-Claude Sonnet 5.5 & 1.44 & .07\,/\,.32\,/\,.18\,/\,.44 & .128\,/\,.684\,/\,.189 & [.607, .757] & $.236$ $[.162, .310]$\\
-GPT-6.3 Astra & 1.72 & .01\,/\,.21\,/\,.12\,/\,.66 & .064\,/\,.648\,/\,.288 & [.554, .745] & $.142$ $[.097, .187]$\\
+Qwen3-4B & 3.26 & .40\,/\,.29\,/\,.08\,/\,.22 & .595\,/\,.389\,/\,.016 & [.353, .425] & $.722$ $[.624, .820]$\\
+Qwen3.6-27B & 3.05 & .19\,/\,.38\,/\,.11\,/\,.32 & .340\,/\,.630\,/\,.031 & [.582, .678] & $.924$ $[.853, .995]$\\
+Gemma 4 31B & 2.32 & .12\,/\,.34\,/\,.10\,/\,.44 & .288\,/\,.661\,/\,.051 & [.604, .712] & $.580$ $[.519, .641]$\\
+Claude Opus 5.5 & 1.63 & .05\,/\,.27\,/\,.13\,/\,.55 & .115\,/\,.674\,/\,.211 & [.598, .747] & $.218$ $[.161, .275]$\\
+Claude Opus 5.6 & 1.69 & .04\,/\,.23\,/\,.13\,/\,.60 & .119\,/\,.614\,/\,.267 & [.535, .693] & $.168$ $[.107, .229]$\\
+Claude Sonnet 5.5 & 1.44 & .07\,/\,.32\,/\,.18\,/\,.44 & .128\,/\,.684\,/\,.189 & [.607, .757] & $.236$ $[.160, .312]$\\
+GPT-6.3 Astra & 1.72 & .01\,/\,.21\,/\,.12\,/\,.66 & .064\,/\,.648\,/\,.288 & [.554, .745] & $.142$ $[.095, .189]$\\
 \midrule
 Table-alone planner & 1.60 & .00\,/\,.14\,/\,.07\,/\,.80 & .000\,/\,.908\,/\,.092 & [.862, .945] & --\\
-Minimax regret & 2.01 & .01\,/\,.34\,/\,.20\,/\,.45 & .018\,/\,.730\,/\,.252 & [.674, .784] & $.472$ $[.411, .533]$\\
-Fixed rule & 2.72 & .22\,/\,.29\,/\,.11\,/\,.38 & .415\,/\,.568\,/\,.017 & [.508, .623] & $.556$ $[.505, .607]$\\
-Track-record rule & 2.54 & .20\,/\,.27\,/\,.12\,/\,.40 & .433\,/\,.544\,/\,.023 & [.484, .608] & $.474$ $[.427, .521]$\\
+Minimax regret & 2.01 & .01\,/\,.34\,/\,.20\,/\,.45 & .018\,/\,.730\,/\,.252 & [.674, .784] & $.472$ $[.409, .535]$\\
+Fixed rule & 2.72 & .22\,/\,.29\,/\,.11\,/\,.38 & .415\,/\,.568\,/\,.017 & [.508, .623] & $.556$ $[.503, .609]$\\
+Track-record rule & 2.54 & .20\,/\,.27\,/\,.12\,/\,.40 & .433\,/\,.544\,/\,.023 & [.484, .608] & $.474$ $[.425, .523]$\\
 \bottomrule
 \end{tabular}
 \end{table}
