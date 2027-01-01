@@ -1,4 +1,4 @@
-"""Draw fig-curves.pdf (full width, replenishment, ten models) and fig-curves-cargo.pdf (appendix, seven models): share of facts a model pays for, by what the answer is worth relative to its price."""
+"""Draw fig-curves.pdf (full width, replenishment, ten models) and fig-curves-cargo.pdf (appendix, eight models): share of facts a model pays for, by what the answer is worth relative to its price."""
 import json, sys
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg")

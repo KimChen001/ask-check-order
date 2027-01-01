@@ -7,7 +7,7 @@ SRC = Path(__file__).resolve().parent; D = json.loads((SRC / "what-money-buys.js
 plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.5, "ytick.major.size": 0, "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
     "axes.spines.bottom": False, "pdf.fonttype": 42})
 ink, muted, lost, good, bad, badt = "#1F1F1F", "#5F5F5F", "#D0D5D8", "#A3D2D6", "#1B7F8C", "#14626E"
-ms = list(D["T"]); n = len(ms); ROW, TOP, H = 0.123, 0.300, 0.300 + 8 * 0.123 + 0.05; fig = plt.figure(figsize=(3.25, H)); up = lambda x: 1 - x / H      # x: inches from the top
+ms = list(D["T"]); n = len(ms); ROW, TOP, H = 0.123, 0.300, 0.300 + n * 0.123 + 0.05; fig = plt.figure(figsize=(3.25, H)); up = lambda x: 1 - x / H      # x: inches from the top
 XL, PW, GAP, CAP = 0.272, 0.232, 0.014, 40; r1 = lambda x: f"{int(10 * x + 0.5 + 1e-9) / 10:.1f}"
 for x, col, t, b in ((0.0, lost, "lost by the plan", 0), (0.285, good, "answers worth it", 0), (0.575, bad, "overpriced answers", 1)):
     fig.text(x, up(0.06), "■", fontsize=8, color=col, va="center", family="DejaVu Sans"); fig.text(x + 0.036, up(0.06), t, fontsize=7.4, va="center", color=badt if b else ink, fontweight="bold" if b else "normal")

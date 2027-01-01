@@ -7,7 +7,7 @@ SRC = Path(__file__).resolve().parent; D = json.loads((SRC / "loss-by-decision.j
 plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.5, "xtick.major.size": 0, "ytick.major.size": 0,
     "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "axes.spines.bottom": False, "pdf.fonttype": 42})
 ink, col, on = "#1F1F1F", ["#1B7F8C", "#A3D2D6", "#D9D9D9", "#8C8C8C"], ["white", "#1F1F1F", "#1F1F1F", "white"]
-H = 1.72; fig = plt.figure(figsize=(3.25, H)); a = fig.add_axes([0.305, 0.0, 0.68, 1.0]); y, ticks, names = 0.0, [], []
+H = 1.86; fig = plt.figure(figsize=(3.25, H)); a = fig.add_axes([0.305, 0.0, 0.68, 1.0]); y, ticks, names = 0.0, [], []
 for d in D["domains"]:
     a.text(-0.012, y - 0.02, d["label"], transform=a.get_yaxis_transform(), fontsize=7.4, fontweight="bold", color=ink, ha="right", va="center_baseline"); y -= 1.0
     for m in d["models"]:
