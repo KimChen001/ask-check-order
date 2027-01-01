@@ -142,7 +142,7 @@ cost under every truth (F, $+$ costs); the truth stays hidden. The mean total co
 % source was read on its page or abstract. Previous version: git e540ba0; the information conditions moved to Section 5.
 Language-model agents are moving from answering questions to acting for people. They are in production
 across many industries \citep{pan2026production}: a large retailer runs a shopping agent for its customers
-\citep{luo2026shopping}, and in one public trial a model ran a small shop, deciding what to stock and when to
+\citep{luo2026shopping}, and in one trial a model ran a small office shop, deciding what to stock and when to
 reorder \citep{anthropic2025vend}. But people rarely say everything, and some of what they say
 is wrong. Of 718 real requests to coding agents, 88\% gave little beyond the task itself \citep{kim2026realswe}, and
 a quarter of the questions posted on information-seeking forums rest on a false presupposition
@@ -161,13 +161,13 @@ choice has a price. A question takes the person's time \citep{horvitz1999princip
 money that often shows only later. The same choice arises wherever information has a price: whether to order a medical test
 \citep{pauker1980threshold,nori2026sequential}, interrupt a programmer \citep{trinh2026hilbench}, question a
 customer further \citep{yao2025taubench} or ask a transit operator what the data leave out
-\citep{pavia2024paratransit}.
+\citep{tang2026ask2decide}.
 
 So an agent must judge what an answer is worth: how much it could improve the decision, and how likely each answer is.
 \emph{Knowing that a fact matters is not knowing what it is worth.} Much current work does not separate the two. Asking by uncertainty or information gain
-\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} can pay for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi} rests on the model's own probabilities. Two benchmarks come closest. In Ask2Decide a solver marks the hidden facts that matter to the
+\citep{zhang2025clarify,hu2024uncertainty,choudhury2026bedllm} can pay for answers that would not change the decision, and a value-of-information rule \citep{dong2026voi} rests on the model's own probabilities. Two studies come closest. In Ask2Decide a solver marks the hidden facts that matter to the
 plan, and frontier models uncover these only slightly more often than others, but its questions carry no price \citep{tang2026ask2decide}. DIVA prices its checks and
-tells overpriced from irrelevant ones, but it states what each choice gains or loses \citep{lee2026diva}; in other work with an exact optimum, too, the agent knows its own payoffs
+tells overpriced from irrelevant ones, but it states what each choice gains or loses \citep{lee2026diva}; in other work with a computed optimum, too, the agent knows its own payoffs
 \citep{chu2026reliance,zhang2026terms}. Real requests often do not say what a wrong assumption
 would cost, and the requester may be mistaken. No benchmark we know of gives the exact value of every question and check
 when prices are stated, consequences are not, and the requester's own statement may be false (Table~\ref{tab:related}).
@@ -274,7 +274,7 @@ of daily sales. The agent sees last night's planning snapshot $\tilde x$, the sa
 \paragraph{Hidden type and the order model.}
 The buyer has a type $\theta=(k,\beta)$ that the agent does not see: a priority item $k\in\{0,1,\dots,n\}$ ($k=0$:
 none) and a budget level $\beta\in\{\text{fixed},\text{flexible}\}$. An order $q\in\mathbb{Z}^n_{\ge 0}$ is evaluated
-by the sample-average-approximation (SAA) objective
+by the sample-average-approximation (SAA) objective \citep{kleywegt2002saa}
 \begin{equation}
 \begin{split}
 Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})^+\\
@@ -282,8 +282,7 @@ Z^N_{x,\theta}(q)=\frac1N\sum_{s=1}^{N}\sum_{i=1}^{n}\Big[&h_i\,(I_i+q_i-D_{is})
 \end{split}
 \label{eq:saa}
 \end{equation}
-subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $(\cdot)^+=\max(\cdot,0)$, $h_i$ and $\pi_i(\theta)$ are the costs of a unit left over and a unit short, $I_i$ is the inventory position in $x$ (stock plus open orders due by the end of the protection period), and $D_{is}$ are demand samples over the protection period (lead time plus review period) from a 7-day block bootstrap of the last 90 days
-\citep{kleywegt2002saa}. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item ($\pi_{0,i}$ for the others), and
+subject to $q_i=0$ or $q_i\ge m_i$ and $\sum_i c_iq_i\le B(\theta)$, where $(\cdot)^+=\max(\cdot,0)$, $h_i$ and $\pi_i(\theta)$ are the costs of a unit left over and a unit short, $I_i$ is the inventory position in $x$ (stock plus open orders due by the end of the protection period), and $D_{is}$ are demand samples over the protection period (lead time plus review period) from a 7-day block bootstrap of the last 90 days. The type enters in two places: $\pi_k(\theta)=\kappa\,\pi_{0,k}$ for the priority item ($\pi_{0,i}$ for the others), and
 $B(\theta)=B_0$ if the budget is fixed and $(1+\varphi)B_0$ if it is flexible. We write $q^*(x,\theta)$ for an optimal
 order with $N=200$ samples. It is computed to proven optimality (\S\ref{sec:env}), the only sense in which
 we call it exact: the samples are a bootstrap of past sales, so $q^*$ is optimal for the SAA problem, not necessarily
@@ -2906,9 +2905,9 @@ SAA samples; scoring samples & $N=200$; $N'=20{,}000$, 7-day block bootstrap of 
 \label{app:train}
 % 2026-12-14: moved here from the Setup section to make room; the text is unchanged.
 \paragraph{The probe.}
-Can cost alone teach a 4B model the price of information? We train Qwen3-4B-Instruct \citep{qwen3} with LoRA
-\citep{hu2022lora}: a short supervised warm start on 2,000 random, format-valid episodes teaches the tool format, as
-in UserRL \citep{qian2025userrl}, and GRPO \citep{shao2024deepseekmath} then trains on the total cost
+Can cost alone teach a 4B model the price of information? We train Qwen3-4B-Instruct-2507 \citep{qwen3} with LoRA
+\citep{hu2022lora}. A short supervised warm start, a step that UserRL \citep{qian2025userrl} also takes, teaches the tool format on
+2,000 random, format-valid episodes; GRPO \citep{shao2024deepseekmath} then trains on the total cost
 \eqref{eq:reward} alone, with three seeds, each keeping its lowest-validation-cost checkpoint. Imitating the
 oracle is the control: it separates what the model can represent from what cost alone teaches it. We keep GRPO's
 per-group standard-deviation normalization, a choice a weak probe may reflect (below); a weak
@@ -3039,7 +3038,7 @@ Oracle & 0.088 & 0.21 & 0.25 & 0.086 & 0.095 & 0.065\\
 \end{tabular}
 \end{table}
 
-\paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle instead of reinforcement
+\paragraph{Ablations of the probe.} (i) No \preview{} tool; (ii) imitating the oracle, here the Bayes-optimal policy, instead of reinforcement
 learning \citep[as in][]{li2026whattoask,qiu2025bayesian}, the control named above: if imitation reaches a
 low cost and the probe does not, the model can represent the policy and cost alone did not teach it. Both see only
 training rates; on shifted rates we compare them with parse-then-solve, whose rates are as stale, and the oracle
@@ -3289,8 +3288,8 @@ and $\mathrm{Var}(C_\pi)=\mathrm{Var}(\tilde C)+\E[\mathrm{Var}(C_\pi\mid\tau)]$
 \section{Further Limitations}
 \label{app:limits}
 % 2026-12-13: the next two sentences moved here from Section 7 to make room for the air-cargo results.
-Real people answer less cleanly: replying to a wrong plan, they withheld the correcting fact in 43\% of replies,
-against 7\% for an uncalibrated simulated operator \citep{tang2026ask2decide}, and agents' success rates vary by up to
+Real people answer less cleanly: replying to a wrong plan, they withheld the correcting fact in 39\% of replies,
+against 2\% for an uncalibrated simulated operator \citep{tang2026ask2decide}, and agents' success rates vary by up to
 9 points with the simulating model \citep{seshadri2026lost}. The probabilities arrive in a block with its own header,
 so part of the probability part may come from the block's salience. The table is long and does the solver's work. Both
 parts thus price the inputs as delivered, not information alone.
@@ -3510,7 +3509,7 @@ buy, on a second retailer, and Appendix~\ref{app:newrun} tests this spending and
 \paragraph{Data and licenses.} Demand comes from M5 \citep{makridakis2022m5}, whose competition rules forbid
 redistributing the data, and from Online Retail II \citep{chen2012onlineretail}, released under CC BY 4.0. Supply-side
 quantities, buyers, claims and messages are generated (\S\ref{sec:env}, Appendix~\ref{app:params}). Air-cargo
-delays come from the Bureau of Transportation Statistics' public on-time records \citep{bts2026ontime}; space,
+delays come from the Bureau of Transportation Statistics' public on-time records of passenger airlines \citep{bts2026ontime}; space,
 prices, fees and error rates there are our assumptions (Appendix~\ref{app:cargo}).
 
 \paragraph{Release.} % Owner 2026-12-05: MIT license; release list in release-plan.md.
@@ -3803,8 +3802,8 @@ context, given only the setting, the slot and the formatting rules, and used unc
 
 \paragraph{Setting.}
 One scenario is one flight day on one route. The notice arrives three hours before F0 is due to leave. Delays come
-from the Bureau of Transportation Statistics' reporting-carrier on-time records \citep{bts2026ontime}, which give
-flights, delays and their causes only; space, prices, fees and error rates are our assumptions. A scenario's delays
+from the Bureau of Transportation Statistics' reporting-carrier on-time records \citep{bts2026ontime}, which cover large U.S. passenger airlines and give
+flights, delays and their causes only; shipments, space, prices, fees and error rates are our assumptions. A scenario's delays
 are drawn from analogs: flights on the same route on other days of the same year, scheduled within four hours of F0,
 each paired with the route's first flight 75 to 240 minutes later, so that the two keep their day's correlation; a
 cancelled or diverted flight arrives 24 hours late. F1 leaves 75 to 240 minutes after F0. A shipment that stays on F0
@@ -3889,7 +3888,7 @@ Air cargo is evaluated only: no language model is trained on it, and it has no s
 quantities, the parts of Equation~\eqref{eq:split} and their contrast, for each registered model, Holm-corrected over its own family, with the reading rules
 of Appendix~\ref{app:release} and one more: in the full-table condition the consequence and use parts also depend on
 which cells the agent looks up. Each quantity is tested by a two-way cluster-robust $t$-test over routes and ISO weeks
-\citep{cameron2011robust}, with a $G/(G-1)$ factor in each term and 18 degrees of freedom (the whole part of
+\citep{cameron2011robust}, with a $G/(G-1)$ factor in each term and, fewer than the 29 that they would use, 18 degrees of freedom (the whole part of
 $1/(1/29+1/52)$, for 30 routes and 53 weeks), on episode costs capped at
 1: each episode's Rao--Blackwellized cost, the oracle's included, counts at most 1 before differences are taken, while the oracle
 minimizes the uncapped cost. Without the cap, a few failed episodes carry much of a mean: on centred differences from the first round, the test
@@ -4158,13 +4157,13 @@ uncertainty to acting, asking the user or checking the environment; here questio
 unit as the order's regret. With a priced check, the choice among adopting, checking and rejecting a claim has a
 two-threshold optimum \citep{pauker1980threshold,kiyani2026cheap}.
 \paragraph{Solvers and inventory decisions.}
-Pairing a language model with a planner or solver that does the computation is an established design
-\citep{kambhampati2024llmmodulo,ahmaditeshnizi2024optimus,hao2025llmfp}; our results add that the solver alone does
+Pairing a language model with a solver that does the computation \citep{ahmaditeshnizi2024optimus,hao2025llmfp}, or with
+external verifiers that check its plans \citep{kambhampati2024llmmodulo}, is an established design; our results add that the solver alone does
 not price information. SAILOR \citep{sadeghi2026sailor} recovers an optimization model's missing parameters interactively; in its main
-configuration a solver-derived score ranks them, one of whose four terms is how far perturbing a parameter moves the
+configuration it ranks questions by expected information gain scaled by a solver-derived score, one of whose four terms is how far perturbing a parameter moves the
 objective. Two of our rule baselines (Appendix~\ref{app:rules}) adapt that term and Ask2Decide's labels.
 \citet{duan2026askclarify} let a language model
-call optimization tools instead of computing orders and find that perfect information does not improve GPT-4o's
+call optimization tools instead of computing orders and find that perfect information does not reliably improve GPT-4o's
 orders; like them, we keep the solver in charge of quantities. OptiGuide \citep{li2023optiguide} answers what-if
 questions about a supply chain optimization model; our full table is what an ideal what-if tool would report. Our check inspects records that drift from physical stock
 \citep{kok2007inspection,dehoratius2008retail,mersereau2013information}.
@@ -4195,16 +4194,16 @@ which our oracle carries out in full.
 decisions is near-optimal by adaptive submodularity \citep{golovin2010near,javdani2014near}, and the knowledge
 gradient values a measurement by the expected one-step gain in the final choice \citep{frazier2008knowledge}; our
 oracle solves the recursion exactly (Appendix~\ref{app:rules}), so it needs no such approximation. DeLLMa \citep{liu2025dellma} applies utility theory, STEER \citep{raman2024steer} tests economic
-rationality, and models in bandits rarely explore unless their history is summarized \citep{krishnamurthy2024explore}.
+rationality, and models in bandits rarely explore without a summarized history and further prompting \citep{krishnamurthy2024explore}.
 GATE \citep{li2025gate} elicits preferences. \citet{kobalczyk2025active}, \citet{piriyakulkij2023active}, Uncertainty
 of Thoughts \citep{hu2024uncertainty} and BED-LLM \citep{choudhury2026bedllm} choose questions by expected information
-gain, and OPEN \citep{handa2024bayesian} uses Bayesian experimental design; \citet{grand2026shoot} build question-asking agents inspired by Bayesian experimental design and compare them with people.
+gain, and OPEN \citep{handa2024bayesian} uses Bayesian experimental design; \citet{grand2026shoot} build agents that choose questions by information gain and decide by one-step lookahead whether to ask or act, and compare them with people.
 
 \paragraph{Training agents to ask.}
-UserRL \citep{qian2025userrl} trains Qwen3 models with GRPO in gym environments with simulated users, and \citet{berant2026steerable} condition a clarification policy on a stated cost per
-question. Rewards in such work are typically task success, a judge's score or an information gain; ours charges the
-episode's total cost, a verifiable reward for the whole interaction, not only for a final answer as in mathematics
-and code \citep{lambert2025tulu}.
+UserRL \citep{qian2025userrl} trains Qwen3 models with GRPO in gym environments with simulated users, and \citet{berant2026steerable} condition a clarification policy on stated costs per
+question and per word, which its reward subtracts. Other such work typically rewards task success, a judge's score or an information gain; ours charges the
+episode's total cost, the decision's included, a verifiable reward for the whole interaction, not only for a final answer as in mathematics
+\citep{lambert2025tulu}.
 
 \paragraph{Costly information acquisition.}
 Choosing which inputs to pay for before a decision is studied as Pandora's problem, where opening a box at a
@@ -4227,8 +4226,9 @@ CLEAT \citep{huang2026cleat} predicts a question's value from paired rollouts un
 false-premise requests. Clarification policies have also been learned from simulated future turns \citep{zhang2025modeling}, by self-improvement
 against simulated users with hidden preferences \citep{andukuri2024stargate}, by contrastive self-training
 \citep{chen2025learning}, from judged multi-turn rewards \citep{wu2025collabllm}, by preference optimization or
-reinforcement learning on information gain \citep{mazzaccara2024learning,deng2026uncertainty,suri2026structured}, and
-from many synthetic tasks that reward gathering information \citep{tajwar2025paprika}. LMRL Gym
+reinforcement learning on information gain \citep{mazzaccara2024learning,deng2026uncertainty}, by
+reinforcement learning with a reward weighted by the model's certainty \citep{suri2026structured}, and
+from many synthetic tasks that need information to be gathered \citep{tajwar2025paprika}. LMRL Gym
 \citep{abdulhai2025lmrl} benchmarks multi-turn reinforcement learning, and ArCHer \citep{zhou2024archer} and SWEET-RL
 \citep{zhou2025sweet} learn turn-level critics, the latter from training-time information the policy lacks. Tool-use
 training may charge every call alike or curb overuse \citep{wang2025otc,qian2025smart}.
@@ -4237,9 +4237,9 @@ training may charge every call alike or curb overuse \citep{wang2025otc,qian2025
 SIRL \citep{chen2025sirl} and OptiMind \citep{zhang2025optimind} train models to write optimization formulations,
 rewarded by solver checks, and FrontierOR \citep{kong2026frontieror} scores models' algorithms for large optimization
 problems against a commercial solver; there the model writes the formulation or algorithm and there is no user.
-Predict-then-optimize methods train predictors of an optimization model's parameters on the regret of the induced
+Predict-then-optimize methods train predictors of an optimization model's parameters for the quality of the induced
 decision, through a convex surrogate \citep{elmachtoub2022spo} or a smoothed solver
-\citep{wilder2019melding,berthet2020perturbed,mandi2024dfl}. Our regret is a scalar reward on the whole interaction,
+\citep{wilder2019melding,berthet2020perturbed}; \citet{mandi2024dfl} survey them. Our regret is a scalar reward on the whole interaction,
 so no gradient passes through the solver.
 
 \paragraph{Inventory and supply-chain agents.}
