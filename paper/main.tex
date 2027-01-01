@@ -1008,7 +1008,7 @@ given the probabilities $2.93$ $[1.71, 5.91]$ for Sol, $3.42$ $[1.85, 7.58]$ for
 
 \paragraph{The request of Figure~\ref{fig:teaser}(a).}
 It is main-test request \texttt{test-main-00054} in the run from the text. The buyer says that an order arrives later than the records show; checking its date costs $0.10$ and a question $0.40$. All ten models check, six ask about the budget and four about the priority item. Astra pays only for the check, as the optimal policy does, Sol and Opus 5.6 also for the budget question
-and Opus 5.5 and Sonnet for both questions. All five then place the same order, the best one here, so their realized costs, $0.10$, $0.50$ and $0.90$, differ only by what they paid. The optimal policy never returns to the budget here, so buying that answer loses exactly its price minus its worth, $0.23$. (The total cost of \S\ref{sec:setup} averages over what an agent does not know when it orders.)
+and Opus 5.5 and Sonnet for both questions. All five then place the same order, the best one here, so their realized costs, $0.10$, $0.50$ and $0.90$, differ only by what they paid. The optimal policy never returns to the budget here, so buying that answer at the opening message loses exactly its price minus its worth, $0.23$. The four models bought it after the check, when it was worth $0.14$, and lost $0.26$ by it. (The total cost of \S\ref{sec:setup} averages over what an agent does not know when it orders.)
 
 \paragraph{Other assumptions.}
 Table~\ref{tab:moneyrobust} varies the question price, what the planner assumes, and what is true. The planner must assume the demand and the costs: a shortage cost of $2$, $5$, $10$ or $20$ times holding or the four averaged, with a gamma demand, with a normal demand, or with
@@ -2220,7 +2220,7 @@ $Q(K,u)=\E_w[V(K\cup\{u{=}w\})]-p$: (a) \emph{valueless}, $\mathrm{VOI}_\infty(K
 $0<\mathrm{VOI}_\infty(K,u)<p$; (c) \emph{worth its price but not the best step}, $\mathrm{VOI}_\infty(K,u)\ge p$ and
 $\Delta>0$, a question asked at the wrong time or in place of a better one; (d) \emph{the oracle's step}, $\Delta=0$.
 As $\Delta=0$ forces $\mathrm{VOI}_\infty(K,u)\ge p$, the classes are disjoint and cover every paid step (ties play no role: no value
-comes within $10^{-5}$ of its price in either domain), and the
+comes within $10^{-6}$ of its price in either domain), and the
 losses of a model's steps sum to its questions-and-checks part in Table~\ref{tab:decomp}, which the split reproduces
 to four decimals. Table~\ref{tab:voiclass} gives the text condition.
 
@@ -2777,7 +2777,7 @@ for the shifted-rate test. All supply-side values are assumptions stated here, n
 $\mathrm{cut}_\theta$ (\S\ref{sec:setting}) scales every quantity down in proportion and rounds down, drops items
 pushed below their minimum order, and restores dropped items at their minimum, largest wanted quantity per unit cost
 first, while money remains; it does not re-optimize. Because $q^*$ is optimal for 200 samples and scoring uses
-20,000, a few orders have slightly negative regret; we report them as they are.
+20,000, a few orders have slightly negative regret ($0.4\%$ of the entries in the main test's outcome tables, at worst $-0.09$); we report them as they are.
 
 % 2026-12-16: post hoc, exploratory; ref-rows-sensitivity-T1-2026-12-16.md (experiment session; sens/ia_ref_sens.py
 % b711a8e8 calls the frozen modules, hashes checked; base pass equals the 12/08 T1 rows on 1000/1000). Logged as a deviation.
@@ -3191,8 +3191,8 @@ Each decision $t$ (a tool call or the order) is charged its loss $\Delta_t\ge0$:
 from the step taken, both followed by optimal play, given what the agent knew (defined below).
 
 \begin{proposition}\label{prop:decomp}
-Suppose that the wording of the opening message and of the answers is drawn independently of the hidden variables
-given what it states. Then for every policy $\pi$ that acts through the tools, however it reads the text,
+Suppose that the wording of every message is drawn independently of the hidden variables given what it states and all
+earlier messages. Then for every policy $\pi$ that acts through the tools, however it reads the text,
 $\E[C_\pi]-\E[C^*]=\E\big[\sum_{t=0}^{T}\Delta_t\big]\ge0$, where $C_\pi$ and $C^*$ are the total costs of $\pi$
 and of an optimal policy, which may also end without an order.
 \end{proposition}
@@ -3216,7 +3216,7 @@ ordering nothing). A malformed call counts as ending without an order. If the ca
 an order, we append a final decision $a_T=\varnothing$ with $K_T$ the state after that call. Asking about a value
 already known, checking when there is no claim and previewing leave $K$ unchanged.
 
-Let $V^*$ be the optimal value over this action set with no limit on calls. Since no action that leaves $K$ unchanged
+Let $V^*$ be the optimal value over this action set, over policies that end the episode, with no limit on calls. Since no action that leaves $K$ unchanged
 has negative cost, $V^*$ is the solution of the backward induction over the at most 72 knowledge states,
 $V^*(K)=\max_a Q^*(K,a)$, with
 \begin{align*}
@@ -3234,15 +3234,19 @@ In all but nine, one basis costs no more than ending without an order in every s
 is better than the best basis in no state. In the other nine (one main-test scenario, one rate-shift scenario and
 seven price replays of the first), it is better in 9 or 12 of 54 knowledge states, yet the oracle's value at the
 opening state equals $V^*(K_0)$, except in the replay at $c_q=0.02$, where its expected cost is $0.0002$ higher.
+% 2026-12-31: dom.py (writing session) and the proof check's t9_new1153.py: test-new-01153, 0.0781 against 0.0657.
+One of the $300$ new requests (Appendix~\ref{app:newrun}) is a tenth; there the oracle's expected cost is $0.012$ higher, or $0.004$ points on average over the $300$.
 With $C^*$ the total cost of a policy that attains $V^*$, $\E[C^*]=-\E[V^*(K_0)]$ is thus also the oracle's expected cost
-in every scenario but that replay. The losses we report use $V$; with $V^*$ instead, no mean loss on the main
+in every other scenario. The losses we report use $V$; with $V^*$ instead, no mean loss on the main
 test, for any model, condition or part, changes by more than $0.00003$. The oracle never makes more than four calls, so the call limit does not bind it.
 Every value and every loss assumes this play without a limit from the state at hand, also when an agent has few calls left.
+Air cargo is the same with five unknowns, at most $648$ states and ten calls besides free lookups. There one basis costs no more than ending without a plan in every situation, in all
+$500$ test scenarios and all $300$ new requests.
 
 Number an episode's decisions $t=0,\dots,T$: its tool calls, the last placing the order, or, if none does, the final
-decision to end the episode. Let $K_t$ be what the agent knows before decision $t$ and $a_t$ the decision. The loss
+decision to end the episode. Let $K_t$ be what the agent has been told before decision $t$ and $a_t$ the decision. The loss
 of decision $t$ is $\Delta_t=V^*(K_t)-Q^*(K_t,a_t)\ge0$; a preview has loss zero. In a single episode the sum of
-losses differs from the excess cost by zero-mean noise from the answers.
+losses differs from the excess cost by zero-mean noise from the answers and from the truth at the order.
 
 \begin{lemma}\label{lem:suff}
 Under the condition of Proposition~\ref{prop:decomp}, $\Pr(H\in\cdot\mid h_t)=\Pr(H\in\cdot\mid K_t)$ for every $t$.
@@ -3250,10 +3254,10 @@ Under the condition of Proposition~\ref{prop:decomp}, $\Pr(H\in\cdot\mid h_t)=\P
 
 \begin{proof}
 By Bayes' rule, $\Pr(H\mid h_t)$ is proportional to $\Pr(H\mid F)$ times the likelihood of the wording and of every
-reply. The wording $M$ and the wording of each answer are drawn independently of $H$ given what they state, so they
-contribute factors that do not depend on $H$. What an answer or a check states is the true value of the variable asked
-about, so it contributes the indicator that $H$ agrees with that value. Previews are functions of the scenario and the
-basis, and the agent's own random choices are independent of $H$ given $h_t$; neither depends on $H$. Hence
+reply, each given the history before it. The wording $M$ and the wording of each answer are drawn independently of $H$ given what they state and the
+messages before them, so they contribute factors that do not depend on $H$. What an answer or a check states is the true value of the variable asked
+about, so it contributes the indicator that $H$ agrees with that value. Previews are functions of the snapshot, the claimed value and the
+basis, the odds and the table, where shown, are fixed by the scenario, and the agent's own random choices are independent of $H$ given $h_t$; none depends on $H$. Hence
 $\Pr(H\mid h_t)\propto\Pr(H\mid F)\,\mathbf 1\{H\text{ agrees with }K_t\}\propto\Pr(H\mid K_t)$.
 \end{proof}
 
@@ -3266,7 +3270,7 @@ $\xi_T=Q^*(K_T,a_T)+\varrho_T$. Adding $\Delta_t+\xi_t$ over $t$, the terms $V^*
 \end{equation*}
 Given $h_t$ and $a_t$, the next state $K_{t+1}$ (or, at $t=T$, the regret $\varrho_T$) depends on $H$ only, and by
 Lemma~\ref{lem:suff} the conditional law of $H$ is its law given $K_t$. By the definition of $Q^*$,
-$\E[\xi_t\mid h_t,a_t]=0$. The number of decisions is at most nine, so $\E[\sum_t\xi_t]=0$ and
+$\E[\xi_t\mid h_t,a_t]=0$. The number of decisions is bounded, so $\E[\sum_t\xi_t]=0$ and
 $\E[V^*(K_0)-R]=\E[\sum_t\Delta_t]$. With $C_\pi=-R$ and $\E[C^*]=-\E[V^*(K_0)]$ this is the identity. Each
 $\Delta_t\ge0$ because $V^*(K)=\max_aQ^*(K,a)$.
 \end{proof}
@@ -3275,7 +3279,7 @@ For the final order, $\Delta_T=\big(V^*(K_T)-S(K_T)\big)+\big(S(K_T)-Q^*(K_T,b)\
 bases, and both terms are non-negative; for a final $\varnothing$ the whole loss is counted as a failure.
 
 \begin{corollary}\label{cor:rb}
-Let $\tau$ be the agent's whole trajectory up to and including its last action, without the realized cost, and $\tilde C=\sum_{t<T}c(a_t)+\E[\varrho_T\mid K_T,a_T]$. Then
+Under the condition of Proposition~\ref{prop:decomp}, let $\tau$ be the agent's whole trajectory up to and including its last action, without the realized cost, and $\tilde C=\sum_{t<T}c(a_t)+\E[\varrho_T\mid K_T,a_T]$. Then
 $\E[\tilde C]=\E[C_\pi]$ and $\mathrm{Var}(\tilde C)\le\mathrm{Var}(C_\pi)$.
 \end{corollary}
 
