@@ -100,8 +100,8 @@ matters, something few benchmarks test. We build one that computes this worth ex
 preference or misremember the stock or a delivery, and a solver computes each order from public retail sales. At judging worth, ten
 language models range from a coin flip to nearly the level of an exact planner told the same. Most frontier models can tell which
 facts matter but often overpay for them: four of five spend reliably more than the planner on answers worth less than their price,
-and told the odds, three still spend $2.3$ to $3.4$ times as much. Here, two remedies close most of the gap: show the model the odds
-and every order's cost, or let it only read while the solver decides. In a second domain, air-cargo re-planning, models rank almost
+and told the odds, three still spend $2.3$ to $3.4$ times as much. Here, two remedies close most of the gap: show a frontier model the odds
+and every order's cost, or let a model only read while the solver decides. In a second domain, air-cargo re-planning, models rank almost
 the same, but the direction of their errors can reverse: from the text, Claude Opus 5.5 and Sonnet 5.5 lose more by asking too much
 in replenishment but by asking too little in air cargo. On new requests, both overpay again, and the reversal returns. Knowing that a
 fact matters is not knowing what it is worth; an agent that acts for people needs both.
@@ -194,7 +194,7 @@ How closely purchases follow worth differs widely. Take two facts of the same ki
 one. From the text, the one it paid for is worth more in $91\%$ of such pairs for GPT-6.3 Astra, near
 the planner's $92\%$, and in $50\%$ for GLM-4.7-Flash, a coin flip (Figure~\ref{fig:curves}).
 
-Most frontier models can tell which facts matter but often overpay for them. In replenishment they hardly ever pay for a useless answer and nearly always for
+Most frontier models can tell which facts matter but often overpay for them. In replenishment they hardly ever pay for a useless answer and usually for
 one worth several times its price. But they also buy \emph{overpriced} answers, worth less than their price. From the text, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and GPT-6.2 Sol spend $1.5$ to $3.3$ times as much on these as the planner; only Astra keeps close to it. Told the odds, all five at least halve this spending, but Opus 5.5, Sonnet and Sol still spend $2.3$ to $3.4$ times as much as the planner. Shown also every order's cost, all five nearly stop buying overpriced answers (Figure~\ref{fig:teaser}(b)), and all but Sonnet nearly reach the optimum.
 
 In air cargo, the eight models run in both domains rank almost the same by how closely purchases follow worth. The direction of their errors need not carry over: from the text, Opus 5.5 and Sonnet lose more by asking too much in replenishment but by asking too little in air cargo.
